@@ -201,13 +201,58 @@
 
   function runUpdate() {
     return new Promise(function (resolve) {
+      showLoader();
       var updateButton = document.getElementById('updYes');
       var ignoreButton = document.getElementById('updNo');
       var updateText = document.getElementById('updText');
       var repoMeta = meta('game-repo');
       var file = (meta('game-file') || 'game.html').replace(/^\/+/, '');
 
+      function showLoader() {
+        var stage = document.getElementById('stage');
+        var saveHandle = document.getElementById('saveHandle');
+        var checkHandle = document.getElementById('checkHandle');
+        var bar = document.getElementById('updBar');
+        var pct = document.getElementById('pct');
+        var fill = document.getElementById('fill');
+        var size = document.getElementById('size');
+        var tip = document.getElementById('tip');
+        var err = document.getElementById('err');
+        if (stage) stage.style.display = 'none';
+        if (saveHandle) saveHandle.style.display = 'none';
+        if (checkHandle) checkHandle.style.display = 'none';
+        if (bar) bar.hidden = true;
+        if (pct) pct.textContent = '0%';
+        if (fill) fill.style.width = '0%';
+        if (size) size.textContent = '0.0 / – MB';
+        if (tip) tip.textContent = '正在下载新版本…';
+        if (err) err.textContent = '';
+      }
+
+      function showGame() {
+        var stage = document.getElementById('stage');
+        var saveHandle = document.getElementById('saveHandle');
+        var checkHandle = document.getElementById('checkHandle');
+        var bar = document.getElementById('updBar');
+        if (stage) stage.style.display = 'block';
+        if (saveHandle) saveHandle.style.display = 'block';
+        if (checkHandle) checkHandle.style.display = 'block';
+        if (bar) bar.hidden = false;
+      }
+
+      window.__loaderUpdateProgress = function (bytes, total) {
+        var pct = document.getElementById('pct');
+        var fill = document.getElementById('fill');
+        var size = document.getElementById('size');
+        var percent = total ? Math.max(1, Math.min(99, Math.round((bytes / total) * 100))) : 0;
+        if (pct) pct.textContent = percent ? percent + '%' : (bytes / 1048576).toFixed(1) + ' MB';
+        if (fill) fill.style.width = percent + '%';
+        if (size) size.textContent = (bytes / 1048576).toFixed(1) + ' / ' + (total ? (total / 1048576).toFixed(1) : '–') + ' MB';
+      };
+
       function fail(message) {
+        window.__loaderUpdateProgress = null;
+        showGame();
         if (updateText) updateText.textContent = message;
         if (updateButton) updateButton.disabled = false;
         if (ignoreButton) ignoreButton.disabled = false;

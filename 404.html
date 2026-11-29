@@ -969,16 +969,14 @@
     if (!W.updBar) return;
     ue(W.updText, "发现游戏新版本");
     W.updBar.hidden = !1;
+    W.updYes && (W.updYes.disabled = !1);
+    W.updNo && (W.updNo.disabled = !1);
+    /* 点“更新”走统一更新流程（update-auth 里会先切到加载页再下载）。 */
     W.updYes.onclick = function () {
       W.updBar.hidden = !0;
       clearTimeout(updTimer);
       var p = window.__loaderUpdate && window.__loaderUpdate.run ? window.__loaderUpdate.run() : null;
-      (p && p.then ? p : Promise.resolve(!1)).then(function (ok) {
-        if (!ok) {
-          ue(W.updText, "更新未完成，请稍后重试");
-          W.updBar.hidden = !1;
-        }
-      });
+      (p && p.then ? p : Promise.resolve(!1)).then(function () {});
     };
     W.updNo.onclick = function () {
       if (!soft) {
@@ -995,44 +993,6 @@
       W.updBar.hidden = !0;
       clearTimeout(updTimer);
     }, 1e4);
-  }
-
-  /* 手动检查发现新版：回到加载页（收起游戏画面与右侧标签），在加载页上直接下载新版本。 */
-  function beginLoaderUpdate() {
-    (W.updBar.hidden = !0), clearTimeout(updTimer);
-    W.stage && (W.stage.style.display = "none");
-    W.saveHandle && (W.saveHandle.style.display = "none");
-    W.checkHandle && (W.checkHandle.style.display = "none");
-    W.updYes && (W.updYes.disabled = !0);
-    W.updNo && (W.updNo.disabled = !0);
-    ue(W.pct, "0%");
-    fe("aria-valuenow", "0");
-    W.fill && (W.fill.style.width = "0%");
-    ue(W.size, "0.0 / – MB");
-    ue(W.speed, "–");
-    ue(W.err, "");
-    ue(W.tip, "正在下载新版本…");
-    window.__loaderUpdateProgress = function (bytes, total) {
-      if (!W.fill) return;
-      var pct = total ? Math.max(1, Math.min(99, Math.round((bytes / total) * 100))) : 0;
-      ue(W.pct, pct ? pct + "%" : le(bytes));
-      fe("aria-valuenow", String(pct));
-      W.fill.style.width = pct + "%";
-      ue(W.size, le(bytes) + " / " + (total ? le(total) : "–") + " MB");
-    };
-    var hook = window.__loaderUpdate;
-    var p = hook && hook.run ? hook.run() : null;
-    (p && p.then ? p : Promise.resolve(!1)).then(function (ok) {
-      window.__loaderUpdateProgress = null;
-      if (ok) return;
-      /* 下载失败：退回游戏画面，提示条重新出现，可再次点“更”重试。 */
-      W.stage && (W.stage.style.display = "block");
-      W.saveHandle && (W.saveHandle.style.display = "block");
-      W.checkHandle && (W.checkHandle.style.display = "block");
-      W.updYes && (W.updYes.disabled = !1);
-      W.updNo && (W.updNo.disabled = !1);
-      W.updBar && (W.updBar.hidden = !1);
-    });
   }
 
   /* 手动更新入口：放在“存档那一栏”。忽略只按版本哈希记录，这里点击会清掉忽略，
@@ -1060,7 +1020,9 @@
       K().then(function (rec) {
         var cached = String((rec && rec.digest) || "").toLowerCase();
         if (remote && cached && remote === cached) { settle("已是最新版本"); return; }
-        ((btn.disabled = !1), beginLoaderUpdate());
+        (btn.disabled = !1);
+        var p = hook.run ? hook.run() : null;
+        (p && p.then ? p : Promise.resolve(!1)).then(function () {});
       }, function () { settle("读取本地缓存失败"); });
     }, function () { settle("检查更新失败，请重试"); });
   }
@@ -1692,13 +1654,58 @@
 
   function runUpdate() {
     return new Promise(function (resolve) {
+      showLoader();
       var updateButton = document.getElementById('updYes');
       var ignoreButton = document.getElementById('updNo');
       var updateText = document.getElementById('updText');
       var repoMeta = meta('game-repo');
       var file = (meta('game-file') || 'game.html').replace(/^\/+/, '');
 
+      function showLoader() {
+        var stage = document.getElementById('stage');
+        var saveHandle = document.getElementById('saveHandle');
+        var checkHandle = document.getElementById('checkHandle');
+        var bar = document.getElementById('updBar');
+        var pct = document.getElementById('pct');
+        var fill = document.getElementById('fill');
+        var size = document.getElementById('size');
+        var tip = document.getElementById('tip');
+        var err = document.getElementById('err');
+        if (stage) stage.style.display = 'none';
+        if (saveHandle) saveHandle.style.display = 'none';
+        if (checkHandle) checkHandle.style.display = 'none';
+        if (bar) bar.hidden = true;
+        if (pct) pct.textContent = '0%';
+        if (fill) fill.style.width = '0%';
+        if (size) size.textContent = '0.0 / – MB';
+        if (tip) tip.textContent = '正在下载新版本…';
+        if (err) err.textContent = '';
+      }
+
+      function showGame() {
+        var stage = document.getElementById('stage');
+        var saveHandle = document.getElementById('saveHandle');
+        var checkHandle = document.getElementById('checkHandle');
+        var bar = document.getElementById('updBar');
+        if (stage) stage.style.display = 'block';
+        if (saveHandle) saveHandle.style.display = 'block';
+        if (checkHandle) checkHandle.style.display = 'block';
+        if (bar) bar.hidden = false;
+      }
+
+      window.__loaderUpdateProgress = function (bytes, total) {
+        var pct = document.getElementById('pct');
+        var fill = document.getElementById('fill');
+        var size = document.getElementById('size');
+        var percent = total ? Math.max(1, Math.min(99, Math.round((bytes / total) * 100))) : 0;
+        if (pct) pct.textContent = percent ? percent + '%' : (bytes / 1048576).toFixed(1) + ' MB';
+        if (fill) fill.style.width = percent + '%';
+        if (size) size.textContent = (bytes / 1048576).toFixed(1) + ' / ' + (total ? (total / 1048576).toFixed(1) : '–') + ' MB';
+      };
+
       function fail(message) {
+        window.__loaderUpdateProgress = null;
+        showGame();
         if (updateText) updateText.textContent = message;
         if (updateButton) updateButton.disabled = false;
         if (ignoreButton) ignoreButton.disabled = false;
