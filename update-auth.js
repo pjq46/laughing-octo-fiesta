@@ -231,7 +231,12 @@
         var size = document.getElementById('size');
         var tip = document.getElementById('tip');
         var err = document.getElementById('err');
-        if (stage) stage.style.display = 'none';
+        if (stage) {
+          stage.style.display = 'none';
+          /* 手机上同时存在「旧游戏文档 + 新下载缓冲」很容易内存不足，
+             先把旧文档释放掉，失败时再整页重载恢复。 */
+          try { stage.removeAttribute('srcdoc'); } catch (freeError) {}
+        }
         if (saveHandle) saveHandle.style.display = 'none';
         if (checkHandle) checkHandle.style.display = 'none';
         if (bar) bar.hidden = true;
@@ -253,23 +258,50 @@
         if (bar) bar.hidden = false;
       }
 
+      var lastAt = 0;
+      var lastBytes = 0;
+      var speed = 0;
       window.__loaderUpdateProgress = function (bytes, total) {
         var pct = document.getElementById('pct');
         var fill = document.getElementById('fill');
         var size = document.getElementById('size');
+        var spd = document.getElementById('speed');
         var percent = total ? Math.max(1, Math.min(99, Math.round((bytes / total) * 100))) : 0;
         if (pct) pct.textContent = percent ? percent + '%' : (bytes / 1048576).toFixed(1) + ' MB';
         if (fill) fill.style.width = percent + '%';
         if (size) size.textContent = (bytes / 1048576).toFixed(1) + ' / ' + (total ? (total / 1048576).toFixed(1) : '–') + ' MB';
+        var now = Date.now();
+        if (!lastAt) {
+          lastAt = now;
+          lastBytes = bytes;
+        } else if (now - lastAt >= 400) {
+          var inst = ((bytes - lastBytes) * 1000) / (now - lastAt);
+          speed = speed ? speed * 0.6 + inst * 0.4 : inst;
+          lastAt = now;
+          lastBytes = bytes;
+        }
+        if (spd) {
+          spd.textContent = speed >= 1048576
+            ? (speed / 1048576).toFixed(1) + ' MB/s'
+            : speed > 0 ? Math.max(1, Math.round(speed / 1024)) + ' KB/s' : '–';
+        }
+      };
+      window.__loaderUpdateProgress.reset = function () {
+        lastAt = 0;
+        lastBytes = 0;
+        speed = 0;
       };
 
       function fail(message) {
         window.__loaderUpdateProgress = null;
-        showGame();
+        try { sessionStorage.setItem('loader_update_error', message); } catch (storageError) {}
         if (updateText) updateText.textContent = message;
         if (updateButton) updateButton.disabled = false;
         if (ignoreButton) ignoreButton.disabled = false;
         resolve(false);
+        /* 旧游戏文档在开始下载时已释放，无法原地还原：整页重载回到缓存里的旧版本，
+           重载后由提示条显示失败原因并提供“重试”。 */
+        setTimeout(function () { location.reload(); }, 600);
       }
 
       if (!repoMeta || !file || !validRepo(repoMeta) || !validFile(file)) {
@@ -329,41 +361,59 @@
           }
           if (updateText) updateText.textContent = '正在下载新版本…（' + (index + 1) + '/' + urls.length + '）';
           var currentUrl = urls[index++];
-          download(currentUrl, 45e3, Number(meta('game-size')) || 0).then(function (buffer) {
+          var expectedSize = Number(meta('game-size')) || 0;
+          if (window.__loaderUpdateProgress && window.__loaderUpdateProgress.reset) window.__loaderUpdateProgress.reset();
+          /* 下载失败才换线路；下载成功之后的“校验/解码/写缓存”失败不再重下 16.9 MB，
+             否则手机上会被误报成“网络错误”，还白耗一遍流量。 */
+          download(currentUrl, 45e3, expectedSize).then(function (buffer) {
+            if (expectedSize && buffer.byteLength < expectedSize - 1024) {
+              throw new Error('下载不完整');
+            }
             return digest(buffer).then(function (hash) {
               if (hash !== expected) throw new Error('SHA-256 不一致');
               var key = 'page|' + location.origin + '|' + encodedRepo + '|' + file;
               var prefix = key;
-              return new Blob([buffer]).text().then(function (html) {
-                return cacheGame({
-                  key: key,
-                  html: html,
-                  url: currentUrl,
-                  savedAt: Date.now(),
-                  digest: expected
-                }, prefix).catch(function () { return false; }).then(function () {
-                  /* 更新成功后写入当前浏览器的本地覆盖；第二种模式同时由工作流同步 index/404 的哈希。 */
-                  var hashStateKey = 'loader_hash_state|' + encodedRepo + '|' + file;
-                  var hashState = readJSON(hashStateKey) || {};
-                  var oldHash = /^[0-9a-f]{64}$/i.test(hashState.prev || '') && hashState.prev !== expected
-                    ? hashState.prev
-                    : (/^[0-9a-f]{64}$/i.test(metaHash) && metaHash !== expected ? metaHash : '');
-                  writeJSON(hashStateKey, { target: expected, prev: oldHash, at: Date.now() });
-                  if (!writeJSON('loader_ref_override|' + repoMeta + '|' + file, {
-                    base: baseRef, commit: 'main', sha: expected, at: Date.now()
-                  })) {
-                    fail('更新失败：无法保存版本信息，请清理浏览器存储后重试');
-                    return;
-                  }
-                  writeJSON(updateKey, { at: Date.now(), hash: expected, dismissed: '' });
-                  if (updateText) updateText.textContent = '更新完成，正在重新加载…';
-                  location.reload();
-                });
+              /* 用 TextDecoder 直接解码，比 Blob().text() 少一份 16.9 MB 的拷贝。 */
+              var html = new TextDecoder('utf-8').decode(buffer);
+              buffer = null;
+              return cacheGame({
+                key: key,
+                html: html,
+                url: currentUrl,
+                savedAt: Date.now(),
+                digest: expected
+              }, prefix).catch(function () { return false; }).then(function () {
+                /* 更新成功后写入当前浏览器的本地覆盖；第二种模式同时由工作流同步 index/404 的哈希。 */
+                var hashStateKey = 'loader_hash_state|' + encodedRepo + '|' + file;
+                var hashState = readJSON(hashStateKey) || {};
+                var oldHash = /^[0-9a-f]{64}$/i.test(hashState.prev || '') && hashState.prev !== expected
+                  ? hashState.prev
+                  : (/^[0-9a-f]{64}$/i.test(metaHash) && metaHash !== expected ? metaHash : '');
+                writeJSON(hashStateKey, { target: expected, prev: oldHash, at: Date.now() });
+                if (!writeJSON('loader_ref_override|' + repoMeta + '|' + file, {
+                  base: baseRef, commit: 'main', sha: expected, at: Date.now()
+                })) {
+                  fail('更新失败：无法保存版本信息，请清理浏览器存储后重试');
+                  return;
+                }
+                writeJSON(updateKey, { at: Date.now(), hash: expected, dismissed: '' });
+                if (updateText) updateText.textContent = '更新完成，正在重新加载…';
+                location.reload();
               });
             });
-          }).catch(function (error) {
+          }, function (error) {
             lastError = (error && error.message) || '下载失败';
             tryNext();
+          }).catch(function (error) {
+            /* 下载成功但处理阶段出错：给出真实原因，不再伪装成网络问题。 */
+            var reason = (error && error.message) || '未知错误';
+            if (reason === 'SHA-256 不一致') {
+              fail('更新失败：文件校验不一致，可能被网络代理改写，请重试');
+            } else if (reason === '下载不完整') {
+              fail('更新失败：下载被中途截断，请重试');
+            } else {
+              fail('更新失败：保存新版本失败（' + String(reason).slice(0, 40) + '）');
+            }
           });
         }
 

@@ -1020,6 +1020,29 @@
   }
   W.checkUpd && (W.checkUpd.onclick = CheckUpdate);
   W.checkHandle && (W.checkHandle.onclick = CheckUpdate);
+  /* 更新失败后整页重载：把失败原因用同一条提示条显示出来，可直接“重试”。 */
+  try {
+    var updFail = sessionStorage.getItem("loader_update_error");
+    if (updFail) {
+      sessionStorage.removeItem("loader_update_error");
+      setTimeout(function () {
+        if (!W.updBar) return;
+        (ue(W.updText, updFail),
+          (W.updBar.hidden = !1),
+          (W.updYes.disabled = !1),
+          (W.updNo.disabled = !1),
+          (W.updYes.textContent = "重试"),
+          (W.updYes.onclick = CheckUpdate),
+          (W.updNo.onclick = function () {
+            ((W.updBar.hidden = !0), clearTimeout(updTimer));
+          }),
+          clearTimeout(updTimer),
+          (updTimer = setTimeout(function () {
+            ((W.updBar.hidden = !0), clearTimeout(updTimer));
+          }, 1e4)));
+      }, 1200);
+    }
+  } catch (e) {}
   var je = !1;
   /* 首连对冲等待：第一条线路 7 秒内没建立连接才开第二条（原先 5 秒偏激进）。 */
   var Ee = 7e3;
