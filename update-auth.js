@@ -56,18 +56,26 @@
     });
   }
 
-  function download(url, timeoutMs) {
+  /* timeoutMs 是“停滞超时”而不是总时长：每收到一块数据就重置计时。
+     慢网（几十 KB/s）下 16.9 MB 可能要几分钟，原来的总时长上限会把还在正常
+     下载的连接掐断，表现为进度停在十几 MB 然后报更新失败。 */
+  function download(url, timeoutMs, expectedSize) {
     return new Promise(function (resolve, reject) {
       var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
       var timer = null;
+      function arm() {
+        if (!controller) return;
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () { controller.abort(); }, timeoutMs);
+      }
       var options = { cache: 'no-store' };
       if (controller) {
         options.signal = controller.signal;
-        timer = setTimeout(function () { controller.abort(); }, timeoutMs);
+        arm();
       }
       fetch(url, options).then(function (response) {
         if (!response.ok) throw new Error('HTTP ' + response.status);
-        var length = Number(response.headers.get('Content-Length') || 0);
+        var length = Number(response.headers.get('Content-Length') || 0) || Number(expectedSize) || 0;
         if (length > MAX_GAME_BYTES) throw new Error('文件过大');
         if (response.body && response.body.getReader) {
           var reader = response.body.getReader();
@@ -85,6 +93,7 @@
                 return output.buffer;
               }
               total += part.value.length;
+              arm();
               if (window.__loaderUpdateProgress) {
                 try { window.__loaderUpdateProgress(total, length); } catch (progError) {}
               }
@@ -316,7 +325,7 @@
           }
           if (updateText) updateText.textContent = '正在下载新版本…（' + (index + 1) + '/' + urls.length + '）';
           var currentUrl = urls[index++];
-          download(currentUrl, 12e4).then(function (buffer) {
+          download(currentUrl, 45e3, Number(meta('game-size')) || 0).then(function (buffer) {
             return digest(buffer).then(function (hash) {
               if (hash !== expected) throw new Error('SHA-256 不一致');
               var key = 'page|' + location.origin + '|' + encodedRepo + '|' + file;
