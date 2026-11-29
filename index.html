@@ -1687,9 +1687,13 @@
   /* 用页面里的 ref（部署时是提交号）取文件，避免 jsDelivr @main 的 12 小时旧缓存。 */
   var encodedRef = encodeURIComponent(baseRef);
       var encodedFile = encodePath(file);
+      /* 线路顺序按“先稳后快”：同源文件（页面既然能打开就基本能拿到）→ jsDelivr 各线路 →
+         GitHub raw 兜底。国内移动网络下 raw.githubusercontent 常被拦、jsDelivr 也可能超时，
+         所以必须保留同源兜底，否则四条海外线路全挂就整次更新失败。 */
       var urls = [
+        new URL(encodedFile, location.href).href,
         'https://gcore.jsdelivr.net/gh/' + encodedRepo + '@' + encodedRef + '/' + encodedFile,
-        'https://fastly.jsdelivr.net/gh/' + encodedRepo + '@' + encodedRef + '/' + encodedFile,
+        'https://testingcf.jsdelivr.net/gh/' + encodedRepo + '@' + encodedRef + '/' + encodedFile,
         'https://cdn.jsdelivr.net/gh/' + encodedRepo + '@' + encodedRef + '/' + encodedFile,
         'https://raw.githubusercontent.com/' + encodedRepo + '/' + encodedRef + '/' + encodedFile
       ];
@@ -1704,15 +1708,20 @@
         }
         var expected = remoteHash;
         var index = 0;
+        var lastError = '';
 
         function tryNext() {
           if (index >= urls.length) {
-            fail('更新失败：下载失败或校验不一致，请检查网络后重试');
+            fail(
+              lastError === 'SHA-256 不一致'
+                ? '更新失败：文件校验不一致，可能被网络代理改写，请重试'
+                : '更新失败：网络下载超时或中断，请换网络后重试'
+            );
             return;
           }
           if (updateText) updateText.textContent = '正在下载新版本…（' + (index + 1) + '/' + urls.length + '）';
           var currentUrl = urls[index++];
-          download(currentUrl, 75000).then(function (buffer) {
+          download(currentUrl, 12e4).then(function (buffer) {
             return digest(buffer).then(function (hash) {
               if (hash !== expected) throw new Error('SHA-256 不一致');
               var key = 'page|' + location.origin + '|' + encodedRepo + '|' + file;
@@ -1744,7 +1753,8 @@
                 });
               });
             });
-          }).catch(function () {
+          }).catch(function (error) {
+            lastError = (error && error.message) || '下载失败';
             tryNext();
           });
         }
