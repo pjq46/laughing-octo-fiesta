@@ -75,7 +75,11 @@
       }
       fetch(url, options).then(function (response) {
         if (!response.ok) throw new Error('HTTP ' + response.status);
-        var length = Number(response.headers.get('Content-Length') || 0) || Number(expectedSize) || 0;
+        /* GitHub Pages 对 html 会 gzip 传输，Content-Length 是压缩后大小（约 12.1 MB），
+           而浏览器解压后实际是 16.9 MB。分母取两者较大值，避免进度条走到 100% 还在下载、
+           或显示成 12.1 MB 让人以为文件只有 12.1 MB。 */
+        var headerLength = Number(response.headers.get('Content-Length') || 0);
+        var length = Math.max(headerLength, Number(expectedSize) || 0);
         if (length > MAX_GAME_BYTES) throw new Error('文件过大');
         if (response.body && response.body.getReader) {
           var reader = response.body.getReader();
