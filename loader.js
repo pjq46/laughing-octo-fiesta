@@ -956,13 +956,20 @@
       }));
   var Te = "loader_update_check|" + x + "|" + n;
   var updTimer = null;
+  /* 提示条上的“更新/忽略”只在真的发现新版本（或更新失败可重试）时出现；
+     “正在检查更新…/已是最新版本”这类纯状态提示只显示文字，不给按钮。 */
+  function updButtons(on) {
+    (W.updYes && (W.updYes.hidden = !on),
+      W.updNo && (W.updNo.hidden = !on));
+  }
   /* soft=true 表示手动检查（“更”/检查更新）触发的提示：忽略只收起，不写持久忽略。 */
   function Me(e, soft) {
     if (!W.updBar) return;
     ue(W.updText, "发现游戏新版本");
     W.updBar.hidden = !1;
-    W.updYes && (W.updYes.disabled = !1);
-    W.updNo && (W.updNo.disabled = !1);
+    (updButtons(!0),
+      W.updYes && ((W.updYes.disabled = !1), (W.updYes.textContent = "更新")),
+      W.updNo && (W.updNo.disabled = !1));
     /* 点“更新”走统一更新流程（update-auth 里会先切到加载页再下载）。 */
     W.updYes.onclick = function () {
       W.updBar.hidden = !0;
@@ -995,9 +1002,10 @@
     btn.disabled = !0;
     var t = y(Te) || {};
     ((t.dismissed = ""), b(Te, t));
-    W.updBar && (ue(W.updText, "正在检查更新…"), (W.updBar.hidden = !1));
+    /* 检查过程与结果都只是文字提示，不出现“更新/忽略”。 */
+    W.updBar && (ue(W.updText, "正在检查更新…"), (W.updBar.hidden = !1), updButtons(!1));
     W.updYes && (W.updYes.onclick = null);
-    W.updNo && (W.updNo.onclick = function () { W.updBar.hidden = !0; });
+    W.updNo && (W.updNo.onclick = null);
     function settle(msg) {
       ue(W.updText, msg);
       btn.disabled = !1;
@@ -1029,6 +1037,7 @@
         if (!W.updBar) return;
         (ue(W.updText, updFail),
           (W.updBar.hidden = !1),
+          updButtons(!0),
           (W.updYes.disabled = !1),
           (W.updNo.disabled = !1),
           (W.updYes.textContent = "重试"),
