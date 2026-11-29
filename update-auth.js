@@ -85,6 +85,9 @@
                 return output.buffer;
               }
               total += part.value.length;
+              if (window.__loaderUpdateProgress) {
+                try { window.__loaderUpdateProgress(total, length); } catch (progError) {}
+              }
               if (total > MAX_GAME_BYTES) {
                 return reader.cancel().then(function () {
                   throw new Error('文件过大');

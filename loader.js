@@ -989,6 +989,44 @@
     }, 1e4);
   }
 
+  /* 手动检查发现新版：回到加载页（收起游戏画面与右侧标签），在加载页上直接下载新版本。 */
+  function beginLoaderUpdate() {
+    (W.updBar.hidden = !0), clearTimeout(updTimer);
+    W.stage && (W.stage.style.display = "none");
+    W.saveHandle && (W.saveHandle.style.display = "none");
+    W.checkHandle && (W.checkHandle.style.display = "none");
+    W.updYes && (W.updYes.disabled = !0);
+    W.updNo && (W.updNo.disabled = !0);
+    ue(W.pct, "0%");
+    fe("aria-valuenow", "0");
+    W.fill && (W.fill.style.width = "0%");
+    ue(W.size, "0.0 / – MB");
+    ue(W.speed, "–");
+    ue(W.err, "");
+    ue(W.tip, "正在下载新版本…");
+    window.__loaderUpdateProgress = function (bytes, total) {
+      if (!W.fill) return;
+      var pct = total ? Math.max(1, Math.min(99, Math.round((bytes / total) * 100))) : 0;
+      ue(W.pct, pct ? pct + "%" : le(bytes));
+      fe("aria-valuenow", String(pct));
+      W.fill.style.width = pct + "%";
+      ue(W.size, le(bytes) + " / " + (total ? le(total) : "–") + " MB");
+    };
+    var hook = window.__loaderUpdate;
+    var p = hook && hook.run ? hook.run() : null;
+    (p && p.then ? p : Promise.resolve(!1)).then(function (ok) {
+      window.__loaderUpdateProgress = null;
+      if (ok) return;
+      /* 下载失败：退回游戏画面，提示条重新出现，可再次点“更”重试。 */
+      W.stage && (W.stage.style.display = "block");
+      W.saveHandle && (W.saveHandle.style.display = "block");
+      W.checkHandle && (W.checkHandle.style.display = "block");
+      W.updYes && (W.updYes.disabled = !1);
+      W.updNo && (W.updNo.disabled = !1);
+      W.updBar && (W.updBar.hidden = !1);
+    });
+  }
+
   /* 手动更新入口：放在“存档那一栏”。忽略只按版本哈希记录，这里点击会清掉忽略，
      先比对远端清单与本地缓存，已最新就提示，否则直接走更新（下载→校验→重载）。 */
   function CheckUpdate() {
@@ -1014,7 +1052,7 @@
       K().then(function (rec) {
         var cached = String((rec && rec.digest) || "").toLowerCase();
         if (remote && cached && remote === cached) { settle("已是最新版本"); return; }
-        (btn.disabled = !1), Me(remote, !0);
+        ((btn.disabled = !1), beginLoaderUpdate());
       }, function () { settle("读取本地缓存失败"); });
     }, function () { settle("检查更新失败，请重试"); });
   }
