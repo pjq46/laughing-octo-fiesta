@@ -437,15 +437,14 @@
   /* 用页面里的 ref（部署时是提交号）取文件，避免 jsDelivr @main 的 12 小时旧缓存。 */
   var encodedRef = encodeURIComponent(baseRef);
       var encodedFile = encodePath(file);
-      /* 线路顺序按“先稳后快”：同源文件（页面既然能打开就基本能拿到）→ jsDelivr 各线路 →
-         GitHub raw 兜底。国内移动网络下 raw.githubusercontent 常被拦、jsDelivr 也可能超时，
-         所以必须保留同源兜底，否则四条海外线路全挂就整次更新失败。 */
+      /* 线路顺序：jsDelivr 各线路优先，GitHub raw 次之，本站直连放最后兜底。
+         前四条都拿不到（被拦 / 超时）时才回落到与页面同源的 game.html。 */
       var urls = [
-        new URL(encodedFile, location.href).href,
         'https://gcore.jsdelivr.net/gh/' + encodedRepo + '@' + encodedRef + '/' + encodedFile,
         'https://testingcf.jsdelivr.net/gh/' + encodedRepo + '@' + encodedRef + '/' + encodedFile,
         'https://cdn.jsdelivr.net/gh/' + encodedRepo + '@' + encodedRef + '/' + encodedFile,
-        'https://raw.githubusercontent.com/' + encodedRepo + '/' + encodedRef + '/' + encodedFile
+        'https://raw.githubusercontent.com/' + encodedRepo + '/' + encodedRef + '/' + encodedFile,
+        new URL(encodedFile, location.href).href
       ];
 
       /* 不以本地缓存里的旧哈希作为目标值：先向 game-version.json 确认当前 main 的真实哈希。
