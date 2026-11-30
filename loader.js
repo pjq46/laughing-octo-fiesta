@@ -444,7 +444,6 @@
     "updText",
     "updYes",
     "updNo",
-    "checkUpd",
     "checkHandle",
   ].forEach(function (e) {
     W[e] = document.getElementById(e);
@@ -994,12 +993,13 @@
     }, 1e4);
   }
 
-  /* 手动更新入口：放在“存档那一栏”。忽略只按版本哈希记录，这里点击会清掉忽略，
-     先比对远端清单与本地缓存，已最新就提示，否则直接走更新（下载→校验→重载）。 */
+  /* 手动更新入口：只有右侧常驻的“更”标签（加载页不再放“检查更新”按钮）。
+     忽略只按版本哈希记录，这里点击会清掉忽略，先比对远端清单与本地缓存，
+     已最新就提示，否则直接走更新（下载→校验→重载）。 */
+  var updBusy = !1;
   function CheckUpdate() {
-    var btn = W.checkUpd;
-    if (!btn || btn.disabled) return;
-    btn.disabled = !0;
+    if (updBusy) return;
+    updBusy = !0;
     var t = y(Te) || {};
     ((t.dismissed = ""), b(Te, t));
     /* 检查过程与结果都只是文字提示，不出现“更新/忽略”。 */
@@ -1008,7 +1008,7 @@
     W.updNo && (W.updNo.onclick = null);
     function settle(msg) {
       ue(W.updText, msg);
-      btn.disabled = !1;
+      updBusy = !1;
       setTimeout(function () { W.updBar && (W.updBar.hidden = !0); }, 5e3);
     }
     var hook = window.__loaderUpdate;
@@ -1020,13 +1020,12 @@
       K().then(function (rec) {
         var cached = String((rec && rec.digest) || "").toLowerCase();
         if (remote && cached && remote === cached) { settle("已是最新版本"); return; }
-        (btn.disabled = !1);
+        (updBusy = !1);
         var p = hook.run ? hook.run() : null;
         (p && p.then ? p : Promise.resolve(!1)).then(function () {});
       }, function () { settle("读取本地缓存失败"); });
     }, function () { settle("检查更新失败，请重试"); });
   }
-  W.checkUpd && (W.checkUpd.onclick = CheckUpdate);
   W.checkHandle && (W.checkHandle.onclick = CheckUpdate);
   /* 更新失败后整页重载：把失败原因用同一条提示条显示出来，可直接“重试”。 */
   try {

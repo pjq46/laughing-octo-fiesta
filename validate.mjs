@@ -44,7 +44,7 @@ for (const page of pages) {
   if (!/loader_update_check/.test(js)) fail('loader.js 缺少更新检测逻辑（三态提示会失效）');
   if (js && !html.includes(js)) fail(`${page} 的内联脚本与 loader.js 不一致`);
 
-  if (!/<button[^>]+id="checkUpd"[^>]*>检查更新<\/button>/.test(html)) fail(`${page} 缺少“检查更新”按钮（存档一栏）`);
+  if (/id="checkUpd"/.test(html)) fail(`${page} 不应再含“检查更新”按钮（加载页只留右侧“更”标签）`);
   if (!/<button[^>]+id="checkHandle"/.test(html)) fail(`${page} 缺少“更”常驻标签（游戏内检查更新）`);
 
   const auth = exists('update-auth.js') ? read('update-auth.js') : '';
