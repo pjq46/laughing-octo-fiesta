@@ -120,6 +120,10 @@ html,body{width:100%;height:100%;background:#000;color:var(--text);font-family:v
 #text-page-title{flex:none;font-family:var(--font-pixel);font-size:min(4.6vw,20px);letter-spacing:.34em;text-indent:.34em;text-align:center;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid rgba(255,255,255,.12)}
 #text-page-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;font-family:var(--font-pixel);font-size:min(3.7vw,16px);line-height:2.05;letter-spacing:.04em;text-align:justify}
 #text-page-body .tp-para{margin:0 0 .9em;text-indent:2em}
+#text-page-body .tp-sign{margin:1.4em 0 0;text-indent:0;text-align:right;color:rgba(242,244,248,.62)}
+#text-page-sub{flex:none;font-family:var(--font-pixel);font-size:min(3.2vw,14px);letter-spacing:.16em;text-align:center;color:var(--text-dim);margin:-8px 0 16px}
+#text-page-prev{position:absolute;left:14px;bottom:calc(10px + env(safe-area-inset-bottom));padding:7px 14px;font-family:var(--font-pixel);font-size:12px;letter-spacing:.08em;color:var(--text-dim);background:rgba(255,255,255,.05);border:1px solid var(--panel-border);border-radius:8px;cursor:pointer}
+#text-page-prev:hover{color:var(--accent);border-color:var(--accent)}
 #text-page-hint{flex:none;padding-top:10px;text-align:center;font-family:var(--font-pixel);font-size:11px;letter-spacing:.3em;color:rgba(154,165,181,.4);animation:blink 1.6s infinite}
 
 /* ============ 结局屏 ============ */
@@ -263,8 +267,10 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
         <div id="text-page" class="hidden">
           <div id="text-page-inner">
             <div id="text-page-title"></div>
+            <div id="text-page-sub"></div>
             <div id="text-page-body"></div>
             <div id="text-page-hint">轻触屏幕继续</div>
+            <button id="text-page-prev" class="hidden">‹ 上一页</button>
           </div>
         </div>
         <div id="center-text" class="hidden">
@@ -323,6 +329,10 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
   "characters": {
     "ye": {
       "name": "叶叶",
+      "color": "#ffb86b"
+    },
+    "ye_sm": {
+      "name": "叶叶（司马迁转世）",
       "color": "#ffb86b"
     },
     "wjx": {
@@ -1697,8 +1707,8 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
     },
     "n_hist_ask": {
       "type": "dialogue",
-      "speaker": "ye",
-      "text": "《史记》？你说我最近写的吧，你要看哪一篇？",
+      "speaker": "ye_sm",
+      "text": "《史记》？你说我最近写的《野史》吧，你要看哪一篇？",
       "next": "n_hist_cat"
     },
     "n_hist_cat": {
@@ -1761,20 +1771,30 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
       ]
     },
     "n_hist_liezhuan": {
-      "type": "dialogue",
-      "center": true,
-      "bg": "black",
-      "text": "敬请期待",
-      "timer": 1400,
-      "next": "n_hist_cat_back"
+      "type": "choice",
+      "choices": [
+        {
+          "text": "BOB列传",
+          "next": "n_hist_bob"
+        },
+        {
+          "text": "返回",
+          "next": "n_hist_cat"
+        }
+      ]
     },
     "n_hist_biao": {
-      "type": "dialogue",
-      "center": true,
-      "bg": "black",
-      "text": "敬请期待",
-      "timer": 1400,
-      "next": "n_hist_cat_back"
+      "type": "choice",
+      "choices": [
+        {
+          "text": "十三·表",
+          "next": "n_hist_table13"
+        },
+        {
+          "text": "返回",
+          "next": "n_hist_cat"
+        }
+      ]
     },
     "n_hist_shu": {
       "type": "dialogue",
@@ -1792,10 +1812,69 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
       "_reserved": "从黑屏的「敬请期待」返回篇目选择时恢复校门背景"
     },
     "n_hist_mouse": {
-      "type": "blank",
+      "type": "page",
       "bg": "black",
-      "back": "n_hist_cat_back",
-      "_reserved": "《老鼠本纪》原文页：目前整屏留黑，后续把原文写在这里（可改为 dialogue/center 节点）"
+      "title": "老鼠本纪",
+      "subtitle": "——《九一三野史》",
+      "pager": "一 / 三",
+      "lines": [
+        "ZQN，字隐鼠，号称老鼠大王，池州人是也。少有大志，宣和元年春，官任太师。",
+        "是日，得罪太尉，太尉乃上书参其一本。老鼠被贬池州郡。",
+        "越明年，政通人和，百废具兴，上达圣上，圣上闻之，龙颜大悦。逐派天使张飞携金百两，运至池州。张飞者，宇翼德，史称张翼德，自号清翼大将军。",
+        "一日，鼠与众人议于公堂，一谋士曰：“当今圣上不明，不当立，吾等愿立老鼠为王。”老鼠喜，念鬼曰：“此先教吾威众人耳。”遂买金色大鱼百尾，取丹书玉帛曰：“池州兴，老鼠王”。至于鱼腹中，放生于长江。"
+      ],
+      "next": "n_hist_mouse2"
+    },
+    "n_hist_mouse2": {
+      "type": "page",
+      "bg": "black",
+      "title": "老鼠本纪",
+      "subtitle": "——《九一三野史》",
+      "pager": "二 / 三",
+      "lines": [
+        "怡值圣上私游江南，垂钓于江岸，钓上一鱼，金鳞赤须。圣上令人杀之。发现玉帛于鱼腹中，圣上怪，遂派天使前往察视。",
+        "老鼠闻之，大惊失色，与众议。谋士曰：“再不动手，待到何时？”",
+        "宣和三年二月，义兵攻陷安庆。众人拥老鼠登基，改国号为大鼠（楚）。史称老鼠大王，改义兵为鼠军，以安庆为都，立众臣。"
+      ],
+      "prev": "n_hist_mouse",
+      "next": "n_hist_mouse3"
+    },
+    "n_hist_mouse3": {
+      "type": "page",
+      "bg": "black",
+      "title": "老鼠本纪",
+      "subtitle": "——《九一三野史》",
+      "pager": "三 / 三",
+      "lines": [
+        "宣和九年十二月，天兵与鼠兵决战，险胜，兵临安庆城下。老鼠请降，上闻之，龙颜大悦，不忍尽杀之，遂将老鼠贬至荒地。宣和十年十二月，老鼠得黑死病，不治而亡，时年六十七岁。",
+        "后经百二十年，老鼠亲孙侄起义，胜，仍号大鼠（楚）。追赠老鼠为鼠烈王，立宗祠于池州。史称老鼠王祠。",
+        "后经千百年，宗祠已平，上建一中学，乃十一中也。吾闻此异事，加上吾班班长与之同号，故以书记之。"
+      ],
+      "prev": "n_hist_mouse2",
+      "next": "n_hist_random"
+    },
+    "n_hist_random": {
+      "type": "random",
+      "picks": [
+        "n_hist_to_pudong",
+        "n_hist_to_chengguan"
+      ]
+    },
+    "n_hist_to_pudong": {
+      "type": "dialogue",
+      "center": true,
+      "bg": "black",
+      "text": "你抬头一看，发现你来到了浦东",
+      "timer": 1800,
+      "next": "n_pudong_ph"
+    },
+    "n_hist_to_chengguan": {
+      "type": "dialogue",
+      "center": true,
+      "bg": "black",
+      "text": "你抬头一看，发现你来到了城关",
+      "timer": 1800,
+      "next": "n_chengguan_ph"
     },
     "n_hist_dog": {
       "type": "page",
@@ -1807,6 +1886,7 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
         "王伟高八尺有余，甚美丽，全城皆之其名。可骑射兔，亦可高射雁。随军征，每每之奇功，上闻之，称为野狗将军，赏银百两，又赏旗一面，上曰：“神射”。",
         "宣和三年，病死于白房子，享年91。"
       ],
+      "prev": "n_hist_cat_back",
       "next": "n_hist_dog_after",
       "_reserved": "《野狗世家》原文页：正文取自「作文素材积累.docx」，后续可直接改此处 lines"
     },
@@ -1817,6 +1897,33 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
       "text": "看着看着，你来到了天琴湖",
       "timer": 1400,
       "next": "n11"
+    },
+    "n_hist_bob": {
+      "type": "page",
+      "bg": "black",
+      "title": "BOB列传",
+      "lines": [
+        "BOB者，天命上将也，生于公元元年。创BOB教，救世间于火热之间也。",
+        "BOB高八尺有余。大有仙气风骨，其祖为世袭神威天命上将世。至BOB，不愿为官，入山隐居。",
+        "至日，沉思七七四十九日，得神之号召，算到世界将有大难降也，遂创BOB教，凡入教派者，满九九八十一天可得真传，免此灾难。",
+        "是日，果真四处爆发黑死病，独BOB教徒安康无事，此后，此教名扬四海，教堂人满为患。众教徒尊BOB为神奇教主，立大像。",
+        "唐熙九年，BOB得道飞升，曰：“诸位道友，老夫马上将渡劫飞升也。”随后，上古九重天劫至，BOB飞升成仙也。"
+      ],
+      "prev": "n_hist_cat_back",
+      "next": "n_hist_cat_back"
+    },
+    "n_hist_table13": {
+      "type": "page",
+      "bg": "black",
+      "title": "十三·表",
+      "lines": [
+        "“吾承司马迁之志，仿《史记》写人、事也，吾诚知不及司马迁，遂征众人之意见，写成此文也。”",
+        "“十三班，虽不如天下之大，奇人奇事亦多，吾取笔记之。”",
+        "“其中含狗、猫、鼠三篇，皆系仿鲁迅《狗、猫、鼠》所作。”"
+      ],
+      "sign": "——《野史》作者口喻",
+      "prev": "n_hist_cat_back",
+      "next": "n_hist_cat_back"
     },
     "n_hist_catbook": {
       "type": "page",
@@ -1830,6 +1937,7 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
         "宣和七年，胡人伐我。JK请战，其率一队轻骑，夜袭故人大营，生擒胡王，射死王子、王后、宫女、侍从、将军一众、建奇功，上曰：“能。”",
         "宣和十一年春，JK醉酒死于马下，享年78。"
       ],
+      "prev": "n_hist_cat_back",
       "next": "n_hist_catbook_after"
     },
     "n_hist_catbook_after": {
@@ -2448,6 +2556,9 @@ function showPage(node){
   $("advance-hint").classList.add("hidden");
   cancelAdvanceTimer();
   $("text-page-title").textContent = node.title || "";
+  var subEl = $("text-page-sub");
+  subEl.textContent = node.subtitle || "";
+  subEl.style.display = node.subtitle ? "" : "none";
   var body = $("text-page-body");
   body.innerHTML = "";
   (node.lines || []).forEach(function(line){
@@ -2456,11 +2567,32 @@ function showPage(node){
     p.textContent = line;
     body.appendChild(p);
   });
+  if (node.sign){
+    var sp = document.createElement("p");
+    sp.className = "tp-para tp-sign";
+    sp.textContent = node.sign;
+    body.appendChild(sp);
+  }
   body.scrollTop = 0;
   var next = function(){ cancelAdvanceTimer(); if (node.next) go(node.next); };
   currentAdvance = next;
-  $("text-page").onclick = next;
-  $("text-page").classList.remove("hidden");
+  var page = $("text-page"), hintEl = $("text-page-hint"), prevBtn = $("text-page-prev");
+  if (node.prev){
+    prevBtn.classList.remove("hidden");
+    prevBtn.onclick = function(e){
+      if (e && e.stopPropagation) e.stopPropagation();
+      cancelAdvanceTimer();
+      go(node.prev);
+    };
+  } else {
+    prevBtn.classList.add("hidden");
+    prevBtn.onclick = null;
+  }
+  hintEl.classList.remove("hidden");
+  hintEl.textContent = node.pager ? (node.pager + " · 轻触继续") : "轻触屏幕继续";
+  page.onclick = next;
+  page.classList.remove("hidden");
+  body.scrollTop = 0;
 }
 function renderNode(node){
   if (node.type === "ending"){ showEnding(node); return; }
@@ -2483,6 +2615,14 @@ function go(nodeId){
     var ok = false;
     try { ok = evalExpr(node.if); } catch(e){ ok = false; }
     go(ok ? node.next : node.else);
+    return;
+  }
+  if (node.type === "random"){
+    // 等概率分支：picks 里随机挑一个（新增节点类型 random）
+    applyNodeOps(node);
+    var picks = node.picks || [];
+    if (picks.length){ go(picks[Math.floor(Math.random() * picks.length)]); return; }
+    toast("随机节点没有配置 picks: " + nodeId);
     return;
   }
   applyNodeOps(node);
