@@ -1453,14 +1453,14 @@
                       me(v.html, { url: v.url || M.url }, v.digest, !0, v.savedAt);
                       return;
                     }
-                    if (Hs.prev && c === Hs.prev) {
-                      me(v.html, { url: v.url || M.url }, v.digest, !0, v.savedAt);
-                      var d = y(Te) || {};
-                      if (d.dismissed !== o) Me(o);
-                      return;
-                    }
                     me(v.html, { url: v.url || M.url }, v.digest, !0, v.savedAt);
-                    Ie(e);
+                    /* 缓存哈希和当前版本不一致，不管落后了几代都算“发现新版本”：
+                       之前只和“上一版”（Hs.prev）比对，落后两代以上就永远不提示。
+                       只有用户对当前这个版本点过“忽略”才静默。
+                       这里不再顺手后台自动下载（旧逻辑会偷偷拉整包），把选择权交给提示条上的“更新”。 */
+                    var d = y(Te) || {};
+                    if (d.dismissed !== o) Me(o);
+                    return;
                   });
                   return;
                 }
