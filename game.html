@@ -1774,8 +1774,12 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
       "type": "choice",
       "choices": [
         {
-          "text": "BOB列传",
+          "text": "《BOB列传》",
           "next": "n_hist_bob"
+        },
+        {
+          "text": "《张宇航列传》",
+          "next": "n_hist_zhang"
         },
         {
           "text": "返回",
@@ -1787,7 +1791,7 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
       "type": "choice",
       "choices": [
         {
-          "text": "十三·表",
+          "text": "《十三·表》",
           "next": "n_hist_table13"
         },
         {
@@ -1797,12 +1801,59 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
       ]
     },
     "n_hist_shu": {
+      "type": "choice",
+      "choices": [
+        {
+          "text": "《作者自传》",
+          "next": "n_hist_autobio"
+        },
+        {
+          "text": "返回",
+          "next": "n_hist_cat"
+        }
+      ]
+    },
+    "n_hist_autobio": {
+      "type": "page",
+      "bg": "black",
+      "title": "作者自传",
+      "subtitle": "——《九一三野史》",
+      "lines": [
+        "蒙受大任，写成此书。本先受班大之邀，仿司马迁，写《老鼠世家》，后几番修改，写成《老鼠本纪》也。后受网站创始者邀吾为网站中的人物各撰传一篇。",
+        "吾令命，为其人物各写传记一篇，由管理员誊写。写成本纪一篇，世家两篇，列传多篇，书、表各一篇。"
+      ],
+      "next": "n_hist_autobio_end"
+    },
+    "n_hist_autobio_end": {
       "type": "dialogue",
       "center": true,
       "bg": "black",
       "text": "敬请期待",
-      "timer": 1400,
-      "next": "n_hist_cat_back"
+      "timer": 1600,
+      "terminal": true,
+      "_reserved": "预留接口：《作者自传》之后的分支"
+    },
+    "n_hist_zhang": {
+      "type": "page",
+      "bg": "black",
+      "title": "张宇航列传",
+      "subtitle": "——《九一三野史》",
+      "lines": [
+        "张宇航者，池州人也。少有大才，所阅之书过目不忘。八岁便能作诗，十五岁便能写赋，世人皆赞其才。",
+        "一冬，与众学生议，先生问曰：“白雪纷纷何所以”，王伟曰：“撒盐空中差可拟。”宇航曰：“未若柳絮因风起。”先生大乐，赞其曰：“能。”",
+        "至乡试，一举夺魁，黄甲登京榜，上见其文章，甚是高兴，赐其赏花三日。后官至相，数次有功。此皆后话。",
+        "后告老还乡，在池边建屋，定居于此。此湖因其“平天诗”得名“平天湖”，湖中沙鸥岛乃其定居之所也。"
+      ],
+      "next": "n_hist_zhang_end"
+    },
+    "n_hist_zhang_end": {
+      "type": "dialogue",
+      "center": true,
+      "bg": "black",
+      "text": "敬请期待",
+      "timer": 1600,
+      "terminal": true,
+      "_reserved": "预留接口：《张宇航列传》之后的分支"
     },
     "n_hist_cat_back": {
       "type": "branch",
@@ -1820,7 +1871,7 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
       "lines": [
         "ZQN，字隐鼠，号称老鼠大王，池州人是也。少有大志，宣和元年春，官任太师。",
         "是日，得罪太尉，太尉乃上书参其一本。老鼠被贬池州郡。",
-        "越明年，政通人和，百废具兴，上达圣上，圣上闻之，龙颜大悦。逐派天使张飞携金百两，运至池州。张飞者，宇翼德，史称张翼德，自号清翼大将军。",
+        "越明年，政通人和，百废具兴，上达圣上，圣上闻之，龙颜大悦。逐派天使携金百两，运至池州。",
         "一日，鼠与众人议于公堂，一谋士曰：“当今圣上不明，不当立，吾等愿立老鼠为王。”老鼠喜，念鬼曰：“此先教吾威众人耳。”遂买金色大鱼百尾，取丹书玉帛曰：“池州兴，老鼠王”。至于鱼腹中，放生于长江。"
       ],
       "next": "n_hist_mouse2"
@@ -1851,30 +1902,7 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
         "后经千百年，宗祠已平，上建一中学，乃十一中也。吾闻此异事，加上吾班班长与之同号，故以书记之。"
       ],
       "prev": "n_hist_mouse2",
-      "next": "n_hist_random"
-    },
-    "n_hist_random": {
-      "type": "random",
-      "picks": [
-        "n_hist_to_pudong",
-        "n_hist_to_chengguan"
-      ]
-    },
-    "n_hist_to_pudong": {
-      "type": "dialogue",
-      "center": true,
-      "bg": "black",
-      "text": "你抬头一看，发现你来到了浦东",
-      "timer": 1800,
-      "next": "n_pudong_ph"
-    },
-    "n_hist_to_chengguan": {
-      "type": "dialogue",
-      "center": true,
-      "bg": "black",
-      "text": "你抬头一看，发现你来到了城关",
-      "timer": 1800,
-      "next": "n_chengguan_ph"
+      "next": "n_hist_mouse_end"
     },
     "n_hist_dog": {
       "type": "page",
@@ -1886,17 +1914,35 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
         "王伟高八尺有余，甚美丽，全城皆之其名。可骑射兔，亦可高射雁。随军征，每每之奇功，上闻之，称为野狗将军，赏银百两，又赏旗一面，上曰：“神射”。",
         "宣和三年，病死于白房子，享年91。"
       ],
-      "prev": "n_hist_cat_back",
-      "next": "n_hist_dog_after",
+      "next": "n_hist_dog_end",
       "_reserved": "《野狗世家》原文页：正文取自「作文素材积累.docx」，后续可直接改此处 lines"
     },
-    "n_hist_dog_after": {
+    "n_hist_dog_end": {
       "type": "dialogue",
       "center": true,
       "bg": "black",
-      "text": "看着看着，你来到了天琴湖",
-      "timer": 1400,
-      "next": "n11"
+      "text": "敬请期待",
+      "timer": 1600,
+      "terminal": true,
+      "_reserved": "预留接口：《野狗世家》之后的分支（原「天琴湖」跳转已移除）"
+    },
+    "n_hist_catbook_end": {
+      "type": "dialogue",
+      "center": true,
+      "bg": "black",
+      "text": "敬请期待",
+      "timer": 1600,
+      "terminal": true,
+      "_reserved": "预留接口：《野猫世家》之后的分支（原「被撞」跳转已移除）"
+    },
+    "n_hist_mouse_end": {
+      "type": "dialogue",
+      "center": true,
+      "bg": "black",
+      "text": "敬请期待",
+      "timer": 1600,
+      "terminal": true,
+      "_reserved": "预留接口：《老鼠本纪》之后的分支（原「浦东/城关」随机跳转已移除）"
     },
     "n_hist_bob": {
       "type": "page",
@@ -1909,7 +1955,6 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
         "是日，果真四处爆发黑死病，独BOB教徒安康无事，此后，此教名扬四海，教堂人满为患。众教徒尊BOB为神奇教主，立大像。",
         "唐熙九年，BOB得道飞升，曰：“诸位道友，老夫马上将渡劫飞升也。”随后，上古九重天劫至，BOB飞升成仙也。"
       ],
-      "prev": "n_hist_cat_back",
       "next": "n_hist_cat_back"
     },
     "n_hist_table13": {
@@ -1922,7 +1967,6 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
         "“其中含狗、猫、鼠三篇，皆系仿鲁迅《狗、猫、鼠》所作。”"
       ],
       "sign": "——《野史》作者口喻",
-      "prev": "n_hist_cat_back",
       "next": "n_hist_cat_back"
     },
     "n_hist_catbook": {
@@ -1937,17 +1981,7 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
         "宣和七年，胡人伐我。JK请战，其率一队轻骑，夜袭故人大营，生擒胡王，射死王子、王后、宫女、侍从、将军一众、建奇功，上曰：“能。”",
         "宣和十一年春，JK醉酒死于马下，享年78。"
       ],
-      "prev": "n_hist_cat_back",
-      "next": "n_hist_catbook_after"
-    },
-    "n_hist_catbook_after": {
-      "type": "dialogue",
-      "center": true,
-      "bg": "black",
-      "se": "se_impact",
-      "text": "突然你感觉被撞了一下",
-      "timer": 1600,
-      "next": "n_collide_you"
+      "next": "n_hist_catbook_end"
     },
     "n21b": {
       "type": "dialogue",
