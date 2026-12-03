@@ -1,15 +1,14 @@
 {
   "name": "唐熙九九 · 913 校园小剧场",
-  "version": "1.0.1",
-  "versionCode": 2,
+  "version": "1.0.2",
+  "versionCode": 3,
   "published": "2026-12-03",
-  "message": "1.0.1 已发布：启动动画改为整段视频，游戏本体改为直接运行 game 文件，卸载不再需要密钥，新增安卓安装包。",
+  "message": "1.0.2 已发布：更换全新启动动画，页面改为直接读取 game-version.json，启动时自动从仓库刷新清单。",
   "downloadPage": "https://www.axxiu.cn/project/l8iKyxdA/",
   "notes": [
-    "启动动画完整播放，播完再检查更新",
-    "新增“发现新版本”消息提示",
-    "游戏本体直接运行 game 文件，不再写入缓存",
-    "卸载取消密钥校验",
-    "Android 安装包上线"
+    "全新启动动画（H.264，10.1 秒）",
+    "index / 404 不再写死哈希，启动时读取 game-version.json",
+    "客户端每次启动从仓库刷新 game-version.json 并覆盖本地文件",
+    "首次运行自动识别本地 game 文件哈希，更新提示不丢失"
   ]
 }
