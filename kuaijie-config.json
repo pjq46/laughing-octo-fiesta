@@ -1,10 +1,9 @@
 {
   "channel": "stable",
-  "updated": "2026-12-06",
   "update": {
     "manifestUrls": [
-      "https://cdn.jsdelivr.net/gh/pjq46/laughing-octo-fiesta@app-update/kuaijie-version.json",
-      "https://raw.githubusercontent.com/pjq46/laughing-octo-fiesta/app-update/kuaijie-version.json"
+      "https://raw.githubusercontent.com/pjq46/laughing-octo-fiesta/app-update/kuaijie-version.json",
+      "https://cdn.jsdelivr.net/gh/pjq46/laughing-octo-fiesta@app-update/kuaijie-version.json"
     ],
     "intervalHours": 6,
     "downloadPage": ""
@@ -16,5 +15,6 @@
     "id": "2026-12-06-remote-config",
     "text": "远程配置通道已启用：以后更新地址、提示节奏可在服务端直接调整，无需重装。",
     "url": ""
-  }
+  },
+  "updated": "2026-12-06"
 }
