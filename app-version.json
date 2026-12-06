@@ -4,7 +4,7 @@
   "versionCode": 3,
   "published": "2026-12-03",
   "message": "1.0.2 已发布：更换全新启动动画，页面改为直接读取 game-version.json，启动时自动从仓库刷新清单。",
-  "downloadPage": "https://www.axxiu.cn/project/l8iKyxdA/",
+  "downloadPage": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Update-10.3.0.exe",
   "notes": [
     "全新启动动画（H.264，10.1 秒）",
     "index / 404 不再写死哈希，启动时读取 game-version.json",
