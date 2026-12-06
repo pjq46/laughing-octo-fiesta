@@ -1,6 +1,6 @@
 {
-  "version": "10.3.3",
+  "version": "10.3.4",
   "published": "2026-12-06",
-  "notes": "新增启动自动检测更新，发现新版本会在右下角提示；「关于」中的检查更新改为新更新源；点击前往下载可直接打开下载页。",
-  "downloadPage": "https://github.com/pjq46/laughing-octo-fiesta/releases/download/10.3.3/KuaijieBaiban10-Update-10.3.3.exe"
+  "notes": "新增远程配置通道：更新地址、检测周期、公告可在线调整；启动自动检测更新并在右下角提示；保留防远控与「反馈」入口。",
+  "downloadPage": "https://github.com/pjq46/laughing-octo-fiesta/releases/download/10.3.4/KuaijieBaiban10-Update-10.3.4.exe"
 }
