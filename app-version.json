@@ -1,14 +1,15 @@
 {
   "name": "唐熙九九 · 913 校园小剧场",
-  "version": "1.0.2",
-  "versionCode": 3,
-  "published": "2026-12-03",
-  "message": "1.0.2 已发布：更换全新启动动画，页面改为直接读取 game-version.json，启动时自动从仓库刷新清单。",
-  "downloadPage": "https://www.axxiu.cn/project/l8iKyxdA/",
+  "version": "1.0.3",
+  "versionCode": 4,
+  "published": "2026-12-09",
+  "message": "1.0.3 已发布：右下角新增退出按钮，更新提示不再等启动动画播完，启动动画改为 1.25 倍速，更新优先「立即下载」，更新失败自动回退旧版本。",
+  "downloadPage": "https://tangxi99-download.pages.dev/Tangxi99-Update-1.0.3.exe",
   "notes": [
-    "全新启动动画（H.264，10.1 秒）",
-    "index / 404 不再写死哈希，启动时读取 game-version.json",
-    "客户端每次启动从仓库刷新 game-version.json 并覆盖本地文件",
-    "首次运行自动识别本地 game 文件哈希，更新提示不丢失"
+    "右下角新增「退出」按钮，点击直接退出应用",
+    "更新提示卡片打开即显示，不再等启动动画播完",
+    "启动动画以 1.25 倍速播放",
+    "更新提示按钮改为「立即下载」，指向 Pages 更新包",
+    "更新失败时自动恢复到之前的版本"
   ]
 }
