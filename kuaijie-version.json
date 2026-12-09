@@ -1,6 +1,6 @@
 {
-  "version": "10.3.5",
-  "published": "2026-12-06",
-  "notes": "更新检测与远程配置切到独立分支，下载地址改为固定文件名，以后不再随版本变；保留防远控与「反馈」入口。",
+  "version": "10.3.6",
+  "published": "2026-12-09",
+  "notes": "白板内核换新：加载板书存档、板中板、桌面批注、冻结画面、形状补齐 28 种；内置唐熙九九 1.0.3；主程序换回 PN 图标。点下载即取约 4MB 增量更新包。",
   "downloadPage": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Update.exe"
 }
