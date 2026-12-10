@@ -1,6 +1,6 @@
 {
-  "version": "10.3.6",
-  "published": "2026-12-09",
-  "notes": "白板内核换新：加载板书存档、板中板、桌面批注、冻结画面、形状补齐 28 种；内置唐熙九九 1.0.3；主程序换回 PN 图标。点下载即取约 4MB 增量更新包。",
+  "version": "10.3.7",
+  "published": "2026-12-10",
+  "notes": "修复防远控桌面右下角时间被画到通知中心图标上、原截图时间没被盖住的问题；内置唐熙九九升到 1.0.4。点下载即取约 4MB 增量更新包。",
   "downloadPage": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Update.exe"
 }
