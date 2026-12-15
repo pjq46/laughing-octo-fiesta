@@ -4,12 +4,26 @@
   "versionCode": 9,
   "published": "2026-12-11",
   "message": "1.0.9 已发布：客户端更新改为内置下载器，下载完成后弹窗确认，点「确定」自动静默安装。",
-  "downloadPage": "https://tangxi99-download.pages.dev/Tangxi99-Update.exe",
+  "downloadPage": "https://913.lxi.be/dl.php",
+  "size": 1933339,
   "notes": [
     "「立即下载」不再跳浏览器，直接用内置下载器把更新包拉到本机",
     "下载过程直接显示在按钮上，下载完弹窗确认，点「确定」即静默安装并自动重启",
     "右侧「存」「更」两个按钮统一放大到 44×52，点起来更顺手",
     "移除开屏启动动画，打开直接进入主菜单",
     "更新包支持从 1.0.4 及以上直接升级，已是 1.0.9 会自动跳过"
-  ]
+  ],
+  "downloads": {
+    "auto": "https://913.lxi.be/dl.php",
+    "list": "https://913.lxi.be/dl.php?list=1",
+    "manual": "https://913.lxi.be/dl.php?p=list",
+    "windows-x64": "https://github.com/pjq46/laughing-octo-fiesta/releases/download/v1.0.9/Tangxi99-Windows-Electron-1.0.9-x64.exe",
+    "windows-x86": "https://github.com/pjq46/laughing-octo-fiesta/releases/download/v1.0.9/Tangxi99-Windows-Electron-1.0.9-x86.exe",
+    "windows-arm64": "https://github.com/pjq46/laughing-octo-fiesta/releases/download/v1.0.9/Tangxi99-Windows-Electron-1.0.9-arm64.exe",
+    "windows-update": "https://tangxi99-download.pages.dev/Tangxi99-Update.exe",
+    "android": "https://github.com/pjq46/laughing-octo-fiesta/releases/download/v1.0.9/Tangxi99-Android-1.0.9.apk",
+    "linux-amd64": "https://github.com/pjq46/laughing-octo-fiesta/releases/download/v1.0.9/Tangxi99-Linux-1.0.9-amd64-bundled.deb",
+    "linux-arm64": "https://github.com/pjq46/laughing-octo-fiesta/releases/download/v1.0.9/Tangxi99-Linux-1.0.9-arm64-bundled.deb",
+    "linux-armhf": "https://github.com/pjq46/laughing-octo-fiesta/releases/download/v1.0.9/Tangxi99-Linux-1.0.9-armhf-bundled.deb"
+  }
 }
