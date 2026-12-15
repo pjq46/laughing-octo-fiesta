@@ -118,7 +118,8 @@ html,body{width:100%;height:100%;background:#000;color:var(--text);font-family:v
 #text-page{position:absolute;inset:0;z-index:7;background:#000;display:flex;justify-content:center;padding:8% 7% calc(5% + env(safe-area-inset-bottom));cursor:pointer;color:var(--text)}
 #text-page-inner{width:min(100%,620px);height:100%;display:flex;flex-direction:column;min-height:0}
 #text-page-title{flex:none;font-family:var(--font-pixel);font-size:min(4.6vw,20px);letter-spacing:.34em;text-indent:.34em;text-align:center;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid rgba(255,255,255,.12)}
-#text-page-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;font-family:var(--font-pixel);font-size:min(3.7vw,16px);line-height:2.05;letter-spacing:.04em;text-align:justify}
+#text-page-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;font-family:var(--font-pixel);font-size:min(4.2vw,17px);line-height:2;letter-spacing:.04em;text-align:justify}
+#text-page-flow{width:100%;margin:auto 0;flex:none}
 #text-page-body .tp-para{margin:0 0 .9em;text-indent:2em}
 #text-page-body .tp-sign{margin:1.4em 0 0;text-indent:0;text-align:right;color:rgba(242,244,248,.62)}
 #text-page-sub{flex:none;font-family:var(--font-pixel);font-size:min(3.2vw,14px);letter-spacing:.16em;text-align:center;color:var(--text-dim);margin:-8px 0 16px}
@@ -298,7 +299,7 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
           <div id="text-page-inner">
             <div id="text-page-title"></div>
             <div id="text-page-sub"></div>
-            <div id="text-page-body"></div>
+            <div id="text-page-body"><div id="text-page-flow"></div></div>
             <div id="text-page-hint">轻触屏幕继续</div>
             <button id="text-page-prev" class="hidden">‹ 上一页</button>
           </div>
@@ -1118,14 +1119,7 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
       "terminal": true,
       "_reserved": "预留接口：后续在此追加【先回座位了】分支结局"
     },
-    "n_building_road_ph": {
-      "type": "dialogue",
-      "center": true,
-      "bg": "black",
-      "text": "敬请期待",
-      "terminal": true,
-      "_reserved": "预留接口：后续在此追加【教学楼道路】分支结局"
-    },
+
     "n_chase_caught": {
       "type": "dialogue",
       "center": true,
@@ -2000,55 +1994,27 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
       "terminal": true,
       "_reserved": "预留接口：《逸轩列传》之后的分支"
     },
-    "n_hist_cat_back": {
-      "type": "branch",
-      "if": "1",
-      "bg": "bg_m",
-      "next": "n_hist_cat",
-      "_reserved": "从黑屏的「敬请期待」返回篇目选择时恢复校门背景"
-    },
+
     "n_hist_mouse": {
       "type": "page",
       "bg": "black",
       "title": "老鼠本纪",
-      "subtitle": "——《九一三野史》",
-      "pager": "一 / 三",
       "lines": [
-        "ZQN，字隐鼠，号称老鼠大王，池州人是也。少有大志，宣和元年春，官任太师。",
-        "是日，得罪太尉，太尉乃上书参其一本。老鼠被贬池州郡。",
-        "越明年，政通人和，百废具兴，上达圣上，圣上闻之，龙颜大悦。逐派天使携金百两，运至池州。",
-        "一日，鼠与众人议于公堂，一谋士曰：“当今圣上不明，不当立，吾等愿立老鼠为王。”老鼠喜，念鬼曰：“此先教吾威众人耳。”遂买金色大鱼百尾，取丹书玉帛曰：“池州兴，老鼠王”。至于鱼腹中，放生于长江。"
+      "ZQN，字隐鼠，号称老鼠大王，池州人是也。少有大志，宣和元年春，官任太师。",
+      "是日，得罪太尉，太尉乃上书参其一本。老鼠被贬池州郡。",
+      "越明年，政通人和，百废具兴，上达圣上，圣上闻之，龙颜大悦。逐派天使携金百两，运至池州。",
+      "一日，鼠与众人议于公堂，一谋士曰：“当今圣上不明，不当立，吾等愿立老鼠为王。”老鼠喜，念鬼曰：“此先教吾威众人耳。”遂买金色大鱼百尾，取丹书玉帛曰：“池州兴，老鼠王”。至于鱼腹中，放生于长江。",
+      "怡值圣上私游江南，垂钓于江岸，钓上一鱼，金鳞赤须。圣上令人杀之。发现玉帛于鱼腹中，圣上怪，遂派天使前往察视。",
+      "老鼠闻之，大惊失色，与众议。谋士曰：“再不动手，待到何时？”",
+      "宣和三年二月，义兵攻陷安庆。众人拥老鼠登基，改国号为大鼠（楚）。史称老鼠大王，改义兵为鼠军，以安庆为都，立众臣。",
+      "宣和九年十二月，天兵与鼠兵决战，险胜，兵临安庆城下。老鼠请降，上闻之，龙颜大悦，不忍尽杀之，遂将老鼠贬至荒地。宣和十年十二月，老鼠得黑死病，不治而亡，时年六十七岁。",
+      "后经百二十年，老鼠亲孙侄起义，胜，仍号大鼠（楚）。追赠老鼠为鼠烈王，立宗祠于池州。史称老鼠王祠。",
+      "后经千百年，宗祠已平，上建一中学，乃十一中也。吾闻此异事，加上吾班班长与之同号，故以书记之。"
       ],
-      "next": "n_hist_mouse2"
-    },
-    "n_hist_mouse2": {
-      "type": "page",
-      "bg": "black",
-      "title": "老鼠本纪",
-      "subtitle": "——《九一三野史》",
-      "pager": "二 / 三",
-      "lines": [
-        "怡值圣上私游江南，垂钓于江岸，钓上一鱼，金鳞赤须。圣上令人杀之。发现玉帛于鱼腹中，圣上怪，遂派天使前往察视。",
-        "老鼠闻之，大惊失色，与众议。谋士曰：“再不动手，待到何时？”",
-        "宣和三年二月，义兵攻陷安庆。众人拥老鼠登基，改国号为大鼠（楚）。史称老鼠大王，改义兵为鼠军，以安庆为都，立众臣。"
-      ],
-      "prev": "n_hist_mouse",
-      "next": "n_hist_mouse3"
-    },
-    "n_hist_mouse3": {
-      "type": "page",
-      "bg": "black",
-      "title": "老鼠本纪",
-      "subtitle": "——《九一三野史》",
-      "pager": "三 / 三",
-      "lines": [
-        "宣和九年十二月，天兵与鼠兵决战，险胜，兵临安庆城下。老鼠请降，上闻之，龙颜大悦，不忍尽杀之，遂将老鼠贬至荒地。宣和十年十二月，老鼠得黑死病，不治而亡，时年六十七岁。",
-        "后经百二十年，老鼠亲孙侄起义，胜，仍号大鼠（楚）。追赠老鼠为鼠烈王，立宗祠于池州。史称老鼠王祠。",
-        "后经千百年，宗祠已平，上建一中学，乃十一中也。吾闻此异事，加上吾班班长与之同号，故以书记之。"
-      ],
-      "prev": "n_hist_mouse2",
       "next": "n_hist_mouse_end"
     },
+
+
     "n_hist_dog": {
       "type": "page",
       "bg": "black",
@@ -2093,26 +2059,16 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
       "type": "page",
       "bg": "black",
       "title": "BOB列传",
-      "pager": "一 / 二",
       "lines": [
-        "BOB者，天命上将也，生于公元元年。创BOB教，救世间于火热之间也。",
-        "BOB高八尺有余。大有仙气风骨，其祖为世袭神威天命上将世。至BOB，不愿为官，入山隐居。",
-        "至日，沉思七七四十九日，得神之号召，算到世界将有大难降也，遂创BOB教，凡入教派者，满九九八十一天可得真传，免此灾难。"
+      "BOB者，天命上将也，生于公元元年。创BOB教，救世间于火热之间也。",
+      "BOB高八尺有余。大有仙气风骨，其祖为世袭神威天命上将世。至BOB，不愿为官，入山隐居。",
+      "至日，沉思七七四十九日，得神之号召，算到世界将有大难降也，遂创BOB教，凡入教派者，满九九八十一天可得真传，免此灾难。",
+      "是日，果真四处爆发黑死病，独BOB教徒安康无事，此后，此教名扬四海，教堂人满为患。众教徒尊BOB为神奇教主，立大像。",
+      "唐熙九年，BOB得道飞升，曰：“诸位道友，老夫马上将渡劫飞升也。”随后，上古九重天劫至，BOB飞升成仙也。"
       ],
-      "next": "n_hist_bob2"
-    },
-    "n_hist_bob2": {
-      "type": "page",
-      "bg": "black",
-      "title": "BOB列传",
-      "pager": "二 / 二",
-      "lines": [
-        "是日，果真四处爆发黑死病，独BOB教徒安康无事，此后，此教名扬四海，教堂人满为患。众教徒尊BOB为神奇教主，立大像。",
-        "唐熙九年，BOB得道飞升，曰：“诸位道友，老夫马上将渡劫飞升也。”随后，上古九重天劫至，BOB飞升成仙也。"
-      ],
-      "prev": "n_hist_bob",
       "next": "n_bob_call"
     },
+
     "n_hist_table13": {
       "type": "page",
       "bg": "black",
@@ -2789,7 +2745,84 @@ function showBlank(node){
   currentAdvance = back;
   void page.offsetWidth;
 }
-/* 原文页节点：整屏黑底阅读长文，轻触继续（新增节点类型 page） */
+/* 原文页节点：整屏黑底阅读长文（新增节点类型 page）
+   分页按「屏幕可用高度」自动装页：先把整篇排出来，量出每段真实高度，
+   再顺次装到排版区放满为止（留 6% 余量），避免一页只有两三行、下面大片空；
+   单段高于整屏时独占一页并允许页内滚动。 */
+var tpLines = [], tpChunks = [], tpIndex = 0;
+var TP_FILL = 0.94;
+var TP_NUM = ["零","一","二","三","四","五","六","七","八","九","十"];
+function tpNumeral(k){ return TP_NUM[k] || String(k); }
+function tpLineEl(line){
+  var p = document.createElement("p");
+  if (line && line.sign){ p.className = "tp-para tp-sign"; p.textContent = line.sign; }
+  else { p.className = "tp-para"; p.textContent = line; }
+  return p;
+}
+function collectTpLines(node){
+  var lines = (node.lines || []).slice();
+  if (node.sign) lines.push({ "sign": node.sign });
+  return lines;
+}
+function tpFlow(){ return $("text-page-flow"); }
+function buildTpChunks(){
+  var body = tpFlow();
+  body.innerHTML = "";
+  var els = tpLines.map(function(l){ var el = tpLineEl(l); body.appendChild(el); return el; });
+  var avail = $("text-page-body").clientHeight * TP_FILL;
+  if (!els.length) return [[]];
+  var chunks = [], cur = [], used = 0;
+  if (!avail){ /* 量不到高度（隐藏/未布局）时退化为按字数装页 */
+    var chars = 0;
+    tpLines.forEach(function(l, i){
+      var len = (l && l.sign) ? l.sign.length : l.length;
+      if (cur.length && chars + len > 320){ chunks.push(cur); cur = []; chars = 0; }
+      cur.push(i); chars += len;
+    });
+    if (cur.length) chunks.push(cur);
+    return chunks;
+  }
+  els.forEach(function(el, i){
+    var cs = getComputedStyle(el);
+    var h = el.getBoundingClientRect().height + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+    if (cur.length && used + h > avail){ chunks.push(cur); cur = []; used = 0; }
+    cur.push(i); used += h;
+  });
+  if (cur.length) chunks.push(cur);
+  /* 末页只剩一段时，从上一页挪一段过来，避免孤零零一行 */
+  if (chunks.length > 1){
+    var last = chunks[chunks.length - 1], prev = chunks[chunks.length - 2];
+    if (last.length === 1 && prev.length > 2){
+      last.unshift(prev.pop());
+    }
+  }
+  return chunks.length ? chunks : [[]];
+}
+function renderTpChunk(){
+  var body = tpFlow();
+  body.innerHTML = "";
+  (tpChunks[tpIndex] || []).forEach(function(i){
+    body.appendChild(tpLineEl(tpLines[i]));
+  });
+  $("text-page-body").scrollTop = 0;
+  var total = tpChunks.length;
+  var hintEl = $("text-page-hint"), prevBtn = $("text-page-prev");
+  hintEl.classList.remove("hidden");
+  hintEl.textContent = total > 1
+    ? (tpNumeral(tpIndex + 1) + " / " + tpNumeral(total) + " · 轻触继续")
+    : "轻触屏幕继续";
+  if (tpIndex > 0){
+    prevBtn.classList.remove("hidden");
+    prevBtn.onclick = function(e){
+      if (e && e.stopPropagation) e.stopPropagation();
+      cancelAdvanceTimer();
+      if (tpIndex > 0){ tpIndex--; renderTpChunk(); }
+    };
+  } else {
+    prevBtn.classList.add("hidden");
+    prevBtn.onclick = null;
+  }
+}
 function showPage(node){
   clearTyping();
   hideCenter();
@@ -2801,41 +2834,33 @@ function showPage(node){
   var subEl = $("text-page-sub");
   subEl.textContent = node.subtitle || "";
   subEl.style.display = node.subtitle ? "" : "none";
-  var body = $("text-page-body");
-  body.innerHTML = "";
-  (node.lines || []).forEach(function(line){
-    var p = document.createElement("p");
-    p.className = "tp-para";
-    p.textContent = line;
-    body.appendChild(p);
-  });
-  if (node.sign){
-    var sp = document.createElement("p");
-    sp.className = "tp-para tp-sign";
-    sp.textContent = node.sign;
-    body.appendChild(sp);
-  }
-  body.scrollTop = 0;
-  var next = function(){ cancelAdvanceTimer(); if (node.next) go(node.next); };
-  currentAdvance = next;
-  var page = $("text-page"), hintEl = $("text-page-hint"), prevBtn = $("text-page-prev");
-  if (node.prev){
-    prevBtn.classList.remove("hidden");
-    prevBtn.onclick = function(e){
-      if (e && e.stopPropagation) e.stopPropagation();
-      cancelAdvanceTimer();
-      go(node.prev);
-    };
-  } else {
-    prevBtn.classList.add("hidden");
-    prevBtn.onclick = null;
-  }
-  hintEl.classList.remove("hidden");
-  hintEl.textContent = node.pager ? (node.pager + " · 轻触继续") : "轻触屏幕继续";
-  page.onclick = next;
-  page.classList.remove("hidden");
-  body.scrollTop = 0;
+  tpLines = collectTpLines(node);
+  var pageEl = $("text-page");
+  pageEl.classList.remove("hidden");   /* 先显示再量高度，否则高度全是 0 */
+  tpChunks = buildTpChunks();
+  tpIndex = 0;
+  renderTpChunk();
+  var advance = function(){
+    cancelAdvanceTimer();
+    if (tpIndex < tpChunks.length - 1){ tpIndex++; renderTpChunk(); return; }
+    if (node.next) go(node.next);
+  };
+  currentAdvance = advance;
+  pageEl.onclick = advance;
 }
+/* 转屏/改窗口大小时重新装页，尽量停在原来的页码 */
+var tpResizeTimer = null;
+window.addEventListener("resize", function(){
+  if (!tpLines.length) return;
+  if ($("text-page").classList.contains("hidden")) return;
+  clearTimeout(tpResizeTimer);
+  tpResizeTimer = setTimeout(function(){
+    var keep = tpIndex;
+    tpChunks = buildTpChunks();
+    tpIndex = Math.min(keep, tpChunks.length - 1);
+    renderTpChunk();
+  }, 180);
+});
 function renderNode(node){
   if (node.type === "ending"){ showEnding(node); return; }
   if (node.type === "fade"){ showFade(node); return; }
