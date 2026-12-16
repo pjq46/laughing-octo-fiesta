@@ -1907,7 +1907,6 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
     },
     "n_bob_q": {
       "type": "choice",
-      "bg": "bg_bob_meet",
       "choices": [
         {
           "text": "加入",
@@ -1922,7 +1921,6 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
     "n_bob_say": {
       "type": "dialogue",
       "bg": "bg_bob_lesson",
-      "bgInstant": true,
       "speaker": "bob",
       "text": "这是我们的教训",
       "next": "n_bob_black"
@@ -2394,7 +2392,7 @@ function applyVolumes(){
 
 /* ---------------- 场景渲染 ---------------- */
 var bgCurrent = 0;
-function setBg(key, instant){
+function setBg(key){
   if (!key) return;
   var url = (key === "black") ? null : (ASSETS.bg && ASSETS.bg[key]);
   if (key !== "black" && !url) return;
@@ -2402,7 +2400,6 @@ function setBg(key, instant){
   state.bg = key;
   var layers = [$("bg-layer"), $("bg-layer2")];
   var cur = layers[bgCurrent], nxt = layers[1 - bgCurrent];
-  if (instant){ cur.style.transition = "none"; nxt.style.transition = "none"; }
   if (key === "black"){
     nxt.style.backgroundImage = "none";
     nxt.style.background = "#000";
@@ -2413,7 +2410,6 @@ function setBg(key, instant){
   nxt.style.opacity = 1;
   cur.style.opacity = 0;
   bgCurrent = 1 - bgCurrent;
-  if (instant){ void nxt.offsetWidth; cur.style.transition = ""; nxt.style.transition = ""; }
 }
 function clearBg(){
   state.bg = null;
@@ -2447,7 +2443,7 @@ function clearPicture(){
   if (img) img.src = "";
 }
 function applyNodeOps(node){
-  if (node.bg) setBg(node.bg, node.bgInstant === true);
+  if (node.bg) setBg(node.bg);
   if (node.sprites){ node.sprites.forEach(setSprite); }
   if (node.picture != null) setPicture(node.picture, false, node.picturePos);
   else if (node.clearPicture) clearPicture();
@@ -2960,7 +2956,7 @@ function deserialize(data){
   state.backlog = Array.isArray(data.backlog) ? data.backlog.slice(-200) : [];
   state.music = null;
 
-  if (data.bg) setBg(data.bg, true); else clearBg();
+  if (data.bg) setBg(data.bg); else clearBg();
   restoreSprites(data.sprites);
   if (data.picture) setPicture(data.picture, true); else clearPicture();
 
