@@ -1,0 +1,602 @@
+{
+ "version": "10.3.11",
+ "base": "https://raw.githubusercontent.com/pjq46/laughing-octo-fiesta/board-update/files/www/",
+ "files": {
+  "config-default.json": {
+   "size": 435,
+   "sha256": "20c9e66c8d877c647b00c1e33fbda1af7af02e998fda29411cc99d883393f94d"
+  },
+  "index.html": {
+   "size": 9710,
+   "sha256": "6c844c92fa2e94a9db7cd8e114eb90e43b02630dafd4e9b10d2f785a3b390f23"
+  },
+  "version.json": {
+   "size": 333,
+   "sha256": "2845c6c5f7762634b10c3a8599528ef1bda4a3e8d96b531b3ace0508ad220965"
+  },
+  "assets/avatars/01-parkerstudio.jpg": {
+   "size": 4237,
+   "sha256": "af72b1f460d8362b2094cee4bd814631dd7e5e9947cf07b0b4acf2185218f6be"
+  },
+  "assets/avatars/02-chevrolet7275.jpg": {
+   "size": 10033,
+   "sha256": "874c97e99ff23649683db11d32b1c8bb48488b763ad561e1d30855505daf33b6"
+  },
+  "assets/avatars/03-suyiyun.jpg": {
+   "size": 4177,
+   "sha256": "780bc86d8aaa88a7105f0db49566d7d61b7f13f4262332f1a3c1e6e53e9425d6"
+  },
+  "assets/avatars/04-yuzhou.jpg": {
+   "size": 8611,
+   "sha256": "0d192d1f8bf1fe61b83d10b97afa3c8f0d7a446946007afe179340385ef619fe"
+  },
+  "assets/avatars/05-class8.jpg": {
+   "size": 7591,
+   "sha256": "f7e25bc5aee205b6ecbe1bcfd75d7c4a7e27457a2e2919438834a3efb16e35c6"
+  },
+  "assets/avatars/06-gaoshou.jpg": {
+   "size": 4484,
+   "sha256": "fa099337da469f521ff244ce695e293bba17f48599d081c89229ef8f0a873cd6"
+  },
+  "assets/avatars/07-pythonwsr.jpg": {
+   "size": 7332,
+   "sha256": "be818e380cf229bf315146ddc45ae2ca7d94a096dfabc195f4cd4f5d748711c0"
+  },
+  "assets/avatars/08-polan.jpg": {
+   "size": 7904,
+   "sha256": "6920ee249bff1a77acfdce7587e2180ac87e65916a76589e4a0c476ff8eb85f0"
+  },
+  "assets/avatars/09-leoj.jpg": {
+   "size": 6420,
+   "sha256": "dbf7035944417d22ac83b4735b0f8d218fd49574a6c2c20e8ba21cd9b47e8ca0"
+  },
+  "assets/avatars/10-systemos.jpg": {
+   "size": 5330,
+   "sha256": "ad99e2f64a1006999353d91a30c88cf07f1ba81e1d9022d105d4ff3defeffa9a"
+  },
+  "assets/fonts/PatrickHand.ttf": {
+   "size": 214772,
+   "sha256": "0f173b3e6cb6d1af25babf7f0057c5ac4ee11f9992b0469bb817e967ef4ad0fc"
+  },
+  "assets/img/logo-pn.png": {
+   "size": 7554,
+   "sha256": "983084f63aff8d153d70690eda7354ef7fd8db146c53a0b452e023d9bb487a6c"
+  },
+  "assets/img/logo.png": {
+   "size": 7554,
+   "sha256": "983084f63aff8d153d70690eda7354ef7fd8db146c53a0b452e023d9bb487a6c"
+  },
+  "assets/piano/A0.mp3": {
+   "size": 10089,
+   "sha256": "66ce6cea60dc778f9916bba0d712a79f5e0c2fe0d11ceb607915e48823acdaee"
+  },
+  "assets/piano/A1.mp3": {
+   "size": 10089,
+   "sha256": "c3ef3641c607c112b77802b5612f4e2d4bdf0f2bc536f548036594fac4762afe"
+  },
+  "assets/piano/A2.mp3": {
+   "size": 10089,
+   "sha256": "5fdd2568e66ba2092e886ace198f4624596324c0fe9130ccf039bcc0108ce392"
+  },
+  "assets/piano/A3.mp3": {
+   "size": 10089,
+   "sha256": "bfc12a6befc149117e69644b58b0aa40549d7c221c8039b9f3dc7a5cc57e925c"
+  },
+  "assets/piano/A4.mp3": {
+   "size": 10089,
+   "sha256": "5fef441559d71e8d3ad53a9c392c5e83240d3b26c114e907cf57dc07602065e2"
+  },
+  "assets/piano/A5.mp3": {
+   "size": 10089,
+   "sha256": "7ff79e9d00f67e9247fb302b8d45a4a6f6f71e2997ec7cc60665ebe5231ea12e"
+  },
+  "assets/piano/A6.mp3": {
+   "size": 10089,
+   "sha256": "3e2ae03ac1ee05883fa60389308700ff7b883a3c8dbca76b0403405f9ecb03ed"
+  },
+  "assets/piano/A7.mp3": {
+   "size": 10089,
+   "sha256": "eb96033bb5d4afaaf6c306818f2446706a5cd6543093cb6c0923d9ad361387fa"
+  },
+  "assets/piano/Ab1.mp3": {
+   "size": 10089,
+   "sha256": "384248b0b38e9470e8c8eb7c5697a01dc6c557ae0cb213f93fa7ab6aa3828624"
+  },
+  "assets/piano/Ab2.mp3": {
+   "size": 10089,
+   "sha256": "41e8e818e19707d03161852be95e850fa493f944052fcf396d85bede2bac775f"
+  },
+  "assets/piano/Ab3.mp3": {
+   "size": 10089,
+   "sha256": "e4d1c62adb324413771ad0b07ee676d4798d4a181dc1e6e78cf09253828b5973"
+  },
+  "assets/piano/Ab4.mp3": {
+   "size": 10089,
+   "sha256": "bac93a9a1d67b6e21bddbac2c73fbd5b0ac42f3978e4cc943cd734d7aa753ab5"
+  },
+  "assets/piano/Ab5.mp3": {
+   "size": 10089,
+   "sha256": "ba7fca2479c6243e929fc4e02f3c643fde136c3ef0eb155bd28a4b2835a3b4d6"
+  },
+  "assets/piano/Ab6.mp3": {
+   "size": 10089,
+   "sha256": "cfd2a773ed28b63e120d5455315fadf55daf7cf924e9e66ab026c11ed69e4602"
+  },
+  "assets/piano/Ab7.mp3": {
+   "size": 10089,
+   "sha256": "09ef4e7db6b8e8d6c5e4a49d322301f0502e75ed4c7b4042ef981a0d5d8fefe7"
+  },
+  "assets/piano/B0.mp3": {
+   "size": 10089,
+   "sha256": "148fd70ad7b1ba5c4789dc686c0f38d300984d513c86d27c5b3eb2d5b1cb0d2d"
+  },
+  "assets/piano/B1.mp3": {
+   "size": 10089,
+   "sha256": "4050b2b99691fc69aa9170a05418a582cfc8494c3364c3e69626d88dfd1d5ad0"
+  },
+  "assets/piano/B2.mp3": {
+   "size": 10089,
+   "sha256": "853295ccfec2e0eb5f21290054464b93f8f468c7503c7844827c4839bc6deb3b"
+  },
+  "assets/piano/B3.mp3": {
+   "size": 10089,
+   "sha256": "5b85b87d56bf315a196c9635bbab3b4a8a7ee9387b13223e1e394766801d7183"
+  },
+  "assets/piano/B4.mp3": {
+   "size": 10089,
+   "sha256": "2db9c6ee793bf0182fa4717a838da1aaee8947f6c1e7382809b40304136babf8"
+  },
+  "assets/piano/B5.mp3": {
+   "size": 10089,
+   "sha256": "12a71788dcde97e63244a04a31b4be45d9db28ace07a652db6123a003a55eb94"
+  },
+  "assets/piano/B6.mp3": {
+   "size": 10089,
+   "sha256": "3dd4aac931036ce1cce685b313a839ca067213183d8f3de0283127974a93cde0"
+  },
+  "assets/piano/B7.mp3": {
+   "size": 10089,
+   "sha256": "dbe7db6660bdee1c4e510b2df00baa86d00a0f122399e6df8f8c0b30a1bcc8c0"
+  },
+  "assets/piano/Bb0.mp3": {
+   "size": 10089,
+   "sha256": "32daf6630d503964a6f018e85b35d1ad4569c493aa36c98b2cf522ef5242f0f7"
+  },
+  "assets/piano/Bb1.mp3": {
+   "size": 10089,
+   "sha256": "b48a22fc3720cbad58763c074743d2411152f2f24ed109ab18adc5fa00f048a9"
+  },
+  "assets/piano/Bb2.mp3": {
+   "size": 10089,
+   "sha256": "8b24d0e5af33a85feba77bdda8b5ce0d8fa45eb75606fd32123c9a99ca074c87"
+  },
+  "assets/piano/Bb3.mp3": {
+   "size": 10089,
+   "sha256": "aaa09960b348629a930ce03f6c57bdc36a9724674fd6ee0dcae4bd045c8095d4"
+  },
+  "assets/piano/Bb4.mp3": {
+   "size": 10089,
+   "sha256": "6f1a5a647a4540ddbcda871ad60c4c3fc10eee7b39cb0e67a1d093dcce0db684"
+  },
+  "assets/piano/Bb5.mp3": {
+   "size": 10089,
+   "sha256": "305a10b4ed30286d94d2e9f164e3a9b6919851042dc3c2ee8fa8ae1c5b5ade6a"
+  },
+  "assets/piano/Bb6.mp3": {
+   "size": 10089,
+   "sha256": "998f1c6000e44953b761bdc550ed9be535da094b65f55f82cb06497513bc6151"
+  },
+  "assets/piano/Bb7.mp3": {
+   "size": 10089,
+   "sha256": "05cf67d61ea1e97f184e036a8a42104fa6b8b4c28a315be3b8659e629730ad67"
+  },
+  "assets/piano/C1.mp3": {
+   "size": 10089,
+   "sha256": "ffc503aead217ecf4fa02bce6bb58c647bdd1b0f59ed0170ee620bbd2420a274"
+  },
+  "assets/piano/C2.mp3": {
+   "size": 10089,
+   "sha256": "2c75992c2e10d1e3761bd5c4ad0e98bc50261221d2e1637ee9388c755432a09e"
+  },
+  "assets/piano/C3.mp3": {
+   "size": 10089,
+   "sha256": "8d006e4a6970ba8999ba372d2c4f93b16e4bf84cfb58f8ae53dbd8cc42dd9f53"
+  },
+  "assets/piano/C4.mp3": {
+   "size": 10089,
+   "sha256": "91f8d054a90223bdfb4f7633a59aa6f192be15d17d10a210f5d4491d9be15405"
+  },
+  "assets/piano/C5.mp3": {
+   "size": 10089,
+   "sha256": "bcb31796e2b462d293d8713a521ae24419e5294d820d7ed3ef94b0e9ddad6f49"
+  },
+  "assets/piano/C6.mp3": {
+   "size": 10089,
+   "sha256": "b6bf8c2d7077412497f971bde89a1bf7218e23ceb13899a1229f31d3ba975214"
+  },
+  "assets/piano/C7.mp3": {
+   "size": 10089,
+   "sha256": "f6b2c27612373d490ce286330d848421318930c9cca3e14b78d6ff2a8d4cb499"
+  },
+  "assets/piano/C8.mp3": {
+   "size": 10089,
+   "sha256": "3f282b7397fc2e092e48319f68f5ba94d643ffbefe12a3776b224f41f166e5d4"
+  },
+  "assets/piano/D1.mp3": {
+   "size": 10089,
+   "sha256": "da78708625037dc63b2b37966fb7fcf8a93b5306968d8f959fee331eb62fbd56"
+  },
+  "assets/piano/D2.mp3": {
+   "size": 10089,
+   "sha256": "877cae72d96ec0cca7aa77c63b132426fdcc02f353624f8e465dc60d503d07e9"
+  },
+  "assets/piano/D3.mp3": {
+   "size": 10089,
+   "sha256": "95a3c9a7651058fe220925cd905b13d6f9890961dc4182e4a2983308ab548167"
+  },
+  "assets/piano/D4.mp3": {
+   "size": 10089,
+   "sha256": "5f80af2a2198a9b8bbb1de6460df64f0058274d0d3687131aa7d6bf204565da0"
+  },
+  "assets/piano/D5.mp3": {
+   "size": 10089,
+   "sha256": "da2be778d28f9c23af4c22d16fe77bef7d3d90a10bbc1cb25419bf533754e091"
+  },
+  "assets/piano/D6.mp3": {
+   "size": 10089,
+   "sha256": "e17b718f8c6772bf6f6ce6bceec529a3594ded18cc9b518f2fa6fef829e211b1"
+  },
+  "assets/piano/D7.mp3": {
+   "size": 10089,
+   "sha256": "68ac4af95e603a70f540b24a8106501de47237f344da2a013529fd07124f24d7"
+  },
+  "assets/piano/Db1.mp3": {
+   "size": 10089,
+   "sha256": "8d91ca8760960c397bd431a2eece3d4c7d4190bc07fbb81c8e10fcd6bc4e971d"
+  },
+  "assets/piano/Db2.mp3": {
+   "size": 10089,
+   "sha256": "b9817968918d9e6cbae8b62a2e58a3cc958fb20b5921020fe7ef8d2dd67e65c9"
+  },
+  "assets/piano/Db3.mp3": {
+   "size": 10089,
+   "sha256": "b668503b4790320985686f8f30ca20eaeb9ecfc29058b13c8c4f69dff1717041"
+  },
+  "assets/piano/Db4.mp3": {
+   "size": 10089,
+   "sha256": "a30d1754a7d226e5d711eea9e73e2518301be504ab122bae83dd7468085664f5"
+  },
+  "assets/piano/Db5.mp3": {
+   "size": 10089,
+   "sha256": "d9c55d38d7c7f33d55e21445e165bab3b8728361dbcc3117e3729be9cc7381d6"
+  },
+  "assets/piano/Db6.mp3": {
+   "size": 10089,
+   "sha256": "7d4c3c88dcfd5dab5ce72bfc0ceba41cb6d6675584edac23aa11715eef282606"
+  },
+  "assets/piano/Db7.mp3": {
+   "size": 10089,
+   "sha256": "144b964fedf961b17485422ab0e0ebde87b11b6ed26a8d35c8935523ecf0b898"
+  },
+  "assets/piano/Db8.mp3": {
+   "size": 12065,
+   "sha256": "1be0e2193b729fc32a4fbb82f9f46bb4c0b2cbb67027c0f07c8eeff6460b64cf"
+  },
+  "assets/piano/E1.mp3": {
+   "size": 10089,
+   "sha256": "179ef7c4237d98495c0de4e52a7ac54e853a4341145adac5a27fd2c417d07145"
+  },
+  "assets/piano/E2.mp3": {
+   "size": 10089,
+   "sha256": "ccd343739d587fe074d5f7bf3ec08fb74ac1e797ca4c67fde9ecc581cf91b497"
+  },
+  "assets/piano/E3.mp3": {
+   "size": 10089,
+   "sha256": "0335cbaeac9b1170848d966e914ede8cf53ff76abeebaae0503442277bf99f4f"
+  },
+  "assets/piano/E4.mp3": {
+   "size": 10089,
+   "sha256": "d4e864ac0ce1ad1072c44c781114fc36d37cf0126d7422dacbee27650d5492bb"
+  },
+  "assets/piano/E5.mp3": {
+   "size": 10089,
+   "sha256": "99ad0c39a4c726590bbf8a3b8e805f12c3e99b3bfc813dbc9819c633a1e1fd85"
+  },
+  "assets/piano/E6.mp3": {
+   "size": 10089,
+   "sha256": "325d0a0277c412dbfb9cbdc143d60f2b35408ab789c4fa82874a8f893d639a2a"
+  },
+  "assets/piano/E7.mp3": {
+   "size": 10089,
+   "sha256": "cb5da2650c109d3ab9bd97e60c43cfaa54a3dbf1ca2806510c3d9bf06b82fc23"
+  },
+  "assets/piano/Eb1.mp3": {
+   "size": 10089,
+   "sha256": "fc3ccda3985fe2a8c1b5a8592cf04b6ee0cbd75a345bb0924d393e99a2cd5ae9"
+  },
+  "assets/piano/Eb2.mp3": {
+   "size": 10089,
+   "sha256": "b9e1f53b5df7a467c24569a8b706ebc7280d349940870a5bc53945c25f7f6313"
+  },
+  "assets/piano/Eb3.mp3": {
+   "size": 10089,
+   "sha256": "c3d219b0cfb4c7aad72caf358f1dee950589f8f16e4a0290570b87a85238d40a"
+  },
+  "assets/piano/Eb4.mp3": {
+   "size": 10089,
+   "sha256": "ab869b7686da32a71b694301291868b51413e7479d70c288a88c457442d1c468"
+  },
+  "assets/piano/Eb5.mp3": {
+   "size": 10089,
+   "sha256": "d6c47f01feeedd1cc44abffd797b42f7d1f8bc16cf265573a00d504391fcfa14"
+  },
+  "assets/piano/Eb6.mp3": {
+   "size": 10089,
+   "sha256": "dad4803a2d5b98daf2eaced4116b55516b4c718e74f5c5378b9745f9145b6d42"
+  },
+  "assets/piano/Eb7.mp3": {
+   "size": 10089,
+   "sha256": "29abb90989b3568b1d600613df0e3c61c7b05feb6232e8875f043b6ad914597e"
+  },
+  "assets/piano/F1.mp3": {
+   "size": 10089,
+   "sha256": "d1c28a4cb7c36b7f1fffa08c6cbc680837e1ddc47d8966f437f4bdf1a2d1feee"
+  },
+  "assets/piano/F2.mp3": {
+   "size": 10089,
+   "sha256": "a0d48cb177a4590388fda7f76a1d588040a1214a9b58b7111528c1f42c97ed52"
+  },
+  "assets/piano/F3.mp3": {
+   "size": 10089,
+   "sha256": "b5521e4c11600a63f606de4d858c1fb67babee3348165dcebd9c0687a2b7cfff"
+  },
+  "assets/piano/F4.mp3": {
+   "size": 10089,
+   "sha256": "9b0a08737653c55ddc06d4ca78f64a5d853e962f2121e514303de4d43acb13f6"
+  },
+  "assets/piano/F5.mp3": {
+   "size": 10089,
+   "sha256": "540c0c6735df2b28ff0885f7386910440c957352ddef7ac4b14064dfe60348c1"
+  },
+  "assets/piano/F6.mp3": {
+   "size": 10089,
+   "sha256": "20afdf93a2ebfabefca5400f1978ed50b46d8fcdc5634c274765fc0f5d8d16b1"
+  },
+  "assets/piano/F7.mp3": {
+   "size": 10089,
+   "sha256": "4244d890850d5fe110431cb5a438c06f909dfeb6c7cf31bec860690d6da028d7"
+  },
+  "assets/piano/G1.mp3": {
+   "size": 10089,
+   "sha256": "40baec45e084950414a75e4bfd74d893535b78b906a2e883b82fd26833684f4c"
+  },
+  "assets/piano/G2.mp3": {
+   "size": 10089,
+   "sha256": "1fc0c69e37fb6ca1add845554eff761a9c4c69911f54f5b00456047619a41508"
+  },
+  "assets/piano/G3.mp3": {
+   "size": 10089,
+   "sha256": "e43d3a17c4f5fd821a1f798728d6e5d0b9a2cb8767bd4e5802d36a96fede43e9"
+  },
+  "assets/piano/G4.mp3": {
+   "size": 10089,
+   "sha256": "40c24dd8921d375fab70afc1f2641bb2f962b8502ee9d463ed549877c6e996e4"
+  },
+  "assets/piano/G5.mp3": {
+   "size": 10089,
+   "sha256": "b7467a591052b3946f51eaa6ec39f9e8daa0cf0ed82a7709b0e3f229d9a0a790"
+  },
+  "assets/piano/G6.mp3": {
+   "size": 10089,
+   "sha256": "a5e5baeef0d5e881a4919eb67a14468fcbea74c5b95b3b3f13fce19174c34ae4"
+  },
+  "assets/piano/G7.mp3": {
+   "size": 10089,
+   "sha256": "5f19f4cb2c1a20a21335d24c876dd660193e1e8f6d26b11b03a356d0751ce302"
+  },
+  "assets/piano/Gb1.mp3": {
+   "size": 10089,
+   "sha256": "d50dc99fad0d03a30e7c6e4f96d0546e85fa25fee97cc3fb378ca14fdaa61cfa"
+  },
+  "assets/piano/Gb2.mp3": {
+   "size": 10089,
+   "sha256": "eecd2618899413f38b6ae7804dc0acbae0df09860278bc0428673fd8ced4f7d2"
+  },
+  "assets/piano/Gb3.mp3": {
+   "size": 10089,
+   "sha256": "7f33ccc3c101573841eb064f28bd11bae56afcb59e700cfdcca8c1a6d743b5c9"
+  },
+  "assets/piano/Gb4.mp3": {
+   "size": 10089,
+   "sha256": "69b8bda591c361c297b5d4ed56a3c0bd06cb3975f7292692bf4d8876d605ee50"
+  },
+  "assets/piano/Gb5.mp3": {
+   "size": 10089,
+   "sha256": "38039561cdab07f55902a49d5fd4a27d163eed7d6c9f30bd819fcf59744e56b5"
+  },
+  "assets/piano/Gb6.mp3": {
+   "size": 10089,
+   "sha256": "a2180104e51d46300219d417224827856eeccbee5b980f0cd47c02bc6f5300ac"
+  },
+  "assets/piano/Gb7.mp3": {
+   "size": 10089,
+   "sha256": "baf7598819890133ce5fa9b95f6b338769e61b4dad7242a997ab78a4cb039a91"
+  },
+  "css/app.css": {
+   "size": 52863,
+   "sha256": "5d5aa473c74166e70b8408e91025d8b5e569b33b4fe22daa10f969b5a30c497f"
+  },
+  "css/components.css": {
+   "size": 95132,
+   "sha256": "b6e834d0a29c689315d0f457f4e1332fbb3506f5bfebbde90b7e56616bc25273"
+  },
+  "css/tokens.css": {
+   "size": 2719,
+   "sha256": "9e024385f2d3d4ce05d63814105b268577284c304d6148bfbd0ec659cac5b288"
+  },
+  "css/tools.css": {
+   "size": 3559,
+   "sha256": "925fada31fe6179bc7955d8f95def71cb55f7561bae044285784807d7d9cccb3"
+  },
+  "data/hanzi.js": {
+   "size": 170789,
+   "sha256": "5b290acbb34e2db1a9ad9d4cc575f617074e975fd8e15a73301a0322538dc691"
+  },
+  "data/poems-hs.js": {
+   "size": 16015,
+   "sha256": "98307c5f1fda572202457be9b3f7052836532420e2d5c6458ac99906e1ee97e7"
+  },
+  "data/poems.js": {
+   "size": 18591,
+   "sha256": "86f859db68646f0b691e6bfe892e5c75ab4ac9def5f1fb56c82184384f10e930"
+  },
+  "js/app.js": {
+   "size": 344787,
+   "sha256": "946ea241f9baa540e320f7d9a5cc220789b47c8340730a64287af9106977d2fe"
+  },
+  "js/config.js": {
+   "size": 2105,
+   "sha256": "5c143889320d388b7687453bc44947dbc645ce09b962ab1ed04e66afc8003a61"
+  },
+  "js/tangxi-button.js": {
+   "size": 3360,
+   "sha256": "1d8d246b2374dd6d750ee6eb1f33de891feb8cae0e71a1e375b772abedca7cbb"
+  },
+  "js/update-check.js": {
+   "size": 13260,
+   "sha256": "a290c98cd4b3119dcce3c67c30449b56eb1527fa1c2c8a8ea674731eceeed364"
+  },
+  "js/features/about.js": {
+   "size": 9986,
+   "sha256": "40d3a930f30c1159a36f404140fafd5c63d946fbdff117ca2c5115413974296a"
+  },
+  "js/features/ai-cfg.js": {
+   "size": 12987,
+   "sha256": "9762d7ca02df1c572af90c8534bc62da1f79fde38256e5b62a72e0244860eeef"
+  },
+  "js/features/archive.js": {
+   "size": 17703,
+   "sha256": "8a683bc5d98d0c650bc072c2881e841e7ece69e5b56d25938ee2764cfddb7a19"
+  },
+  "js/features/board-in-board.js": {
+   "size": 10883,
+   "sha256": "52485f3dfcaaa66c36427f3ed2d628a976d3bcf6a21b4068a3c71abc93c24db4"
+  },
+  "js/features/icons.js": {
+   "size": 5047,
+   "sha256": "900e80974a4d4801dc8c530f95d7cee4224f8b3437af287dbcc62e2ceb4cf0ef"
+  },
+  "js/features/integrity.js": {
+   "size": 4640,
+   "sha256": "350e3e9b8cc4c4ec3c2fed8604082446a07d73e053378db509c32fc5492b145e"
+  },
+  "js/features/keypad.js": {
+   "size": 10486,
+   "sha256": "7bac313a8b9626769c4f82ccfbd568c64b7224ed4eb07c2ef4187d499975f4c9"
+  },
+  "js/features/mindmap.js": {
+   "size": 19803,
+   "sha256": "ef00877998db3ccbf89d2c1ccc7f2b4853f2247bce83d39e5cdbc8a43e069c5c"
+  },
+  "js/features/piano.js": {
+   "size": 32977,
+   "sha256": "536c0cb410847af838d6cb83843089e1fa9433f0c6dde948d72a54e1865d646b"
+  },
+  "js/features/picker.js": {
+   "size": 24049,
+   "sha256": "637d7968eac417206e3703975a0e91f0759ccebbfaade0f7b7695b344148a847"
+  },
+  "js/features/ppt-ext.js": {
+   "size": 24639,
+   "sha256": "ca09a4dcd5e36ce36e460475bd51b6dce7588d8182555831700f143a4873d240"
+  },
+  "js/features/subject-core.js": {
+   "size": 10237,
+   "sha256": "5e406726c2e9af9d929f91cb75430bb6646361f1b8d699b75cffe33c5f0a29e9"
+  },
+  "js/features/subjects-dict.js": {
+   "size": 13792,
+   "sha256": "d262fae2d5ae4ce8839c9c9a910d794c916a5d302df47a03717477cedc0ffa1d"
+  },
+  "js/features/subjects-lang.js": {
+   "size": 35314,
+   "sha256": "1ffefadcee3699dc65091d742a064ec19b229152654be200c60399054ce2dbf1"
+  },
+  "js/features/subjects-math.js": {
+   "size": 40036,
+   "sha256": "6c2bccdc41a3eef6d11feccebc3c8e60dae9ca74b5d1eb84656c2811f31d871a"
+  },
+  "js/features/subjects-sci.js": {
+   "size": 41094,
+   "sha256": "bd3a3038e289ac7afad6e06e6048f0a26986bdbf65510506db466027327ea1f4"
+  },
+  "js/features/tiles.js": {
+   "size": 9132,
+   "sha256": "16647c02c14e9305bd9320b6e46d13ea25dbe35c3f0b885a0d5159c97f0947e0"
+  },
+  "js/features/timer.js": {
+   "size": 11461,
+   "sha256": "6afa4da8e6c65a6980a82268f89b3f1d16e0e0d4348cf8f9aacbb005ee4faf77"
+  },
+  "js/features/toolbar.js": {
+   "size": 2496,
+   "sha256": "4becab76162a29ebf79a4806f2b1c192aab2a549431774da398be1050dceb5eb"
+  },
+  "js/features/tts.js": {
+   "size": 6149,
+   "sha256": "cc6580e9cc65acabb232872a24ccb47b82ea7c3494f864f9ac203f44fa6b0a49"
+  },
+  "js/features/update.js": {
+   "size": 5220,
+   "sha256": "c6ab6079c2e19c2b13756e0a94f69f93e846127d0474138a55cd3d1d2b2eff7e"
+  },
+  "js/features/video-stage.js": {
+   "size": 14707,
+   "sha256": "26de2910fd8fe5e3a9d6186112816061fae5b32985ab723f910b0b9cc9bcd3de"
+  },
+  "vendor/jszip.min.js": {
+   "size": 97630,
+   "sha256": "acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e"
+  },
+  "vendor/mathjax-tex-svg.js": {
+   "size": 2108580,
+   "sha256": "d4295dc33744836935c1399feece5159577b34c5c8ffb9f1c6324cd82e03a882"
+  },
+  "vendor/pdf.min.js": {
+   "size": 320004,
+   "sha256": "5b5799e6f8c680663207ac5b42ee14eed2a406fa7af48f50c154f0c0b1566946"
+  },
+  "vendor/pdf.worker.min.js": {
+   "size": 1087212,
+   "sha256": "feabdf309770ed24bba31a5467836cdc8cf639c705af27d52b585b041bb8527b"
+  },
+  "vendor/three.min.js": {
+   "size": 603445,
+   "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
+  },
+  "vendor/fa/css/all.min.css": {
+   "size": 102315,
+   "sha256": "5175cb2b90fb03a7d2f9fcbba5a548b2bdd94f9293eea92ee82e9e25718c2c63"
+  },
+  "vendor/fa/webfonts/fa-solid-900.woff2": {
+   "size": 156532,
+   "sha256": "f4c5a5b297e623bc159679563a4d1eb16e409ca3b57698fbc00fd2c907dadae0"
+  },
+  "vendor/faceapi/face-api.min.js": {
+   "size": 1322171,
+   "sha256": "1bb953bbd4c3558d79e956f36a81fc6c47b60b2977610a07e72d4f3e390b3739"
+  },
+  "vendor/faceapi/model-inline.js": {
+   "size": 261558,
+   "sha256": "3f53bb22958a4b1b7eacf17408ab89371721876f0e7ba0b6d9dd525679b43dcf"
+  },
+  "vendor/faceapi/model/tiny_face_detector_model-weights_manifest.json": {
+   "size": 3219,
+   "sha256": "5d1af4849ac48d5b985f4a9b16010c512353ddd6fcc63d50fd0bc9e9e64296e5"
+  },
+  "vendor/faceapi/model/tiny_face_detector_model.bin": {
+   "size": 193321,
+   "sha256": "b7503ce7df31039b1c43316a9b865cab6a70dd748cc602d3fa28b551503c3871"
+  }
+ }
+}

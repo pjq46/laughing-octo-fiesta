@@ -1,6 +1,11 @@
 {
-  "version": "10.3.10",
-  "published": "2026-12-15",
-  "notes": "内置唐熙九九首页接入自建访问统计（913.lxi.be），统计域名从失效的 panel.lxi.be 迁正；修正本地版本文件停滞在 10.3.7 导致装完仍反复提示升级的问题；升级时把 55 个语言包精简为 3 个、移除旧启动动画，可省约 83 MB 磁盘。",
-  "downloadPage": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Update.exe"
+  "version": "10.3.11",
+  "published": "2026-12-16",
+  "notes": "关于页新增「修复客户端」：一键清理缓存、校验并补齐程序文件，必要时下载在线安装包覆盖修复（保留板书与存档；在线安装包带 /repair 参数时为覆盖安装，手动运行为删旧重装并保留访问统计库）。",
+  "downloadPage": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Update.exe",
+  "onlineSetup": {
+    "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Online-Setup.exe",
+    "size": 1966631,
+    "sha256": "ce52e41c67f209a71c0d30d04aa88393184ef2c668ebd2728451c92adf5a85c7"
+  }
 }
