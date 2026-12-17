@@ -94,7 +94,7 @@
         '<p style="margin:0 0 10px">修复会依次执行以下三步，<b>不会动你的板书、存档和设置</b>：</p>' +
         '<ul style="margin:0 0 12px;padding-left:20px">' +
           '<li>清理应用缓存 <span id="rp-cache-v" style="opacity:.75">等待中</span></li>' +
-          '<li>校验程序文件并在线补齐 <span id="rp-files-v" style="opacity:.75">等待中</span></li>' +
+          '<li>校验程序文件并在线补齐（与远程清单版本不一致时直接进入第三步） <span id="rp-files-v" style="opacity:.75">等待中</span></li>' +
           '<li>必要时下载在线安装包覆盖修复 <span id="rp-reinstall-v" style="opacity:.75">等待中</span></li>' +
         '</ul>' +
         '<p id="rp-tip" style="margin:0;min-height:1.4em;opacity:.9"></p>' +
@@ -148,7 +148,15 @@
       } else if(d.step === 'files'){
         if(d.status === 'running') setStep('files', d.total ? ('补齐中 ' + d.patched + '/' + d.total) : '校验中…');
         if(d.status === 'done') setStep('files', d.patched ? ('已补齐 ' + d.patched + ' 个文件') : '文件完整', '#7FE3A3');
-        if(d.status === 'warn') setStep('files', '有 ' + ((d.broken && d.broken.length) || 0) + ' 个文件异常，无法在线补齐', '#FFB020');
+        if(d.status === 'warn'){
+          if(d.error === 'version-mismatch' || d.error === 'version-unknown'){
+            setStep('files', '版本不一致（客户端 ' + (d.local || '未知') + ' / 远程 ' + (d.remote || '未知') + '），跳过在线补齐', '#FFB020');
+          } else if(d.error === 'no-remote-manifest'){
+            setStep('files', '无法获取远程清单，跳过在线补齐', '#FFB020');
+          } else {
+            setStep('files', '有 ' + ((d.broken && d.broken.length) || 0) + ' 个文件异常，无法在线补齐', '#FFB020');
+          }
+        }
       } else if(d.step === 'reinstall'){
         if(d.status === 'running'){
           if(d.phase === 'download'){

@@ -5,6 +5,7 @@
     'https://raw.githubusercontent.com/pjq46/laughing-octo-fiesta/board-update/kuaijie-version.json'
   ];
   var LAST_KEY = 'kuaijie_update_checked_at';
+  var VER_KEY = 'kuaijie_update_checked_ver';
   var INTERVAL = 6 * 3600 * 1000;
   var current = null;
   var shown = false;
@@ -99,7 +100,7 @@
     if (current) return Promise.resolve(current);
     return getJSON('version.json?' + Date.now(), 4000)
       .then(function (j) { current = (j && j.version) || '0.0.0'; return current; })
-      .catch(function () { current = window.__KJ_VERSION__ || '0.0.0'; return current; });
+      .catch(function () { current = window.__KJ_VERSION__ || (window.EN10_CONFIG && window.EN10_CONFIG.version) || '0.0.0'; return current; });
   }
 
   function openDownload(info) {
@@ -114,6 +115,11 @@
      拉完由主进程以 /S 静默启动更新包，白板自动重启到新版。
      没有内置下载器的老版本仍然退回打开网页下载。 */
   var progBound = false;
+
+  /* 更新装完后清掉「上次检查时间」，重启到新版本后能立刻检查下一次更新 */
+  function clearChecked() {
+    try { localStorage.removeItem(LAST_KEY); localStorage.removeItem(VER_KEY); } catch (e) {}
+  }
 
   function bindProgress() {
     if (progBound || !window.kjUpdater || !window.kjUpdater.onProgress) return;
@@ -160,6 +166,8 @@
           if (!r || !r.ok) {
             if (btn) { btn.disabled = false; btn.textContent = '重试安装'; btn.style.opacity = '1'; }
             if (tip) tip.textContent = '启动安装失败：' + String((r && r.error) || '未知错误') + '。';
+          } else {
+            clearChecked();
           }
         }).catch(function (e) {
           if (btn) { btn.disabled = false; btn.textContent = '重试安装'; btn.style.opacity = '1'; }
@@ -172,9 +180,10 @@
     };
 
     try {
-      window.kjUpdater.download({ url: url, size: Number(info.size) || 0 }).then(function (r) {
+      window.kjUpdater.download({ url: url, size: Number(info.size) || 0, version: info.version || '' }).then(function (r) {
         if (r && r.ok) {
           if (r.installing) {
+            clearChecked();
             if (btn) { btn.disabled = true; btn.textContent = '安装中…'; btn.style.opacity = '.65'; }
             if (tip) tip.textContent = '正在静默安装，白板会自动重启…';
             return;
@@ -253,15 +262,24 @@
   function auto() {
     try { if (navigator.onLine === false) return; } catch (e) {}
     loadConfig().then(function () {
-      var last = 0;
-      try { last = +(localStorage.getItem(LAST_KEY) || 0); } catch (e) {}
-      if (last && Date.now() - last < intervalMs()) { maybeNotice(); return; }
-      try { localStorage.setItem(LAST_KEY, String(Date.now())); } catch (e) {}
-      setTimeout(function () {
-        var done = function () { maybeNotice(); };
-        check(false).then(done, done);
-      }, 2500);
-    });
+      return localVersion().then(function (cur) {
+        var last = 0, lastVer = '';
+        try {
+          last = +(localStorage.getItem(LAST_KEY) || 0);
+          lastVer = localStorage.getItem(VER_KEY) || '';
+        } catch (e) {}
+        /* 节流只在「同一版本」内生效；客户端版本变了（刚用更新包装完）就立即检查，避免下一次更新不提示 */
+        if (last && Date.now() - last < intervalMs() && lastVer === cur) { maybeNotice(); return; }
+        try {
+          localStorage.setItem(LAST_KEY, String(Date.now()));
+          localStorage.setItem(VER_KEY, String(cur));
+        } catch (e) {}
+        setTimeout(function () {
+          var done = function () { maybeNotice(); };
+          check(false).then(done, done);
+        }, 2500);
+      });
+    }).catch(function () { maybeNotice(); });
   }
 
   /* 接管原「关于 → 检查更新」，让它查我们的清单 */

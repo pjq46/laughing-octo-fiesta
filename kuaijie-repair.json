@@ -1,5 +1,5 @@
 {
- "version": "10.3.11",
+ "version": "10.3.12",
  "base": "https://raw.githubusercontent.com/pjq46/laughing-octo-fiesta/board-update/files/www/",
  "files": {
   "config-default.json": {
@@ -11,8 +11,8 @@
    "sha256": "6c844c92fa2e94a9db7cd8e114eb90e43b02630dafd4e9b10d2f785a3b390f23"
   },
   "version.json": {
-   "size": 333,
-   "sha256": "2845c6c5f7762634b10c3a8599528ef1bda4a3e8d96b531b3ace0508ad220965"
+   "size": 843,
+   "sha256": "8f5f1e9642e73344ce0337ee3d0bf766cdcfbe943ce69a5b7062f59c1938efe5"
   },
   "assets/avatars/01-parkerstudio.jpg": {
    "size": 4237,
@@ -456,19 +456,19 @@
   },
   "js/config.js": {
    "size": 2105,
-   "sha256": "5c143889320d388b7687453bc44947dbc645ce09b962ab1ed04e66afc8003a61"
+   "sha256": "c767d4e1a1e08debcc742c94093596753bc5cd9959e77fba4060c7eb4dd3d2ef"
   },
   "js/tangxi-button.js": {
    "size": 3360,
    "sha256": "1d8d246b2374dd6d750ee6eb1f33de891feb8cae0e71a1e375b772abedca7cbb"
   },
   "js/update-check.js": {
-   "size": 13260,
-   "sha256": "a290c98cd4b3119dcce3c67c30449b56eb1527fa1c2c8a8ea674731eceeed364"
+   "size": 14146,
+   "sha256": "cf4f9fc31f30a4c1fe236a26bbe386728ff8fe031559fce44afbf81cd74aca82"
   },
   "js/features/about.js": {
-   "size": 9986,
-   "sha256": "40d3a930f30c1159a36f404140fafd5c63d946fbdff117ca2c5115413974296a"
+   "size": 10490,
+   "sha256": "1f7f2a9e9744bf6bf790a245d68e2635fcda3b640a68c45fcdb241e7a66577c1"
   },
   "js/features/ai-cfg.js": {
    "size": 12987,
