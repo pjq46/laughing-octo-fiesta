@@ -35,6 +35,9 @@
 /game.html
   Cache-Control: no-cache
 
-# 版本清单只用于比对，不允许任何中间层缓存。
+# 版本清单只用于比对，不允许任何中间层缓存（每款游戏一份：game-version.json / game1-version.json …）。
 /game-version.json
+  Cache-Control: no-store
+
+/*.json
   Cache-Control: no-store

@@ -5,15 +5,30 @@
       return t ? t.getAttribute("content") : "";
     },
     t = new URLSearchParams(location.search);
+  var qTitle = (t.get("title") || "").trim();
+  qTitle && (document.title = qTitle.slice(0, 40));
   ((document.getElementById("logo").textContent = document.title || "加载中"),
     (document.getElementById("sub").textContent =
       t.get("subtitle") || e("game-subtitle") || ""));
-  var n = (e("game-file") || "game.html").replace(/^\/+/, ""),
+  /* ---------- 通用多游戏入口 ----------
+     index.html?game=game1.html（别名 ?file=）指定要运行的游戏文件；不传则运行页面配置的 game-file。
+     文件名规则与 meta 一致；每个游戏文件的版本清单固定为 <文件名去扩展名>-version.json
+     （game.html -> game-version.json，game1.html -> game1-version.json），由 sync-game-meta.mjs 生成。
+     非默认游戏的 SHA-256 / 体积从自己的清单读取，更新检测也只针对它自己。 */
+  var DEFAULT_FILE = (e("game-file") || "game.html").replace(/^\/+/, "");
+  function validFile(f) {
+    return "string" == typeof f && f.length > 0 && f.length <= 200 && /^[A-Za-z0-9._\-\/]+$/.test(f) &&
+      f.split("/").every(function (p) { return p && "." !== p && ".." !== p; });
+  }
+  var paramFile = (t.get("game") || t.get("file") || "").trim().replace(/^\/+/, ""),
+    badFile = !!paramFile && !validFile(paramFile),
+    n = badFile ? DEFAULT_FILE : (paramFile || DEFAULT_FILE),
+    isDefault = n === DEFAULT_FILE,
     r = e("game-repo") || "",
     a = (e("game-sha256") || "").trim().toLowerCase(),
-    o = /^[0-9a-f]{64}$/.test(a) ? a : "",
-    i = !!a && !o || !/^[A-Za-z0-9._\-\/]+$/.test(n) || n.length > 200 || n.split("/").some(function (e) { return !e || "." === e || ".." === e; }) || (!!r && (r.length > 200 || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(?:@[A-Za-z0-9._-]{1,40})?$/.test(r))),
-    gameSize = (function () { var v = Number(e("game-size")); return v > 0 && v < 1e9 ? v : 0; })(),
+    o = isDefault && /^[0-9a-f]{64}$/.test(a) ? a : "",
+    i = (isDefault && !!a && !o) || badFile || !validFile(n) || (!!r && (r.length > 200 || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(?:@[A-Za-z0-9._-]{1,40})?$/.test(r))),
+    gameSize = isDefault ? (function () { var v = Number(e("game-size")); return v > 0 && v < 1e9 ? v : 0; })() : 0,
     s = "",
     c = "",
     l = "",
@@ -49,12 +64,7 @@
   function k(e) {
     return e.split("/").map(encodeURIComponent).join("/");
   }
-  (g = y(p)) &&
-    /^(?:[0-9a-f]{40}|main)$/i.test(g.commit || "") &&
-    /^[0-9a-f]{64}$/.test(g.sha || "") &&
-    g.base === m &&
-    /^[0-9a-f]{7,40}$/i.test(m) &&
-    ((l = g.commit), (o = g.sha), (w = !0), (i = !1));
+  /* 本地覆盖（更新后写入的版本指针）要等目标游戏的哈希确定后再应用，见 applyOverride()。 */
   /* 缓存与版本状态的命名空间只用仓库路径，不带 ref（ref 每次部署都会变成提交号，
      带 ref 会导致缓存与“上一版”状态对不上，三态更新提示就永远不会出现）。 */
   var xBase = s && c ? encodeURIComponent(s) + "/" + encodeURIComponent(c) : "";
@@ -101,7 +111,18 @@
       ((h.prev = h.target), (h.target = o), (h.at = Date.now()), b(HsKey, h));
     return h;
   }
-  var Hs = HsSync();
+  function applyOverride() {
+    g = y(p);
+    w = !1;
+    if (g &&
+      /^(?:[0-9a-f]{40}|main)$/i.test(g.commit || "") &&
+      /^[0-9a-f]{64}$/.test(g.sha || "") &&
+      g.base === m &&
+      /^[0-9a-f]{7,40}$/i.test(m)) {
+      ((l = g.commit), (o = g.sha), (w = !0), (i = badFile ? i : !1));
+    }
+  }
+  var Hs = { target: o, prev: "", at: 0 };
     var x = xBase,
     A = encodeURIComponent(l),
     B = /^[0-9a-f]{7,40}$/i.test(l),
@@ -328,7 +349,8 @@
             }
             (keys.result || []).forEach(function (key) {
               var text = String(key || "");
-              if (text.indexOf(prefixNew) === 0) add(text);
+              /* 只认当前游戏文件的键：同仓库下 game.html 的缓存不能被 game1.html 误用。 */
+              if (text.indexOf(prefixNew) === 0 && text.slice(-(n.length + 1)) === "|" + n) add(text);
               else if (text.indexOf(prefixLegacy) === 0 && text.slice(-(n.length + 1)) === "|" + n) add(text);
             });
             var index = 0, found = [];
@@ -1017,9 +1039,10 @@
       return;
     }
     hook.remoteHash().then(function (remote) {
+      if (!remote) { settle("未找到版本清单，无法检查更新"); return; }
       K().then(function (rec) {
         var cached = String((rec && rec.digest) || "").toLowerCase();
-        if (remote && cached && remote === cached) { settle("已是最新版本"); return; }
+        if (cached && remote === cached) { settle("已是最新版本"); return; }
         (updBusy = !1);
         var p = hook.run ? hook.run() : null;
         (p && p.then ? p : Promise.resolve(!1)).then(function () {});
@@ -1472,5 +1495,53 @@
             ))
           : Ie(e));
   }
-  ((W.retry.onclick = ze), ze());
+  /* 非默认游戏的哈希/体积来自它自己的版本清单（<name>-version.json）；
+     默认的 game.html 直接用页面 meta（部署时写入），不发额外请求。 */
+  function manifestFor(f) {
+    return f.split("/").pop().replace(/\.html?$/i, "") + "-version.json";
+  }
+  function loadPin() {
+    return new Promise(function (resolve) {
+      if (isDefault || badFile || !validFile(n) || "function" != typeof fetch) { resolve(); return; }
+      var ctrl = "undefined" != typeof AbortController ? new AbortController() : null,
+        opt = { cache: "no-store" },
+        timer = null;
+      function done() { if (timer) { clearTimeout(timer); timer = null; } resolve(); }
+      if (ctrl) {
+        opt.signal = ctrl.signal;
+        timer = setTimeout(function () { ctrl.abort("manifest-timeout"); }, 6e3);
+      }
+      fetch(new URL(manifestFor(n), location.href).href + "?ts=" + Date.now(), opt)
+        .then(function (res) { return res.ok ? res.text() : ""; })
+        .then(function (text) {
+          if (text && text.length <= 65536) {
+            var j = JSON.parse(text);
+            if (j && j.file === n) {
+              var s0 = String(j.sha256 || "").toLowerCase();
+              if (/^[0-9a-f]{64}$/.test(s0)) o = s0;
+              var sz = Number(j.size);
+              if (sz > 0 && sz < 1e9) gameSize = sz;
+            }
+          }
+          done();
+        })
+        .catch(function () { done(); });
+    });
+  }
+  var started = !1;
+  function start() {
+    if (started) return;
+    started = !0;
+    applyOverride();
+    Hs = HsSync();
+    pe.config.ref = l;
+    pe.config.sha = o ? o.slice(0, 12) : "";
+    pe.config.size = gameSize;
+    pe.config.override = w;
+    pe.hashState = { target: o, prev: Hs.prev };
+    ze();
+  }
+  W.retry.onclick = function () { started && ze(); };
+  (!isDefault && !badFile && validFile(n)) && ue(W.tip, "正在读取版本信息…");
+  loadPin().then(start, start);
 })();

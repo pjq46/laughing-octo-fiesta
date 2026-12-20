@@ -6,7 +6,22 @@
 
   var MAX_GAME_BYTES = 33554432;
   var MAX_MANIFEST_BYTES = 65536;
-  var FILE = (meta('game-file') || 'game.html').replace(/^\/+/, '');
+  var DEFAULT_FILE = (meta('game-file') || 'game.html').replace(/^\/+/, '');
+  /* 与 loader.js 保持一致：?game=game1.html（别名 ?file=）指定要运行/更新的游戏文件，
+     不传则用页面 meta 里的 game-file。非法参数忽略，回落到默认文件。 */
+  function queryFile() {
+    try {
+      var qs = new URLSearchParams(location.search);
+      var value = String(qs.get('game') || qs.get('file') || '').trim().replace(/^\/+/, '');
+      return value && validFile(value) ? value : '';
+    } catch (e) { return ''; }
+  }
+  var FILE = queryFile() || DEFAULT_FILE;
+
+  /* 每个游戏文件的版本清单：<文件名去扩展名>-version.json（game.html -> game-version.json，game1.html -> game1-version.json）。 */
+  function manifestName(file) {
+    return file.split('/').pop().replace(/\.html?$/i, '') + '-version.json';
+  }
 
   function writeJSON(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
@@ -250,10 +265,11 @@
     } catch (e) { return ''; }
   }
 
-  /* 读取同目录的 game-version.json。该文件由 Pages 部署工作流根据 game.html 重新生成，
-     提供当前 main 的真实 SHA-256，避免 jsDelivr 元数据与实际文件不一致。 */
-  function fetchRemoteHash(file, timeoutMs) {
+  /* 读取该游戏自己的版本清单（<文件名>-version.json）。清单由 Pages 部署工作流根据仓库里的 HTML 重新生成，
+     提供当前 main 的真实 SHA-256 与体积，避免 jsDelivr 元数据与实际文件不一致。 */
+  function fetchManifest(file, timeoutMs) {
     return new Promise(function (resolve) {
+      var empty = { sha: '', size: 0 };
       var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
       var timer = null;
       var options = { cache: 'no-store' };
@@ -261,7 +277,7 @@
         options.signal = controller.signal;
         timer = setTimeout(function () { controller.abort(); }, timeoutMs);
       }
-      var url = new URL('game-version.json', location.href).href + '?ts=' + Date.now();
+      var url = new URL(manifestName(file), location.href).href + '?ts=' + Date.now();
       fetch(url, options).then(function (response) {
         if (!response.ok) throw new Error('HTTP ' + response.status);
         var length = Number(response.headers.get('Content-Length') || 0);
@@ -271,12 +287,19 @@
         if (text.length > MAX_MANIFEST_BYTES) throw new Error('版本清单过大');
         var json = JSON.parse(text);
         if (timer) clearTimeout(timer);
-        resolve(json && json.file === file ? decodeHash(json.sha256) : '');
+        if (!json || json.file !== file) { resolve(empty); return; }
+        var sha = decodeHash(json.sha256);
+        var size = Number(json.size);
+        resolve({ sha: sha, size: size > 0 && size < 1e9 ? size : 0 });
       }).catch(function () {
         if (timer) clearTimeout(timer);
-        resolve('');
+        resolve(empty);
       });
     });
+  }
+
+  function fetchRemoteHash(file, timeoutMs) {
+    return fetchManifest(file, timeoutMs).then(function (manifest) { return manifest.sha; });
   }
 
   function openGameCache() {
@@ -329,7 +352,7 @@
       var ignoreButton = document.getElementById('updNo');
       var updateText = document.getElementById('updText');
       var repoMeta = meta('game-repo');
-      var file = (meta('game-file') || 'game.html').replace(/^\/+/, '');
+      var file = FILE;
 
       function showLoader() {
         var stage = document.getElementById('stage');
@@ -427,15 +450,15 @@
         return;
       }
       var baseRef = /^[0-9a-f]{7,40}$/i.test(metaRef) ? metaRef : 'main';
+      var encodedRepo = encodePath(repoPath);
       var updateKey = 'loader_update_check|' + encodedRepo + '|' + file;
       var metaHash = String(meta('game-sha256') || '').toLowerCase();
       if (!/^[0-9a-f]{64}$/.test(metaHash)) {
         fail('更新失败：页面哈希无效');
         return;
       }
-      var encodedRepo = encodePath(repoPath);
-  /* 用页面里的 ref（部署时是提交号）取文件，避免 jsDelivr @main 的 12 小时旧缓存。 */
-  var encodedRef = encodeURIComponent(baseRef);
+      /* 用页面里的 ref（部署时是提交号）取文件，避免 jsDelivr @main 的 12 小时旧缓存。 */
+      var encodedRef = encodeURIComponent(baseRef);
       var encodedFile = encodePath(file);
       /* 线路顺序：jsDelivr 各线路优先，GitHub raw 次之，本站直连放最后兜底。
          前四条都拿不到（被拦 / 超时）时才回落到与页面同源的 game.html。 */
@@ -450,12 +473,15 @@
       /* 不以本地缓存里的旧哈希作为目标值：先向 game-version.json 确认当前 main 的真实哈希。
          这样即使页面上的“发现新版本”提示来自过期缓存，也不会拿旧哈希去校验新文件。 */
       if (updateText) updateText.textContent = '正在确认新版本…';
-      fetchRemoteHash(file, 15000).then(function (remoteHash) {
+      fetchManifest(file, 15000).then(function (manifest) {
+        var remoteHash = manifest.sha;
         if (!/^[0-9a-f]{64}$/.test(remoteHash)) {
           fail('更新失败：无法获取新版本校验值，请稍后再试');
           return;
         }
         var expected = remoteHash;
+        /* 目标体积取清单里的 size（每个游戏各自不同），不再用页面 meta 的 game-size。 */
+        var manifestSize = manifest.size || 0;
         var index = 0;
         var lastError = '';
 
@@ -470,7 +496,7 @@
           }
           if (updateText) updateText.textContent = '正在下载新版本…（' + (index + 1) + '/' + urls.length + '）';
           var currentUrl = urls[index++];
-          var expectedSize = Number(meta('game-size')) || 0;
+          var expectedSize = manifestSize;
           if (window.__loaderUpdateProgress && window.__loaderUpdateProgress.reset) window.__loaderUpdateProgress.reset();
           /* 下载失败才换线路；下载成功之后的“校验/解码/写缓存”失败不再重下 16.9 MB，
              否则手机上会被误报成“网络错误”，还白耗一遍流量。 */
@@ -496,9 +522,10 @@
                 /* 更新成功后写入当前浏览器的本地覆盖；第二种模式同时由工作流同步 index/404 的哈希。 */
                 var hashStateKey = 'loader_hash_state|' + encodedRepo + '|' + file;
                 var hashState = readJSON(hashStateKey) || {};
+                var pageHash = FILE === DEFAULT_FILE ? metaHash : '';
                 var oldHash = /^[0-9a-f]{64}$/i.test(hashState.prev || '') && hashState.prev !== expected
                   ? hashState.prev
-                  : (/^[0-9a-f]{64}$/i.test(metaHash) && metaHash !== expected ? metaHash : '');
+                  : (/^[0-9a-f]{64}$/i.test(pageHash) && pageHash !== expected ? pageHash : '');
                 writeJSON(hashStateKey, { target: expected, prev: oldHash, at: Date.now() });
                 if (!writeJSON('loader_ref_override|' + repoMeta + '|' + file, {
                   base: baseRef, commit: 'main', sha: expected, at: Date.now()
@@ -561,9 +588,10 @@
 
   /* 供加载器里的“检查更新”按钮复用：同一套清单读取、下载、校验与重载逻辑。 */
   window.__loaderUpdate = {
+    file: FILE,
     remoteHash: function () { return fetchRemoteHash(FILE, 15000); },
     run: runUpdate,
-    current: function () { return decodeHash(meta('game-sha256')); }
+    current: function () { return FILE === DEFAULT_FILE ? decodeHash(meta('game-sha256')) : ''; }
   };
 
   if (document.readyState === 'loading') {

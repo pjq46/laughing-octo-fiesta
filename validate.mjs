@@ -49,6 +49,8 @@ for (const page of pages) {
   const auth = exists('update-auth.js') ? read('update-auth.js') : '';
   if (!/loader_hash_state/.test(auth)) fail('update-auth.js 未记录 loader_hash_state');
   if (!/__loaderUpdate/.test(auth)) fail('update-auth.js 未暴露 __loaderUpdate（手动更新会失效）');
+  if (!/get\('game'\)/.test(auth) || !/function manifestName/.test(auth))
+    fail('update-auth.js 未支持 ?game= 参数或按文件派生版本清单');
   if (auth && !html.includes(auth)) fail(`${page} 的内联脚本与 update-auth.js 不一致`);
 
   const meta = (name) => {
@@ -156,6 +158,10 @@ if (exists('loader.js')) {
     fail('loader.js 的缓存键仍带 @ref，三态更新提示会被打断');
   if (!/loader_update_check\|" \+ x \+ "\|"/.test(js))
     fail('loader.js 的忽略状态键仍带 ref');
+  /* 通用多游戏入口：?game=game1.html（别名 ?file=）按文件清单校验/更新，互不串用缓存。 */
+  if (!/get\("game"\)/.test(js) || !/function manifestName|function manifestFor/.test(js))
+    fail('loader.js 未支持 ?game= 参数或按文件派生版本清单');
+  if (!/loadPin\(\)\.then\(/.test(js)) fail('loader.js 未在启动前读取非默认游戏的版本清单');
 }
 
 /* ---------- 5. JS 语法 ---------- */
