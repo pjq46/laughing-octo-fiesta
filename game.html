@@ -52,6 +52,7 @@ html,body{width:100%;height:100%;background:#000;color:var(--text);font-family:v
 #ui-top{position:absolute;top:0;left:0;right:0;z-index:24;display:flex;gap:8px;padding:10px;justify-content:flex-end;background:linear-gradient(rgba(0,0,0,.55),transparent);pointer-events:none}
 #ui-top .ui-btn{pointer-events:auto}
 .ui-menu-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;font-size:13px;letter-spacing:.12em}
+.ui-unlock-btn{display:inline-flex;align-items:center;gap:6px;margin-right:auto;padding:7px 13px;font-size:13px;letter-spacing:.12em;color:var(--accent);border-color:var(--accent)}
 .hamb{display:inline-block;position:relative;width:12px;height:9px;border-top:1.5px solid currentColor;border-bottom:1.5px solid currentColor}
 .hamb::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1.5px solid currentColor;transform:translateY(-50%)}
 
@@ -252,8 +253,6 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
 .vault-acts .btn{flex:1;font-size:13.5px;padding:11px 0}
 .vault-card .sp-tip{display:block}
 /* ============ 密语还原端 ============ */
-.miyu-out{display:none;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text;max-height:40vh;overflow:auto;margin-top:12px;padding:12px 14px;border:1px solid var(--panel-border);border-radius:10px;background:rgba(122,162,255,.07);color:#eaf3ff;font-size:15px;line-height:1.9}
-.miyu-out.show{display:block}
 </style>
 </head>
 <body>
@@ -295,6 +294,7 @@ select,input[type=range]{font-family:inherit;background:#0d1320;color:var(--text
         </div>
       </div>
       <div id="ui-top">
+        <button class="ui-btn ui-unlock-btn hidden" id="btn-unlock" aria-label="解锁">解锁</button>
         <button class="ui-btn ui-menu-btn" id="btn-menu" aria-label="菜单"><span class="hamb"></span>菜单</button>
       </div>
       <div id="menu-panel" class="hidden">
@@ -2934,10 +2934,123 @@ window.addEventListener("resize", function(){
     renderTpChunk();
   }, 180);
 });
+/* 未解锁的加密文字：放在对话框里，按对话框可用高度自动分字分页 */
+var cipherActive = false, cipherPages = [], cipherIdx = 0;
+function cipherBody(text){
+  var s = String(text || "");
+  if (s.indexOf(ENC_TAG) === 0) s = s.slice(ENC_TAG.length);
+  if (s.indexOf(ABRA_TAG) === 0) s = s.slice(ABRA_TAG.length);
+  return s;
+}
+function paginateCipher(text, el, maxH){
+  var pages = [], rest = String(text || "").replace(/^\n+/, "");
+  el.style.visibility = "hidden";
+  while (rest.length){
+    el.textContent = rest;
+    if (el.scrollHeight <= maxH){ pages.push(rest); break; }
+    var lo = 1, hi = rest.length, best = 1;
+    while (lo <= hi){
+      var mid = (lo + hi) >> 1;
+      el.textContent = rest.slice(0, mid);
+      if (el.scrollHeight <= maxH){ best = mid; lo = mid + 1; } else hi = mid - 1;
+    }
+    var cut = best, seg = rest.slice(0, cut);
+    for (var k = cut - 1; k >= Math.max(0, cut - 16); k--){
+      if ("。，；：？！、”.!?".indexOf(seg[k]) >= 0){ cut = k + 1; break; }
+    }
+    pages.push(rest.slice(0, cut).replace(/\s+$/, ""));
+    rest = rest.slice(cut).replace(/^\s+/, "");
+  }
+  el.textContent = "";
+  el.style.visibility = "";
+  return pages.length ? pages : [""];
+}
+function showCipherDialogue(node){
+  cipherActive = true;
+  clearTyping();
+  hideCenter();
+  var nameEl = $("name-plate"), txtEl = $("dialogue-text");
+  var sp = (node.speaker && CHARA[node.speaker]) ? CHARA[node.speaker] : null;
+  if (sp){
+    nameEl.style.color = sp.color || "var(--name-plate)";
+    nameEl.textContent = sp.name;
+    nameEl.classList.remove("hidden");
+  } else nameEl.classList.add("hidden");
+  if (pushBacklog){
+    state.backlog.push({ name: sp ? sp.name : "", text: node.text || "" });
+    if (state.backlog.length > 200) state.backlog.shift();
+  }
+  $("choice-panel").classList.add("hidden");
+  $("dialog-box").classList.remove("hidden");
+  $("advance-hint").classList.remove("hidden");
+  var game = $("screen-game"), db = $("dialog-box"), cs = getComputedStyle(db);
+  var mh = cs.maxHeight, boxMax = NaN;
+  if (mh && mh.indexOf("%") >= 0) boxMax = (game ? game.clientHeight : 600) * parseFloat(mh) / 100;
+  else boxMax = parseFloat(mh);
+  if (!isFinite(boxMax) || boxMax <= 0) boxMax = (game ? game.clientHeight : 600) * 0.34;
+  var padV = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+  var borderV = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+  var nameH = nameEl.classList.contains("hidden") ? 0 : (nameEl.offsetHeight + 6);
+  var maxH = Math.max(60, boxMax - borderV - padV - nameH - 2);
+  cipherPages = paginateCipher(cipherBody(node.text), txtEl, maxH);
+  cipherIdx = 0;
+  var cur = $("dialog-cursor");
+  var advance = function(){
+    cancelAdvanceTimer();
+    if (typing){ finishTyping(); return; }
+    if (cipherIdx < cipherPages.length - 1){ cipherIdx++; startPage(); return; }
+    if (node.next) go(node.next);
+  };
+  var startPage = function(){
+    typeLine(txtEl, cipherPages[cipherIdx], function(){
+      $("advance-hint").classList.add("hidden");
+      armAdvance(node, advance);
+    }, cur);
+  };
+  startPage();
+  $("dialog-box").onclick = function(){ advance(); };
+}
+function showCipherCenter(node){
+  cipherActive = true;
+  clearTyping();
+  hideCenter();
+  $("choice-panel").classList.add("hidden");
+  $("dialog-box").classList.add("hidden");
+  $("advance-hint").classList.add("hidden");
+  var ct = $("center-text"), inner = $("center-inner"), cs = getComputedStyle(ct);
+  if (pushBacklog){
+    state.backlog.push({ name: "", text: node.text || "" });
+    if (state.backlog.length > 200) state.backlog.shift();
+  }
+  ct.classList.remove("hidden");
+  var padV = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+  var maxH = Math.max(60, ct.clientHeight - padV - 8);
+  cipherPages = paginateCipher(cipherBody(node.text), inner, maxH);
+  cipherIdx = 0;
+  var cur = $("center-cursor");
+  var advance = function(){
+    cancelAdvanceTimer();
+    if (typing){ finishTyping(); return; }
+    if (cipherIdx < cipherPages.length - 1){ cipherIdx++; startPage(); return; }
+    if (node.next) go(node.next);
+  };
+  var startPage = function(){
+    typeLine(inner, cipherPages[cipherIdx], function(){
+      armAdvance(node, advance);
+    }, cur);
+  };
+  startPage();
+  ct.onclick = function(){ advance(); };
+}
 function renderNode(node){
+  cipherActive = false;
   if (node.type === "fade"){ showFade(node); return; }
   if (node.type === "page"){ showPage(node); return; }
   if (node.type === "choice"){ showChoices(node); return; }
+  if ((!node.type || node.type === "dialogue") && typeof node.text === "string" && node.text.indexOf(ENC_TAG) === 0){
+    if (node.center) showCipherCenter(node); else showCipherDialogue(node);
+    return;
+  }
   if (!node.type || node.type === "dialogue"){
     if (node.center) showCenter(node); else showDialogue(node);
     return;
@@ -2951,6 +3064,7 @@ function go(nodeId){
   applyNodeOps(node);
   renderNode(node);
   autoSave();
+  refreshUnlockBtn();
   if (miyuIsTagged(node)) miyuHook(nodeId);   // 文字以【密】开头才弹密码框
 }
 
@@ -3365,6 +3479,7 @@ function startNew(){
 
 /* ---------------- 事件绑定 ---------------- */
 $("btn-menu").onclick = function(e){ e.stopPropagation(); toggleMenu(); };
+$("btn-unlock").onclick = function(e){ e.stopPropagation(); unlockClick(); };
 document.querySelectorAll("#menu-panel .menu-item").forEach(function(b){
   b.onclick = function(){ act(b.getAttribute("data-menu")); };
 });
@@ -3412,6 +3527,30 @@ var ENC_SALT = "512e9db9452fa128987006990785bdcd";
 var ENC_ITER = 200000;
 var VAULT_MASK = (1n << 64n) - 1n;
 var vaultState = { url: {} };   // key → 还原后的图片地址
+var vaultTried = {};            // key → 已尝试过解锁（对错都算），不再显示解锁按钮
+function encPicSrcOf(key){
+  var p = (ASSETS && ASSETS.pictures) ? ASSETS.pictures[key] : "";
+  return (typeof p === "string" && p.indexOf(ENC_IMG_TAG) === 0) ? p : "";
+}
+/* 左上角「解锁」按钮：当前画面还有没解锁的加密内容时显示，解锁后隐藏 */
+function unlockPending(){
+  var node = STORY.nodes[state.node] || {};
+  if (miyuIsTagged(node) && !miyuOpened[state.node]) return "text";
+  if (state.picture && encPicSrcOf(state.picture) && !vaultTried[state.picture]) return "pic";
+  return "";
+}
+function refreshUnlockBtn(){
+  var btn = $("btn-unlock");
+  if (!btn) return;
+  btn.classList.toggle("hidden", !!sessionPwd || !unlockPending());
+}
+function unlockClick(){
+  var need = unlockPending();
+  if (sessionPwd || !need) return;
+  if (need === "text"){ miyuOpen(); return; }
+  var src = encPicSrcOf(state.picture);
+  vaultAskPassword(state.picture, src.slice(ENC_IMG_TAG.length).replace(/^data:[^,]*,/, ""));
+}
 var sessionPwd = "";            // 本局（未刷新）内输过的密码，后面的加密内容直接复用
 var _encKeyPwd = null, _encKey = null;
 
@@ -3487,12 +3626,15 @@ function vaultShow(key, src){
 }
 /* 用 pwd 解密一张加密图；密码不对时只得到一张噪点图（当作解出来的“乱图”） */
 async function vaultUnlock(key, b64, pwd){
+  vaultTried[key] = true;
   try {
     var bytes = await encDecrypt(b64, pwd);
     vaultShow(key, URL.createObjectURL(new Blob([bytes], { type: "image/jpeg" })));
+    refreshUnlockBtn();
     return true;
   } catch(e){
     vaultShow(key, vaultNoise("wrong:" + pwd));
+    refreshUnlockBtn();
     return false;
   }
 }
@@ -3570,17 +3712,16 @@ function miyuCtrl(text){
 }
 /* 自动识别：挑一条能把整段密文解成正常文字的规则 */
 function miyuAuto(input){
-  var best = null, hits = 0;
+  var best = null;
   for (var i = 0; i < MIYU_RULES.length; i++){
     var text = miyuTryDecode(input, MIYU_RULES[i]);
     if (text == null) continue;
-    hits++;
     var ctrl = miyuCtrl(text);
     if (!best || ctrl < best.ctrl || (ctrl === best.ctrl && text.length > best.text.length)){
-      best = { text: text, rule: MIYU_RULES[i].name, ctrl: ctrl };
+      best = { text: text, ctrl: ctrl };
     }
   }
-  return best ? { ok: true, text: best.text, rule: best.rule, hits: hits } : { ok: false, hits: 0 };
+  return best ? best.text : null;
 }
 /* 文字前缀标记：node.text 以【密】开头 → 按加密文字处理 */
 function miyuStripTag(s){ s = String(s == null ? "" : s); return s.indexOf(ENC_TAG) === 0 ? s.slice(ENC_TAG.length) : s; }
@@ -3660,19 +3801,19 @@ async function miyuDecodeWith(src, pwd){
     var raw = await abraDecryptBytes(layer.slice(ABRA_TAG.length), pwd);
     if (!(raw instanceof Uint8Array) || raw.length < 29) throw new Error("bad inner layer");
     var text = new TextDecoder().decode(await encDecrypt(raw, pwd));
-    var a = miyuAuto(text);
-    return { ok: true, text: a.ok ? a.text : text, rule: a.ok ? a.rule : "" };
+    var t = miyuAuto(text);
+    return t != null ? t : text;
   } catch(e){
     var junk = miyuJunk(pwd);
     try { junk = await xiongEncryptText(junk); } catch(e2){}   // 输错密码：随机汉字改用熊曰加密后输出
-    return { ok: true, text: junk, rule: "" };
+    return junk;
   }
 }
 function miyuHook(nodeId){
   if (miyuOpened[nodeId]) return;      // 解开过的节点不再问；没解开的下次进来还会问
   var src = miyuSourceText();
   if (sessionPwd){
-    miyuDecodeWith(src, sessionPwd).then(function(r){ miyuSwap(src, r.text, nodeId); });   // 本局输过密码：直接解，不弹框
+    miyuDecodeWith(src, sessionPwd).then(function(t){ miyuSwap(src, t, nodeId); });   // 本局输过密码：直接解，不弹框
     return;
   }
   miyuOpen();
@@ -3684,12 +3825,18 @@ function miyuSwap(src, text, nodeId){
   miyuOpened[id] = true;
   var nd = STORY.nodes[id];
   if (nd && miyuStripTag(nd.text) === src) nd.text = text;
-  var dlg = $("dialogue-text"), db = $("dialog-box");
-  if (dlg && db && !db.classList.contains("hidden")) dlg.textContent = text;
-  var ci = $("center-inner"), ct = $("center-text");
-  if (ci && ct && !ct.classList.contains("hidden")) ci.textContent = text;
+  if (nd && id === state.node && cipherActive){
+    cancelAdvanceTimer();
+    renderNode(nd);          // 解锁后按原文重新渲染（对话 / 居中）
+  } else {
+    var dlg = $("dialogue-text"), db = $("dialog-box");
+    if (dlg && db && !db.classList.contains("hidden")) dlg.textContent = text;
+    var ci = $("center-inner"), ct = $("center-text");
+    if (ci && ct && !ct.classList.contains("hidden")) ci.textContent = text;
+  }
   var bl = state.backlog[state.backlog.length - 1];
-  if (bl && bl.text === src) bl.text = text;
+  if (bl && (bl.text === src || bl.text === ENC_TAG + src)) bl.text = text;
+  refreshUnlockBtn();
 }
 function miyuSourceText(){
   var node = STORY.nodes[state.node] || {};
@@ -3711,25 +3858,21 @@ function miyuOpen(){
     '<input id="miyu-pwd" class="vault-input" type="password" autocomplete="off" spellcheck="false" placeholder="密码">' +
     '<div class="vault-msg" id="miyu-msg"></div>' +
     '<div class="vault-acts"><button class="btn" id="miyu-cancel">稍后再说</button>' +
-      '<button class="btn btn-primary" id="miyu-ok">解锁</button></div>' +
-    '<div class="miyu-out" id="miyu-out"></div>',
+      '<button class="btn btn-primary" id="miyu-ok">解锁</button></div>',
     "vault-card");
-  var msg = $("miyu-msg"), out = $("miyu-out"), okBtn = $("miyu-ok"), pw = $("miyu-pwd");
+  var msg = $("miyu-msg"), okBtn = $("miyu-ok"), pw = $("miyu-pwd");
   bindClose();
   $("miyu-cancel").onclick = function(){ closeModal(); };
-  function say(text, good){ msg.textContent = text; msg.className = "vault-msg" + (good ? " good" : ""); }
+  function say(text){ msg.textContent = text; }
   function submit(){
-    if (!src){ say("对话框里没有可读的文字", false); return; }
-    if (!pw.value){ say("密码不能为空", false); return; }
+    if (!src){ say("对话框里没有可读的文字"); return; }
+    if (!pw.value){ say("密码不能为空"); return; }
     sessionPwd = pw.value;             // 记住密码，本局其余加密内容不再问
-    say("正在解锁…", false);
+    say("正在解锁…");
     okBtn.disabled = true;
-    miyuDecodeWith(src, pw.value).then(function(a){
-      out.textContent = a.text;
-      out.classList.add("show");
-      say("已解锁" + (a.rule ? " · 规则「" + a.rule + "」" : ""), true);
-      okBtn.textContent = "已解锁";
-      miyuSwap(src, a.text, state.node);         // 本次游戏内解锁后就一直显示原文
+    miyuDecodeWith(src, pw.value).then(function(t){
+      closeModal();                              // 输完密码直接关框，不显示规则和解密结果
+      miyuSwap(src, t, state.node);              // 本次游戏内解锁后就一直显示原文
     });
   }
   okBtn.onclick = submit;
