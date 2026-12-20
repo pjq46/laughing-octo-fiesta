@@ -3,7 +3,11 @@ name: Sync game version and loader refs
 on:
   push:
     paths:
-      - game.html
+      # 根目录任意游戏 HTML（game.html / game1.html …）推送后自动生成各自的版本清单；
+      # index.html / 404.html 是加载器页面，由本工作流回写，排除以免自我触发循环。
+      - '**.html'
+      - '!index.html'
+      - '!404.html'
   workflow_dispatch:
 
 permissions:
@@ -29,7 +33,7 @@ jobs:
 
       - name: Commit changes
         run: |
-          git add game-version.json index.html 404.html sw.js
+          git add -- '*-version.json' index.html 404.html sw.js
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
