@@ -37,7 +37,6 @@ for (const page of pages) {
   }
 
   const css = exists('loader.css') ? read('loader.css') : '';
-  if (!/\.site-link\{/.test(css)) fail('loader.css 缺少 .site-link 样式（官网入口会掉在角落）');
   if (css && !html.includes(css)) fail(`${page} 的内联样式与 loader.css 不一致`);
 
   const js = exists('loader.js') ? read('loader.js') : '';
@@ -62,14 +61,8 @@ for (const page of pages) {
   const size = Number(meta('game-size'));
   if (!(size > 0 && size < 1e9)) fail(`${page} game-size 不合法: ${meta('game-size')}`);
 
-  /* 左上角官网入口：地址与安全属性都在校验里钉死，避免被误改或去掉。 */
-  const siteHref = 'https://www.axxiu.cn/project/l8iKyxdA/';
-  const siteTag = new RegExp(`<a[^>]+href="${siteHref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>`).exec(html);
-  if (!siteTag) fail(`${page} 缺少官网入口（${siteHref}）`);
-  else {
-    if (!/\btarget="_blank"/.test(siteTag[0])) fail(`${page} 官网入口未新开窗口`);
-    if (!/\brel="[^"]*noopener/i.test(siteTag[0])) fail(`${page} 官网入口缺少 rel="noopener"`);
-  }
+  /* 左上角官网入口已按要求移除：防止被模板/旧 HTML 带回来。 */
+  if (/class="site-link"/.test(html) || /siteLink/.test(html)) fail(`${page} 仍含左上角官网入口`);
 
   if (!/<meta http-equiv="Content-Security-Policy"/i.test(html)) fail(`${page} 缺少 CSP meta`);
   if (!/frame-src 'self' data: blob:/i.test(html)) fail(`${page} CSP 的 frame-src 不允许 srcdoc 游戏`);
