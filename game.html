@@ -3142,6 +3142,8 @@ function deserialize(data){
   pushBacklog = false;
   try { renderNode(STORY.nodes[state.node]); }
   finally { pushBacklog = true; }
+  refreshUnlockBtn();
+  if (miyuIsTagged(STORY.nodes[state.node])) miyuHook(state.node);
   autoSave();
 }
 function autoSave(){
