@@ -5,128 +5,147 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<title>外传1 · 擦黑板 — 快捷白板插件</title>
+<title>外传1 · 擦黑板 — 快捷白板网页版</title>
 <style>
-  :root{--bg:#080c14;--text:#eef3fb;--dim:#93a4ba;--line:rgba(255,255,255,.12);--accent:#67e29b;--blue:#7fa8ff}
+  :root{
+    --bg:#07100c; --board:#0F261E; --text:#eef3fb; --dim:#93a4ba;
+    --line:rgba(255,255,255,.14); --accent:#67e29b; --blue:#7fa8ff;
+  }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
-    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;user-select:none}
   button{font-family:inherit}
   [hidden]{display:none!important}
-  #app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;
-    background:radial-gradient(ellipse at 50% 12%,#17243a 0,#080c14 62%)}
-  .shell{width:min(94vw,600px);border-radius:24px;background:rgba(17,26,41,.94);
-    border:1px solid var(--line);box-shadow:0 28px 90px rgba(0,0,0,.55);overflow:hidden}
-  .hero{padding:30px 28px 24px;border-bottom:1px solid var(--line);
-    background:linear-gradient(180deg,rgba(103,226,155,.075),transparent)}
-  .kicker{font-size:12px;letter-spacing:.32em;color:var(--accent);margin-bottom:10px}
-  h1{margin:0 0 10px;font-size:clamp(25px,4.8vw,36px);letter-spacing:.04em}
-  .lead{margin:0;color:#aebdd0;font-size:14px;line-height:1.85}
-  .body{padding:24px 28px 28px}
-  .pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;font-size:12px;
-    border:1px solid var(--line);background:#0d1522;color:var(--dim);margin-bottom:20px}
-  .dot{width:8px;height:8px;border-radius:50%;background:#627188;box-shadow:0 0 0 3px rgba(255,255,255,.04)}
-  .pill.connected{color:#9af4c1;border-color:rgba(103,226,155,.35);background:rgba(103,226,155,.08)}
-  .pill.connected .dot{background:var(--accent);box-shadow:0 0 10px rgba(103,226,155,.65)}
-  .pill.erasing{color:#bfd1ff;border-color:rgba(127,168,255,.42);background:rgba(127,168,255,.10)}
-  .pill.erasing .dot{background:var(--blue);box-shadow:0 0 10px rgba(127,168,255,.7)}
-  .pill.done{color:#062013;background:var(--accent);border-color:var(--accent)}
-  .pill.done .dot{background:#0a4426;box-shadow:none}
-  .steps{margin:0 0 22px;padding:0;list-style:none;display:grid;gap:10px;font-size:14px;color:#b6c5d8}
-  .steps li{display:flex;gap:10px;line-height:1.7}
-  .steps b{color:#edf3fb;font-weight:600}
-  .num{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.07);color:#d9e3f0;
-    display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none;margin-top:1px}
-  .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  .primary{border:0;border-radius:13px;padding:13px 25px;font-size:15px;font-weight:700;cursor:pointer;
-    color:#062013;background:linear-gradient(135deg,#7df0af,#4fd48a);box-shadow:0 10px 26px rgba(93,230,155,.22)}
-  .primary:active{transform:scale(.985)}
-  .ghost{border:1px solid var(--line);border-radius:13px;padding:12px 18px;font-size:13px;cursor:pointer;
-    color:#c8d5e6;background:#141f31}
-  .ghost:hover{background:#1b2940}
-  .hint-line{margin-top:14px;font-size:11px;color:#6d7f96;line-height:1.7}
-  .locked{padding:20px;border-radius:16px;background:#0c1320;border:1px dashed rgba(255,207,106,.34);
-    color:#c6d2e2;font-size:14px;line-height:1.9;margin-bottom:18px}
-  .locked b{color:#ffe1a3}
-  .locked small{display:block;margin-top:8px;color:#8294ad;font-size:12px;line-height:1.75}
-  .launching{padding:26px 20px;border-radius:16px;background:#0c1320;border:1px solid rgba(103,226,155,.22);
-    text-align:center;color:#dbe7f5;font-size:15px;line-height:1.9}
-  .launching b{display:block;font-size:18px;margin:12px 0 4px}
-  .launching small{display:block;color:#8294ad;font-size:12px}
-  .spinner{width:34px;height:34px;margin:0 auto;border-radius:50%;border:3px solid rgba(103,226,155,.2);
+
+  #app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at 50% 0%,#14243a 0,#07100c 68%)}
+
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;
+    justify-content:space-between;gap:10px;padding:10px 14px;pointer-events:none}
+  .brand{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;
+    background:rgba(8,14,22,.72);border:1px solid var(--line);backdrop-filter:blur(8px);
+    color:#dfe9f5;font-size:13px;letter-spacing:.04em;white-space:nowrap}
+  .brand-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 10px rgba(103,226,155,.7)}
+  .badge{font-size:11px;color:#9ab0c6;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.07)}
+  .ghost{pointer-events:auto;border:1px solid var(--line);border-radius:999px;padding:7px 13px;
+    font-size:12px;color:#cbd8e8;background:rgba(12,20,32,.78);cursor:pointer;backdrop-filter:blur(8px)}
+  .ghost:hover{background:#1a2940}
+  .ghost:active{transform:scale(.98)}
+
+  #stageWrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    padding:54px 12px 68px}
+  #boardFrame{position:relative;width:min(100%,calc((100vh - 122px) * 16 / 9));
+    width:min(100%,calc((100dvh - 122px) * 16 / 9));
+    aspect-ratio:16/9;max-height:calc(100vh - 122px);max-height:calc(100dvh - 122px);
+    background:
+      radial-gradient(ellipse at 30% 18%,rgba(255,255,255,.045),transparent 55%),
+      radial-gradient(ellipse at 78% 80%,rgba(255,255,255,.028),transparent 50%),
+      var(--board);
+    border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;
+    box-shadow:0 24px 80px rgba(0,0,0,.58),inset 0 0 100px rgba(0,0,0,.30)}
+  #boardFrame::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+    box-shadow:inset 0 0 0 8px rgba(10,20,15,.55),inset 0 2px 0 rgba(255,255,255,.08)}
+  #boardCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;
+    touch-action:none;cursor:none;z-index:2}
+  #eraserCursor{position:absolute;z-index:4;left:0;top:0;width:64px;height:64px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.72);background:rgba(103,226,155,.10);
+    box-shadow:0 0 0 1px rgba(0,0,0,.35),inset 0 0 18px rgba(103,226,155,.12);
+    pointer-events:none;transform:translate(-50%,-50%);display:none}
+  #loading,#loadFail{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:12px;background:rgba(8,17,13,.82);
+    color:#dbe7f5;font-size:14px;text-align:center;padding:18px}
+  #loadFail{background:rgba(8,17,13,.92);color:#ffe1a3;line-height:1.8}
+  .spinner{width:32px;height:32px;border-radius:50%;border:3px solid rgba(103,226,155,.2);
     border-top-color:var(--accent);animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
-  .open-fail{margin-bottom:16px;padding:13px 15px;border-radius:13px;background:rgba(255,207,106,.10);
-    border:1px solid rgba(255,207,106,.32);color:#ffe1a3;font-size:13px;line-height:1.75}
-  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(8px);z-index:50;
-    background:rgba(15,23,37,.96);border:1px solid rgba(255,255,255,.14);color:#eaf1fa;border-radius:999px;
-    padding:9px 18px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;max-width:88vw;text-align:center}
+
+  .toolbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:20;
+    display:flex;align-items:center;gap:8px;padding:7px;border-radius:999px;
+    background:rgba(10,17,27,.86);border:1px solid var(--line);backdrop-filter:blur(10px);
+    box-shadow:0 12px 34px rgba(0,0,0,.42)}
+  .tool{border:0;border-radius:999px;padding:9px 20px;font-size:13px;font-weight:600;cursor:pointer;
+    color:#c8d5e6;background:transparent;display:flex;align-items:center;gap:7px}
+  .tool svg{width:16px;height:16px;display:block}
+  .tool.active{color:#062013;background:linear-gradient(135deg,#7df0af,#4fd48a);
+    box-shadow:0 6px 18px rgba(93,230,155,.25)}
+  .tool:active{transform:scale(.98)}
+  .tool-hint{font-size:11px;color:#7f93aa;padding-right:8px;white-space:nowrap}
+
+  .toast{position:fixed;left:50%;bottom:74px;transform:translateX(-50%) translateY(8px);z-index:50;
+    background:rgba(15,23,37,.96);border:1px solid rgba(255,255,255,.14);color:#eaf1fa;
+    border-radius:999px;padding:9px 18px;font-size:12px;opacity:0;pointer-events:none;
+    transition:.2s;max-width:88vw;text-align:center}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  #result{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:22px;
-    background:rgba(4,7,13,.84);backdrop-filter:blur(7px)}
+
+  #result{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
+    padding:22px;background:rgba(4,7,13,.84);backdrop-filter:blur(7px)}
   .result-card{width:min(92vw,540px);padding:30px 26px 24px;border-radius:22px;background:#111a29;
-    border:1px solid rgba(103,226,155,.26);box-shadow:0 28px 90px rgba(0,0,0,.55);animation:pop .26s ease-out}
+    border:1px solid rgba(103,226,155,.26);box-shadow:0 28px 90px rgba(0,0,0,.55);
+    animation:pop .26s ease-out}
   @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
-  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--accent);
-    background:rgba(103,226,155,.10);border:1px solid rgba(103,226,155,.25);padding:5px 11px;border-radius:999px}
-  .result-card h2{margin:14px 0 8px;font-size:24px;letter-spacing:.04em}
+  .result-card h2{margin:6px 0 10px;font-size:24px;letter-spacing:.04em}
   .result-copy{color:#b7c5d8;font-size:14px;line-height:1.9;margin:0 0 20px;white-space:pre-line}
   .result-actions{display:flex;gap:10px;flex-wrap:wrap}
-  .result-actions .primary{padding:10px 20px;font-size:13px}
-  .result-actions .ghost{padding:10px 16px}
+  .primary{border:0;border-radius:13px;padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer;
+    color:#062013;background:linear-gradient(135deg,#7df0af,#4fd48a);
+    box-shadow:0 10px 26px rgba(93,230,155,.22)}
+  .primary:active{transform:scale(.985)}
+  .result-actions .ghost{background:#141f31;padding:11px 18px;font-size:13px}
   .dev-note{margin-top:15px;padding-top:13px;border-top:1px dashed rgba(255,255,255,.12);
     font-size:11px;color:#6f8199;line-height:1.7}
-  @media (max-width:520px){
-    #app{padding:12px}.hero{padding:23px 18px 19px}.body{padding:19px 18px 21px}
+
+  @media (max-width:620px){
+    .topbar{padding:8px 10px}
+    .brand{font-size:12px;padding:6px 10px}
+    .badge{display:none}
+    #stageWrap{padding:48px 4px 64px}
+    #boardFrame{width:min(100%,calc((100dvh - 112px) * 16 / 9));
+      max-height:calc(100dvh - 112px);border-radius:10px}
+    .toolbar{bottom:10px;padding:6px}
+    .tool{padding:8px 16px;font-size:12px}
+    .tool-hint{display:none}
   }
 </style>
 </head>
 <body>
 
 <main id="app">
-  <section class="shell">
-    <div class="hero">
-      <div class="kicker">外传 1 · 擦黑板</div>
-      <h1>擦干净，别回头</h1>
-      <p class="lead">本插件会唤起 <b>快捷白板</b>。在快捷白板里用橡皮连续擦拭黑板，不要中断，完成后自动进入后续剧情。</p>
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>外传1 · 擦黑板</span>
+      <span class="badge">网页版白板</span>
     </div>
+    <button class="ghost" id="resetBtn" type="button">重置板书</button>
+  </div>
 
-    <div class="body">
-      <div class="locked" id="lockedPanel">
-        <b>请在 game1 中启动本插件</b><br>
-        当前是独立打开页面，不会启动橡皮计时，也不会触发后续剧情。
-        <small>由 game1 通过 iframe 加载（地址加 <code>?game=game1</code>），或发送启用消息后，才会开始计时并跳转剧情。</small>
-      </div>
-
-      <div class="launching" id="launchingPanel" hidden>
-        <div class="spinner"></div>
-        <b>正在打开快捷白板…</b>
-        <small>首次打开失败时会显示插件页面</small>
-      </div>
-
-      <div id="activePanel" hidden>
-        <div class="open-fail" id="openFailNotice" hidden>未能自动打开快捷白板。请确认已安装新版快捷白板10，再点击下方按钮重试。</div>
-        <span class="pill" id="statusPill"><span class="dot"></span><span id="statusText">等待连接快捷白板</span></span>
-
-        <ol class="steps">
-          <li><span class="num">1</span><span>点击下方按钮打开 <b>快捷白板</b>（如果已经打开，会自动连接）。</span></li>
-          <li><span class="num">2</span><span>在快捷白板中选中 <b>橡皮</b>，按住并在白板区域连续擦拭。</span></li>
-          <li><span class="num">3</span><span>松手超过 1.2 秒或切换到其他工具，连续状态会中断并重新开始。</span></li>
-        </ol>
-
-        <div class="actions">
-          <button class="primary" id="openWhiteboard" type="button">打开快捷白板</button>
-          <button class="ghost" id="retryConnect" type="button">重新连接</button>
-        </div>
-        <div class="hint-line" id="hintLine">若按钮没有反应，请手动启动快捷白板10。</div>
+  <div id="stageWrap">
+    <div id="boardFrame">
+      <canvas id="boardCanvas" aria-label="黑板白板"></canvas>
+      <div id="eraserCursor"></div>
+      <div id="loading"><div class="spinner"></div><span>正在打开白板…</span></div>
+      <div id="loadFail" hidden>
+        <span>白板资源加载失败，请检查网络后重试。</span>
+        <button class="ghost" id="retryLoad" type="button">重新加载</button>
       </div>
     </div>
-  </section>
+  </div>
+
+  <div class="toolbar">
+    <button class="tool active" id="eraserTool" type="button" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m7 21-4-4 10-10 4 4-8 8H5"/><path d="m14 7 3-3a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3l-3 3"/>
+      </svg>
+      橡皮
+    </button>
+    <span class="tool-hint">按住并移动擦除黑板</span>
+  </div>
 </main>
 
 <div id="result" hidden role="dialog" aria-modal="true" aria-label="后续剧情">
   <div class="result-card">
-    <div class="badge" id="resultBadge">✓ 黑板已经擦净</div>
+    <div style="font-size:12px;color:var(--accent)">✓ 黑板已经擦净</div>
     <h2>白板终于擦干净了</h2>
     <p class="result-copy">粉笔灰落在指尖，教室忽然安静下来。黑板后露出半行陌生的字——
 你还没看清，走廊尽头传来了脚步声……</p>
@@ -142,114 +161,91 @@
 
 <script>
 /* ============================================================
-   唐熙外传1 · 擦黑板插件（HTML，暂不放入 APP）
-   连接真实的「快捷白板10」应用，后台统计连续橡皮时长，不在界面显示倒计时。
-     - 在 game1 中启用后自动唤起快捷白板，无需点击（优先 window.txLaunchWhiteboard，否则 kuaijie10:// 协议）
-     - 首次自动打开失败（3.5 秒未连接）才显示插件页面，可手动点击按钮重试
-     - 仅在 game1 中启用后才会向白板发送插件心跳（/__tx/eraser-plugin）并轮询状态计时
-     - 插件未运行或独立打开时，白板不计时、不记录状态，也不会弹剧情
-   在 game1 中启用方式（任选其一）：
-     1. iframe 地址带 ?game=game1
-     2. 向插件窗口 postMessage({source:'game1-eraser-host', type:'enable'})
-     3. 调用 iframe.contentWindow.TXGame1EraserPlugin.enableFromGame1()
+   唐熙外传1 · 擦黑板（网页版白板）
+   · 直接在当前页面渲染黑板 + 预设板书/图画，使用浏览器圆孔橡皮擦除
+   · 在 game1 中通过 iframe 加载（?game=game1）时，自动载入场景并统计连续橡皮时长
+   · 连续使用橡皮满 60 秒后派发完成事件，进入后续剧情
+   · 独立打开时也可以使用白板，但不会计时，也不会弹出后续剧情
    对外接口：
-     window.TXGame1EraserPlugin.start()      打开/唤起快捷白板
-     window.TXGame1EraserPlugin.getState()   获取连接与计时状态
-     window.TXGame1EraserPlugin.reset()      重新开始监听
-     window.TXGame1EraserPlugin.onComplete   完成回调
-     window.TXGame1EraserPlugin.onContinue   点击“进入后续剧情”回调
+     window.TXGame1EraserPlugin.start()            返回白板
+     window.TXGame1EraserPlugin.getState()         获取连接与计时状态
+     window.TXGame1EraserPlugin.reset()            重置白板与计时
+     window.TXGame1EraserPlugin.enableFromGame1()  由 game1 启用计时
+     window.TXGame1EraserPlugin.onComplete         完成回调
+     window.TXGame1EraserPlugin.onContinue         点击“进入后续剧情”回调
    事件：
-     window 派发 CustomEvent('tx-eraser-plugin-complete', {detail:{durationMs,thresholdMs}})
-     iframe 内向父窗口 postMessage：
-       {source:'tx-eraser-plugin', type:'complete', event:'eraser-continuous-complete', durationMs, thresholdMs}
-   父窗口消息：
-       iframe.contentWindow.postMessage({source:'tx-eraser-plugin-host', type:'open'}, '*')
+     CustomEvent('tx-eraser-plugin-complete', {detail:{durationMs,thresholdMs}})
+     CustomEvent('tx-eraser-plugin-continue', {detail:{durationMs,thresholdMs}})
+     iframe 向父窗口 postMessage：
+       {source:'tx-eraser-plugin', type:'complete'|'continue', event:'eraser-continuous-complete', ...}
    ============================================================ */
 (function () {
   'use strict';
 
-  var STATE_URL = 'http://127.0.0.1:19010/__tx/eraser-state';
-  var PLUGIN_URL = 'http://127.0.0.1:19010/__tx/eraser-plugin';
-  var THRESHOLD_DEFAULT = 60000;
-  var POLL_MS = 250;
-  var HEARTBEAT_MS = 700;
-  var CLIENT_ID = 'tx-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  var BASE_W = 1600;
+  var BASE_H = 900;
+  var ERASER_WIDTH = 66;           // 白板逻辑坐标下的橡皮直径
+  var THRESHOLD = 60000;           // 连续使用橡皮满 60 秒完成
+  var GRACE = 1200;                // 松手/中断宽限超过 1.2 秒则重新计时
+  var MANIFEST_URL = new URL('manifest.json', location.href).href;
 
-  var $ = function (id) { return document.getElementById(id); };
-  var statusPill = $('statusPill'), statusText = $('statusText');
-  var openBtn = $('openWhiteboard'), retryBtn = $('retryConnect');
-  var result = $('result'), resultBadge = $('resultBadge');
-  var continueBtn = $('continueBtn'), againBtn = $('againBtn');
-  var toastEl = $('toast'), hintLine = $('hintLine');
-  var lockedPanel = $('lockedPanel'), activePanel = $('activePanel');
-  var launchingPanel = $('launchingPanel'), openFailNotice = $('openFailNotice');
-  var AUTO_OPEN_WAIT = 3500;
-  var autoAttempting = false;
-  var autoTimer = null;
-  var openedOnce = false;
+  var boardFrame = document.getElementById('boardFrame');
+  var canvas = document.getElementById('boardCanvas');
+  var ctx = canvas.getContext('2d');
+  var cursorEl = document.getElementById('eraserCursor');
+  var loadingEl = document.getElementById('loading');
+  var loadFailEl = document.getElementById('loadFail');
+  var resetBtn = document.getElementById('resetBtn');
+  var retryLoad = document.getElementById('retryLoad');
+  var eraserTool = document.getElementById('eraserTool');
+  var resultEl = document.getElementById('result');
+  var continueBtn = document.getElementById('continueBtn');
+  var againBtn = document.getElementById('againBtn');
+  var toastEl = document.getElementById('toast');
+
+  var baseCanvas = document.createElement('canvas');
+  var baseCtx = baseCanvas.getContext('2d');
+  var canvasScale = 1;
+  var sceneItems = [];
+  var sceneReady = false;
+  var sceneLoading = false;
+  var strokes = [];
+  var currentStroke = null;
+
+  var hostEnabled = detectHostEnabled();
+  var active = false;
+  var resumeAt = 0;
+  var accumulated = 0;
+  var lastUpAt = 0;
+  var completed = false;
+  var completedAt = 0;
+  var sessionId = 1;
 
   function detectHostEnabled() {
     if (/[?&](game=game1|from=game1)(?:&|#|$)/i.test(location.search)) return true;
     if (/^#.*(?:game1|eraser1)/i.test(location.hash)) return true;
     try {
-      /* game1 节点直接内嵌插件页时，无需额外参数也视为从 game1 启动 */
       if (window.parent && window.parent !== window) return true;
     } catch (e) {}
     try {
-      /* 若 game1 在当前窗口跳到插件页，来源页为 game1.html 时同样启用 */
       if (/(?:^|\/|\.)game1(?:\.html)?(?:[?#]|$)/i.test(document.referrer || '')) return true;
     } catch (e) {}
     return false;
   }
-  var hostEnabled = detectHostEnabled();
-  var connected = false;
-  var lastState = {
-    active: false, continuousMs: 0, thresholdMs: THRESHOLD_DEFAULT,
-    graceMs: 1200, completed: false, completedAt: 0, sessionId: 0
-  };
-  var completedKey = '';
-  var completed = false;
-  var ignoreCompleted = false;
-  var pollTimer = null;
-  var pollInFlight = false;
-  var hbTimer = null;
-  var lastHeartbeatAt = 0;
 
-  function pingPlugin() {
-    if (!hostEnabled) return;
-    lastHeartbeatAt = Date.now();
-    try {
-      fetch(PLUGIN_URL, {
-        method: 'POST', cache: 'no-store',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'heartbeat', clientId: CLIENT_ID })
-      }).catch(function () {});
-    } catch (e) {}
-  }
-  function startHeartbeat() {
-    if (!hostEnabled || hbTimer) return;
-    pingPlugin();
-    hbTimer = setInterval(pingPlugin, HEARTBEAT_MS);
-  }
-  function stopHeartbeat(sendStop) {
-    if (hbTimer) { clearInterval(hbTimer); hbTimer = null; }
-    if (sendStop) {
-      try {
-        fetch(PLUGIN_URL, {
-          method: 'POST', cache: 'no-store', keepalive: true,
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'stop', clientId: CLIENT_ID })
-        }).catch(function () {});
-      } catch (e) {}
-    }
+  function now() { return performance.now(); }
+  function totalMs() {
+    if (completed) return Math.max(accumulated, THRESHOLD);
+    return accumulated + (active ? Math.max(0, now() - resumeAt) : 0);
   }
 
   function toast(text) {
     toastEl.textContent = text;
     toastEl.classList.add('show');
     clearTimeout(toastEl._t);
-    toastEl._t = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+    toastEl._t = setTimeout(function () { toastEl.classList.remove('show'); }, 2000);
   }
+
   function post(data) {
     var msg = Object.assign({ source: 'tx-eraser-plugin' }, data || {});
     try {
@@ -257,316 +253,390 @@
     } catch (e) {}
   }
 
-  function render() {
-    statusPill.classList.remove('connected', 'erasing', 'done');
-    if (completed) {
-      statusPill.classList.add('done');
-      statusText.textContent = '黑板已经擦净';
-    } else if (connected && lastState.active) {
-      statusPill.classList.add('erasing');
-      statusText.textContent = '正在擦拭黑板…';
-    } else if (connected) {
-      statusPill.classList.add('connected');
-      statusText.textContent = '快捷白板已连接';
-    } else {
-      statusText.textContent = '等待连接快捷白板';
-    }
-    if (openedOnce && connected) {
-      hintLine.textContent = '已连接到快捷白板，请切到白板窗口使用橡皮。';
-    } else if (openedOnce) {
-      hintLine.textContent = '正在等待快捷白板启动；如未打开，请手动启动快捷白板10。';
-    } else {
-      hintLine.textContent = '若按钮没有反应，请手动启动快捷白板10。';
-    }
+  function resolveAsset(src) {
+    var clean = String(src || '').split(/[?#]/)[0];
+    var base = clean.split('/').pop() || clean;
+    try { return new URL(base, MANIFEST_URL).href; } catch (e) { return base; }
   }
 
-  function showLaunching() {
-    if (!hostEnabled) return;
-    launchingPanel.hidden = false;
-    activePanel.hidden = true;
-    lockedPanel.hidden = true;
-    openFailNotice.hidden = true;
-  }
-  function showActiveFallback(failed) {
-    launchingPanel.hidden = true;
-    activePanel.hidden = false;
-    lockedPanel.hidden = true;
-    openFailNotice.hidden = !failed;
-    render();
-  }
-  function showActivePage() {
-    launchingPanel.hidden = true;
-    activePanel.hidden = false;
-    lockedPanel.hidden = true;
-  }
-  function clearAutoTimer() {
-    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
-  }
-  function onAutoOpenSuccess() {
-    if (!autoAttempting) return;
-    autoAttempting = false;
-    clearAutoTimer();
-    openedOnce = true;
-    showActivePage();
-    render();
-  }
-  function onAutoOpenFail(msg) {
-    if (!autoAttempting) return;
-    autoAttempting = false;
-    clearAutoTimer();
-    showActiveFallback(true);
-    if (msg) toast(msg);
-  }
-  function doLaunch() {
-    openedOnce = true;
-    if (typeof window.txLaunchWhiteboard === 'function') {
-      try {
-        var r = window.txLaunchWhiteboard({ plugin: 'eraser-timer' });
-        if (r && typeof r.then === 'function') {
-          r.then(function (res) {
-            if (res && res.ok === false) onAutoOpenFail('未找到快捷白板，请手动启动');
-            else pollNow();
-          }, function () {
-            onAutoOpenFail('未能自动打开快捷白板');
-          });
-        }
-        return 'bridge';
-      } catch (e) {
-        return 'error';
-      }
-    }
-    try {
-      var a = document.createElement('a');
-      a.href = 'kuaijie10://open/eraser-timer';
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function () { a.remove(); }, 100);
-      return 'protocol';
-    } catch (e) {
-      return 'error';
-    }
-  }
-  function autoOpenWhiteboard() {
-    if (!hostEnabled) return;
-    clearAutoTimer();
-    autoAttempting = true;
-    showLaunching();
-    var mode = doLaunch();
-    if (mode === 'error') {
-      onAutoOpenFail('未能自动打开快捷白板');
-      return;
-    }
-    if (mode === 'protocol' || mode === 'bridge') {
-      autoTimer = setTimeout(function () {
-        if (autoAttempting && !connected) onAutoOpenFail('未能自动打开快捷白板，请点击按钮重试');
-      }, AUTO_OPEN_WAIT);
-      pollNow();
-    }
-  }
-  function launchWhiteboard() {
-    if (!hostEnabled) {
-      toast('请在 game1 中启动本插件');
-      return false;
-    }
-    clearAutoTimer();
-    autoAttempting = false;
-    openFailNotice.hidden = true;
-    openedOnce = true;
-    startHeartbeat();
-    startPolling();
-    showActivePage();
-    render();
-    var mode = doLaunch();
-    if (mode === 'error') {
-      showActiveFallback(true);
-      toast('请手动启动快捷白板10');
-      return false;
-    }
-    toast('正在唤起快捷白板…');
-    pollNow();
-    return true;
-  }
-
-  function complete(detail) {
-    if (completed) return;
-    completed = true;
-    ignoreCompleted = false;
-    lastState.completed = true;
-    render();
-    var payload = {
-      type: 'complete', event: 'eraser-continuous-complete',
-      durationMs: Number(detail.durationMs) || Number(lastState.thresholdMs) || THRESHOLD_DEFAULT,
-      thresholdMs: Number(detail.thresholdMs) || THRESHOLD_DEFAULT
-    };
-    post(payload);
-    try { window.dispatchEvent(new CustomEvent('tx-eraser-plugin-complete', { detail: payload })); } catch (e) {}
-    var cb = window.TXGame1EraserPlugin && window.TXGame1EraserPlugin.onComplete;
-    if (typeof cb === 'function') { try { cb(payload); } catch (e) {} }
-    setTimeout(function () {
-      if (!completed) return;
-      resultBadge.textContent = '✓ 黑板已经擦净';
-      result.hidden = false;
-    }, 300);
-  }
-
-  function applyState(data) {
-    if (!hostEnabled) return;
-    if (!data || data.ok === false) return;
-    connected = true;
-    if (autoAttempting) onAutoOpenSuccess();
-    var next = {
-      active: !!data.active,
-      continuousMs: Math.max(0, Number(data.continuousMs) || 0),
-      thresholdMs: Number(data.thresholdMs) > 0 ? Number(data.thresholdMs) : THRESHOLD_DEFAULT,
-      graceMs: Number(data.graceMs) > 0 ? Number(data.graceMs) : 1200,
-      completed: !!data.completed,
-      completedAt: Number(data.completedAt) || 0,
-      sessionId: Number(data.sessionId) || 0
-    };
-    lastState = next;
-    if (ignoreCompleted) {
-      if (!next.completed) ignoreCompleted = false;
-      else { render(); return; }
-    }
-    if (!completed) {
-      if (next.completed && next.continuousMs >= next.thresholdMs) {
-        var key = next.sessionId + ':' + next.completedAt;
-        if (key !== completedKey) { completedKey = key; complete(next); return; }
-      }
-    }
-    render();
-  }
-
-  function pollNow() {
-    if (!hostEnabled) return;
-    if (Date.now() - lastHeartbeatAt > HEARTBEAT_MS) pingPlugin();
-    if (pollInFlight) return;
-    pollInFlight = true;
-    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 900);
-    var opts = { cache: 'no-store' };
-    if (ctrl) opts.signal = ctrl.signal;
-    fetch(STATE_URL + '?ts=' + Date.now(), opts).then(function (r) {
-      clearTimeout(timer);
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }).then(function (data) {
-      pollInFlight = false;
-      applyState(data);
-    }).catch(function () {
-      clearTimeout(timer);
-      pollInFlight = false;
-      if (connected) {
-        connected = false;
-        lastState.active = false;
-        if (!completed) {
-          lastState.continuousMs = 0;
-          post({ type: 'disconnected' });
-        }
-        render();
-      }
+  function loadImage(url) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error('load failed: ' + url)); };
+      img.src = url;
     });
   }
-  function startPolling() {
-    if (!hostEnabled) return;
-    if (pollTimer) clearInterval(pollTimer);
-    pollNow();
-    pollTimer = setInterval(pollNow, POLL_MS);
-  }
-  function stopPolling() {
-    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-    pollInFlight = false;
-  }
-  function enableFromGame1() {
-    if (hostEnabled) return true;
-    hostEnabled = true;
-    ignoreCompleted = true; // 启动前白板已有的完成状态不算，需从新一轮连续擦拭开始
-    showLaunching();
-    startHeartbeat();
-    startPolling();
-    post({ type: 'enabled' });
-    autoOpenWhiteboard();
-    return true;
-  }
-  function updateHostUI() {
-    if (hostEnabled) {
-      ignoreCompleted = true;
-      showLaunching();
-      startHeartbeat();
-      startPolling();
-      autoOpenWhiteboard();
-    } else {
-      lockedPanel.hidden = false;
-      activePanel.hidden = true;
-      launchingPanel.hidden = true;
-      stopPolling();
-      stopHeartbeat(false);
-      render();
+
+  function drawBase() {
+    if (!baseCanvas.width || !baseCanvas.height) return;
+    baseCtx.setTransform(1, 0, 0, 1, 0, 0);
+    baseCtx.clearRect(0, 0, baseCanvas.width, baseCanvas.height);
+    baseCtx.setTransform(canvasScale, 0, 0, canvasScale, 0, 0);
+    for (var i = 0; i < sceneItems.length; i++) {
+      var it = sceneItems[i];
+      try { baseCtx.drawImage(it.img, it.x, it.y, it.w, it.h); } catch (e) {}
     }
   }
 
-  function reset() {
+  function traceStroke(c, stroke) {
+    var pts = stroke.points || [];
+    var w = stroke.width || ERASER_WIDTH;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    c.lineWidth = w;
+    if (!pts.length) return;
+    if (pts.length === 1) {
+      c.beginPath();
+      c.arc(pts[0].x, pts[0].y, w / 2, 0, Math.PI * 2);
+      c.fill();
+      return;
+    }
+    c.beginPath();
+    c.moveTo(pts[0].x, pts[0].y);
+    for (var i = 1; i < pts.length - 1; i++) {
+      var mx = (pts[i].x + pts[i + 1].x) / 2;
+      var my = (pts[i].y + pts[i + 1].y) / 2;
+      c.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+    }
+    var last = pts[pts.length - 1];
+    c.lineTo(last.x, last.y);
+    c.stroke();
+  }
+
+  function redrawAll() {
+    if (!canvas.width || !canvas.height) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (baseCanvas.width === canvas.width && baseCanvas.height === canvas.height) {
+      ctx.drawImage(baseCanvas, 0, 0);
+    }
+    ctx.setTransform(canvasScale, 0, 0, canvasScale, 0, 0);
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = '#000';
+    ctx.strokeStyle = '#000';
+    for (var i = 0; i < strokes.length; i++) traceStroke(ctx, strokes[i]);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+  }
+
+  function resizeCanvas() {
+    var rect = boardFrame.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(1, Math.round(rect.width * dpr));
+    var h = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+      baseCanvas.width = w;
+      baseCanvas.height = h;
+    }
+    canvasScale = w / BASE_W;
+    drawBase();
+    redrawAll();
+  }
+
+  function loadScene() {
+    if (sceneLoading) return;
+    sceneLoading = true;
+    loadFailEl.hidden = true;
+    loadingEl.hidden = false;
+    fetch(MANIFEST_URL, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('manifest HTTP ' + r.status);
+      return r.json();
+    }).then(function (man) {
+      var items = Array.isArray(man.items) ? man.items : [];
+      return Promise.all(items.map(function (it) {
+        return loadImage(resolveAsset(it.src)).then(function (img) {
+          return { it: it, img: img };
+        }, function () { return null; });
+      })).then(function (loaded) {
+        loaded = loaded.filter(Boolean);
+        if (!loaded.length) throw new Error('no scene images');
+        sceneItems = loaded.map(function (entry) {
+          var it = entry.it, img = entry.img;
+          var w = Number(it.w) || 200;
+          var h = Number(it.h) || (w * (img.naturalHeight || 1) / (img.naturalWidth || 1)) || 200;
+          return {
+            img: img,
+            x: Number(it.x) || 0,
+            y: Number(it.y) || 0,
+            w: w,
+            h: h
+          };
+        });
+        sceneReady = true;
+        loadingEl.hidden = true;
+        resizeCanvas();
+      });
+    }).catch(function (err) {
+      sceneReady = false;
+      loadingEl.hidden = true;
+      loadFailEl.hidden = false;
+      try { console.warn('[eraser1]', err); } catch (e) {}
+    }).then(function () {
+      sceneLoading = false;
+    });
+  }
+
+  function boardPoint(e) {
+    var r = canvas.getBoundingClientRect();
+    var x = (e.clientX - r.left) / Math.max(1, r.width) * BASE_W;
+    var y = (e.clientY - r.top) / Math.max(1, r.height) * BASE_H;
+    return { x: Math.max(0, Math.min(BASE_W, x)), y: Math.max(0, Math.min(BASE_H, y)) };
+  }
+
+  function updateCursor(e) {
+    if (!e || e.pointerType === 'touch') return;
+    var r = boardFrame.getBoundingClientRect();
+    var size = Math.max(18, ERASER_WIDTH / BASE_W * r.width);
+    cursorEl.style.width = size + 'px';
+    cursorEl.style.height = size + 'px';
+    cursorEl.style.left = (e.clientX - r.left) + 'px';
+    cursorEl.style.top = (e.clientY - r.top) + 'px';
+    cursorEl.style.display = 'block';
+  }
+
+  function hideCursor() {
+    cursorEl.style.display = 'none';
+  }
+
+  function eraseDot(pt) {
+    ctx.save();
+    ctx.setTransform(canvasScale, 0, 0, canvasScale, 0, 0);
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = '#000';
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, ERASER_WIDTH / 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function eraseSegment(from, to) {
+    ctx.save();
+    ctx.setTransform(canvasScale, 0, 0, canvasScale, 0, 0);
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.strokeStyle = '#000';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = ERASER_WIDTH;
+    ctx.beginPath();
+    ctx.moveTo(from.x, from.y);
+    ctx.lineTo(to.x, to.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function onPointerDown(e) {
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    e.preventDefault();
+    if (!sceneReady) return;
+    if (completed) return;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    var pt = boardPoint(e);
+    currentStroke = { points: [pt], width: ERASER_WIDTH };
+    strokes.push(currentStroke);
+    eraseDot(pt);
+    updateCursor(e);
+    setActive(true);
+  }
+
+  function onPointerMove(e) {
+    updateCursor(e);
+    if (!currentStroke) return;
+    e.preventDefault();
+    var pt = boardPoint(e);
+    var prev = currentStroke.points[currentStroke.points.length - 1];
+    if (!prev) return;
+    var dx = pt.x - prev.x;
+    var dy = pt.y - prev.y;
+    if (dx * dx + dy * dy < 0.25) return;
+    eraseSegment(prev, pt);
+    currentStroke.points.push(pt);
+  }
+
+  function finishStroke(e) {
+    if (!currentStroke) return;
+    currentStroke = null;
+    if (e) {
+      try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+    }
+    setActive(false);
+  }
+
+  function onPointerUp(e) {
+    finishStroke(e);
+    if (e && e.pointerType === 'touch') hideCursor();
+  }
+
+  function onPointerLeave() {
+    if (!currentStroke) hideCursor();
+  }
+
+  function renderResult(show) {
+    resultEl.hidden = !show;
+  }
+
+  function setActive(on) {
+    if (!hostEnabled || completed) return;
+    on = !!on;
+    if (on === active) return;
+    var t = now();
+    if (on) {
+      if (accumulated > 0 && lastUpAt && t - lastUpAt > GRACE) {
+        accumulated = 0;
+        lastUpAt = 0;
+        sessionId++;
+      }
+      active = true;
+      resumeAt = t;
+      lastUpAt = 0;
+    } else {
+      if (active) accumulated += Math.max(0, t - resumeAt);
+      active = false;
+      resumeAt = 0;
+      lastUpAt = t;
+      if (accumulated >= THRESHOLD) complete();
+    }
+  }
+
+  function complete() {
+    if (completed) return;
+    completed = true;
+    completedAt = Date.now();
+    accumulated = THRESHOLD;
+    active = false;
+    resumeAt = 0;
+    lastUpAt = now();
+    var payload = { durationMs: THRESHOLD, thresholdMs: THRESHOLD };
+    post(Object.assign({ type: 'complete', event: 'eraser-continuous-complete' }, payload));
+    try {
+      window.dispatchEvent(new CustomEvent('tx-eraser-plugin-complete', { detail: payload }));
+    } catch (e) {}
+    var cb = window.TXGame1EraserPlugin && window.TXGame1EraserPlugin.onComplete;
+    if (typeof cb === 'function') { try { cb(payload); } catch (e) {} }
+    renderResult(true);
+  }
+
+  function stopTiming() {
+    if (active) {
+      active = false;
+      resumeAt = 0;
+    }
+    active = false;
+    resumeAt = 0;
+    accumulated = 0;
+    lastUpAt = 0;
     completed = false;
-    completedKey = '';
-    ignoreCompleted = true;
-    result.hidden = true;
-    lastState.completed = false;
-    lastState.continuousMs = 0;
-    lastState.active = false;
-    render();
+    completedAt = 0;
+    sessionId++;
+    renderResult(false);
+  }
+
+  function resetBoard(silent) {
+    strokes = [];
+    currentStroke = null;
+    stopTiming();
+    redrawAll();
+    if (!silent) toast('白板已重置');
     post({ type: 'reset' });
   }
 
-  openBtn.addEventListener('click', launchWhiteboard);
-  retryBtn.addEventListener('click', function () { pollNow(); toast('正在重新连接快捷白板…'); });
-  againBtn.addEventListener('click', function () { reset(); });
+  function enableFromGame1() {
+    var was = hostEnabled;
+    hostEnabled = true;
+    if (!was) stopTiming();
+    post({ type: 'enabled' });
+    return true;
+  }
+
+  setInterval(function () {
+    if (!hostEnabled || completed) return;
+    var t = now();
+    if (!active && accumulated > 0 && lastUpAt && t - lastUpAt > GRACE) {
+      accumulated = 0;
+      lastUpAt = 0;
+      sessionId++;
+      return;
+    }
+    if (active && totalMs() >= THRESHOLD) complete();
+  }, 100);
+
+  canvas.addEventListener('pointerdown', onPointerDown);
+  canvas.addEventListener('pointermove', onPointerMove);
+  canvas.addEventListener('pointerup', onPointerUp);
+  canvas.addEventListener('pointercancel', onPointerUp);
+  canvas.addEventListener('pointerleave', onPointerLeave);
+  canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  resetBtn.addEventListener('click', function () { resetBoard(false); });
+  retryLoad.addEventListener('click', function () { loadScene(); });
+  eraserTool.addEventListener('click', function () {
+    eraserTool.classList.add('active');
+    eraserTool.setAttribute('aria-pressed', 'true');
+    toast('橡皮已选中，按住并移动擦除黑板');
+  });
+  againBtn.addEventListener('click', function () { resetBoard(true); });
   continueBtn.addEventListener('click', function () {
-    var detail = { durationMs: lastState.thresholdMs || THRESHOLD_DEFAULT, thresholdMs: lastState.thresholdMs || THRESHOLD_DEFAULT };
-    post(Object.assign({ type: 'continue', event: 'eraser-continuous-complete' }, detail));
-    try { window.dispatchEvent(new CustomEvent('tx-eraser-plugin-continue', { detail: detail })); } catch (e) {}
+    var payload = { durationMs: THRESHOLD, thresholdMs: THRESHOLD };
+    post(Object.assign({ type: 'continue', event: 'eraser-continuous-complete' }, payload));
+    try {
+      window.dispatchEvent(new CustomEvent('tx-eraser-plugin-continue', { detail: payload }));
+    } catch (e) {}
     var cb = window.TXGame1EraserPlugin && window.TXGame1EraserPlugin.onContinue;
-    if (typeof cb === 'function') { try { cb(detail); } catch (e) {} }
+    if (typeof cb === 'function') { try { cb(payload); } catch (e) {} }
   });
 
   window.addEventListener('message', function (e) {
     var data = e.data || {};
-    // 仅接受 game1 宿主启用的插件；独立页面不会计时或跳转
     if (data.source === 'game1-eraser-host' && (data.type === 'enable' || data.type === 'init')) {
       enableFromGame1();
       return;
     }
     if (data.source !== 'tx-eraser-plugin-host') return;
     if (data.type === 'enable' || data.type === 'init') { enableFromGame1(); return; }
-    if (!hostEnabled) return;
-    if (data.type === 'open') launchWhiteboard();
-    else if (data.type === 'reset') reset();
+    if (data.type === 'reset') { resetBoard(true); return; }
+    if (data.type === 'open') { resetBoard(true); return; }
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('orientationchange', function () { setTimeout(resizeCanvas, 150); });
+  window.addEventListener('blur', function () { finishStroke(); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) finishStroke();
   });
 
   window.TXGame1EraserPlugin = {
     enableFromGame1: enableFromGame1,
-    stop: function () { stopHeartbeat(true); },
-    start: launchWhiteboard,
-    reset: reset,
+    stop: function () {
+      finishStroke();
+      hostEnabled = false;
+      stopTiming();
+    },
+    start: function () { return true; },
+    reset: function () { resetBoard(true); },
     getState: function () {
       return {
         enabled: hostEnabled,
-        connected: connected,
+        connected: sceneReady,
         completed: completed,
-        active: !!lastState.active,
-        continuousMs: Number(lastState.continuousMs) || 0,
-        thresholdMs: Number(lastState.thresholdMs) || THRESHOLD_DEFAULT
+        active: !!active,
+        continuousMs: Math.round(totalMs()),
+        thresholdMs: THRESHOLD
       };
     },
     onComplete: null,
     onContinue: null
   };
 
-  updateHostUI();
-  window.addEventListener('pagehide', function () { stopHeartbeat(true); });
-  window.addEventListener('beforeunload', function () { stopHeartbeat(true); });
+  resizeCanvas();
+  loadScene();
   post({ type: 'ready', enabled: hostEnabled });
 
+  if (!hostEnabled) {
+    // 独立打开：白板可用，但不计时、不触发剧情
+    setTimeout(function () { toast('网页版白板：按住并移动橡皮擦除黑板'); }, 400);
+  }
 })();
 </script>
 </body>
