@@ -259,7 +259,7 @@
     try { return new URL(base, MANIFEST_URL).href; } catch (e) { return base; }
   }
 
-  function loadImage(url) {
+  function loadImageOnce(url, timeoutMs) {
     return new Promise(function (resolve, reject) {
       var img = new Image();
       var done = false;
@@ -267,7 +267,7 @@
         if (done) return;
         done = true;
         reject(new Error('timeout: ' + url));
-      }, 8000);
+      }, timeoutMs || 5000);
       img.onload = function () {
         if (done) return;
         done = true;
@@ -285,6 +285,22 @@
     });
   }
 
+  function loadImageWithRetry(url, maxAttempts) {
+    return new Promise(function (resolve) {
+      var attempt = 0;
+      function tryOnce() {
+        attempt++;
+        var target = url;
+        if (attempt > 1) target += (url.indexOf('?') >= 0 ? '&' : '?') + 'retry=' + attempt;
+        loadImageOnce(target, 5000).then(function (img) { resolve(img); }, function () {
+          if (attempt < maxAttempts) setTimeout(tryOnce, 300);
+          else resolve(null);
+        });
+      }
+      tryOnce();
+    });
+  }
+
   function drawBase() {
     if (!baseCanvas.width || !baseCanvas.height) return;
     baseCtx.setTransform(1, 0, 0, 1, 0, 0);
@@ -292,6 +308,7 @@
     baseCtx.setTransform(canvasScale, 0, 0, canvasScale, 0, 0);
     for (var i = 0; i < sceneItems.length; i++) {
       var it = sceneItems[i];
+      if (!it || !it.img) continue;
       try { baseCtx.drawImage(it.img, it.x, it.y, it.w, it.h); } catch (e) {}
     }
   }
@@ -382,36 +399,35 @@
     loadingEl.hidden = false;
     fetchManifest().then(function (man) {
       var items = Array.isArray(man.items) ? man.items : [];
-      return Promise.all(items.map(function (it) {
-        return loadImage(resolveAsset(it.src)).then(function (img) {
-          return { it: it, img: img };
-        }, function () { return null; });
-      })).then(function (loaded) {
-        loaded = loaded.filter(Boolean);
-        if (!loaded.length) throw new Error('no scene images');
-        sceneItems = loaded.map(function (entry) {
-          var it = entry.it, img = entry.img;
+      if (!items.length) throw new Error('empty manifest');
+      resizeCanvas();
+      /* 先关闭加载遮罩，让白板立即显示；图片逐张载入并自动重试 */
+      loadingEl.hidden = true;
+      sceneReady = true;
+      sceneLoading = false;
+      sceneItems = new Array(items.length);
+      items.forEach(function (it, idx) {
+        loadImageWithRetry(resolveAsset(it.src), 3).then(function (img) {
+          if (!img) return;
           var w = Number(it.w) || 200;
           var h = Number(it.h) || (w * (img.naturalHeight || 1) / (img.naturalWidth || 1)) || 200;
-          return {
+          sceneItems[idx] = {
             img: img,
             x: Number(it.x) || 0,
             y: Number(it.y) || 0,
             w: w,
             h: h
           };
+          drawBase();
+          redrawAll();
         });
-        sceneReady = true;
-        loadingEl.hidden = true;
-        resizeCanvas();
       });
     }).catch(function (err) {
+      sceneLoading = false;
       sceneReady = false;
       loadingEl.hidden = true;
       loadFailEl.hidden = false;
       try { console.warn('[eraser1]', err); } catch (e) {}
-    }).then(function () {
-      sceneLoading = false;
     });
   }
 
