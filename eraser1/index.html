@@ -8,144 +8,215 @@
 <title>外传1 · 擦黑板 — 快捷白板网页版</title>
 <style>
   :root{
-    --bg:#07100c; --board:#0F261E; --text:#eef3fb; --dim:#93a4ba;
-    --line:rgba(255,255,255,.14); --accent:#67e29b; --blue:#7fa8ff;
+    --board:#0F261E; --text:#f2f4f8; --dim:rgba(255,255,255,.72);
+    --dock:rgba(47,66,61,.9); --dock-solid:#2f423d; --accent:#2eb872;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
-    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;user-select:none}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--board);
+    color:var(--text);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    user-select:none;-webkit-user-select:none}
   button{font-family:inherit}
   [hidden]{display:none!important}
 
-  #app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-    background:radial-gradient(ellipse at 50% 0%,#14243a 0,#07100c 68%)}
-
-  .topbar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;
-    justify-content:space-between;gap:10px;padding:10px 14px;pointer-events:none}
-  .brand{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;
-    background:rgba(8,14,22,.72);border:1px solid var(--line);backdrop-filter:blur(8px);
-    color:#dfe9f5;font-size:13px;letter-spacing:.04em;white-space:nowrap}
-  .brand-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);
-    box-shadow:0 0 10px rgba(103,226,155,.7)}
-  .badge{font-size:11px;color:#9ab0c6;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.07)}
-  .ghost{pointer-events:auto;border:1px solid var(--line);border-radius:999px;padding:7px 13px;
-    font-size:12px;color:#cbd8e8;background:rgba(12,20,32,.78);cursor:pointer;backdrop-filter:blur(8px)}
-  .ghost:hover{background:#1a2940}
-  .ghost:active{transform:scale(.98)}
-
-  #stageWrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    padding:54px 12px 68px}
-  #boardFrame{position:relative;width:min(100%,calc((100vh - 122px) * 16 / 9));
-    width:min(100%,calc((100dvh - 122px) * 16 / 9));
-    aspect-ratio:16/9;max-height:calc(100vh - 122px);max-height:calc(100dvh - 122px);
-    background:
-      radial-gradient(ellipse at 30% 18%,rgba(255,255,255,.045),transparent 55%),
-      radial-gradient(ellipse at 78% 80%,rgba(255,255,255,.028),transparent 50%),
-      var(--board);
-    border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;
-    box-shadow:0 24px 80px rgba(0,0,0,.58),inset 0 0 100px rgba(0,0,0,.30)}
-  #boardFrame::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
-    box-shadow:inset 0 0 0 8px rgba(10,20,15,.55),inset 0 2px 0 rgba(255,255,255,.08)}
-  #boardCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;
-    touch-action:none;cursor:none;z-index:2}
-  #eraserCursor{position:absolute;z-index:4;left:0;top:0;width:64px;height:64px;border-radius:50%;
-    border:2px solid rgba(255,255,255,.72);background:rgba(103,226,155,.10);
-    box-shadow:0 0 0 1px rgba(0,0,0,.35),inset 0 0 18px rgba(103,226,155,.12);
+  #app{position:fixed;inset:0;background:var(--board);overflow:hidden}
+  #boardCanvas{position:fixed;inset:0;width:100%;height:100%;display:block;
+    touch-action:none;cursor:none;z-index:1}
+  #eraserCursor{position:fixed;z-index:6;left:0;top:0;width:64px;height:64px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.78);background:rgba(46,184,114,.10);
+    box-shadow:0 0 0 1px rgba(0,0,0,.35),inset 0 0 18px rgba(46,184,114,.12);
     pointer-events:none;transform:translate(-50%,-50%);display:none}
-  #loading,#loadFail{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;gap:12px;background:rgba(8,17,13,.82);
+
+  /* 右上角时间与页码，和快捷白板一致 */
+  .top-info{position:fixed;top:8px;right:16px;z-index:20;text-align:right;line-height:1.25;
+    pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.35)}
+  #clock{font-size:16px;font-weight:650;letter-spacing:.02em}
+  .page-ind{font-size:12px;color:rgba(255,255,255,.86);margin-top:2px}
+
+  /* 左下角圆形按钮 */
+  .left-dock{position:fixed;left:16px;bottom:16px;z-index:30;display:flex;align-items:center;gap:10px}
+  .round-btn{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.06);
+    background:var(--dock);color:#fff;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;padding:0;box-shadow:0 4px 14px rgba(0,0,0,.25);backdrop-filter:blur(10px)}
+  .round-btn:hover{background:#374f49}
+  .round-btn:active{transform:scale(.96)}
+  .round-btn svg{width:22px;height:22px;display:block}
+
+  .menu-pop{position:fixed;left:16px;bottom:78px;z-index:35;min-width:136px;padding:6px;
+    border-radius:14px;background:rgba(41,59,54,.97);border:1px solid rgba(255,255,255,.10);
+    box-shadow:0 14px 40px rgba(0,0,0,.42);backdrop-filter:blur(12px)}
+  .menu-pop button{display:block;width:100%;border:0;background:transparent;color:#eef5f1;
+    text-align:left;font-size:13px;padding:10px 12px;border-radius:9px;cursor:pointer}
+  .menu-pop button:hover{background:rgba(255,255,255,.08)}
+
+  /* 底部中央工具栏，和快捷白板一致 */
+  .tool-dock{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:30;
+    display:flex;align-items:stretch;gap:2px;padding:6px 9px;border-radius:999px;
+    background:var(--dock);border:1px solid rgba(255,255,255,.07);
+    box-shadow:0 8px 26px rgba(0,0,0,.30);backdrop-filter:blur(12px)}
+  .dock-btn{width:62px;min-width:62px;border:0;background:transparent;color:var(--dim);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    padding:3px 0 2px;cursor:pointer;border-radius:14px;font-size:10px;line-height:1.15;
+    transition:color .15s}
+  .dock-btn .ico{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;transition:background .15s}
+  .dock-btn svg{width:20px;height:20px;display:block}
+  .dock-btn:hover{color:#fff}
+  .dock-btn.active{color:#fff}
+  .dock-btn.active .ico{background:var(--accent);box-shadow:0 4px 14px rgba(46,184,114,.28)}
+  .dock-btn:active .ico{transform:scale(.95)}
+
+  /* 右下角翻页与列表按钮 */
+  .nav-dock{position:fixed;right:16px;bottom:16px;z-index:30;height:52px;padding:0 8px;
+    border-radius:999px;background:var(--dock);border:1px solid rgba(255,255,255,.06);
+    display:flex;align-items:center;gap:3px;backdrop-filter:blur(10px);
+    box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  .nav-btn{width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:#fff;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .nav-btn:hover{background:rgba(255,255,255,.10)}
+  .nav-btn:active{transform:scale(.95)}
+  .nav-btn svg{width:20px;height:20px;display:block}
+
+  #loading,#loadFail{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:12px;background:var(--board);
     color:#dbe7f5;font-size:14px;text-align:center;padding:18px}
-  #loadFail{background:rgba(8,17,13,.92);color:#ffe1a3;line-height:1.8}
+  #loadFail{background:rgba(15,38,30,.97);color:#ffe1a3;line-height:1.8}
   .spinner{width:32px;height:32px;border-radius:50%;border:3px solid rgba(103,226,155,.2);
     border-top-color:var(--accent);animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
+  #retryLoad{border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:8px 16px;
+    background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:13px}
 
-  .toolbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:20;
-    display:flex;align-items:center;gap:8px;padding:7px;border-radius:999px;
-    background:rgba(10,17,27,.86);border:1px solid var(--line);backdrop-filter:blur(10px);
-    box-shadow:0 12px 34px rgba(0,0,0,.42)}
-  .tool{border:0;border-radius:999px;padding:9px 20px;font-size:13px;font-weight:600;cursor:pointer;
-    color:#c8d5e6;background:transparent;display:flex;align-items:center;gap:7px}
-  .tool svg{width:16px;height:16px;display:block}
-  .tool.active{color:#062013;background:linear-gradient(135deg,#7df0af,#4fd48a);
-    box-shadow:0 6px 18px rgba(93,230,155,.25)}
-  .tool:active{transform:scale(.98)}
-  .tool-hint{font-size:11px;color:#7f93aa;padding-right:8px;white-space:nowrap}
-
-  .toast{position:fixed;left:50%;bottom:74px;transform:translateX(-50%) translateY(8px);z-index:50;
-    background:rgba(15,23,37,.96);border:1px solid rgba(255,255,255,.14);color:#eaf1fa;
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(8px);z-index:60;
+    background:rgba(20,35,30,.96);border:1px solid rgba(255,255,255,.14);color:#eaf1fa;
     border-radius:999px;padding:9px 18px;font-size:12px;opacity:0;pointer-events:none;
     transition:.2s;max-width:88vw;text-align:center}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-  #result{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
-    padding:22px;background:rgba(4,7,13,.84);backdrop-filter:blur(7px)}
-  .result-card{width:min(92vw,540px);padding:30px 26px 24px;border-radius:22px;background:#111a29;
-    border:1px solid rgba(103,226,155,.26);box-shadow:0 28px 90px rgba(0,0,0,.55);
-    animation:pop .26s ease-out}
+  #result{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;
+    padding:22px;background:rgba(4,10,8,.78);backdrop-filter:blur(7px)}
+  .result-card{width:min(92vw,540px);padding:30px 26px 24px;border-radius:22px;
+    background:#10261f;border:1px solid rgba(103,226,155,.26);
+    box-shadow:0 28px 90px rgba(0,0,0,.55);animation:pop .26s ease-out}
   @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+  .result-kicker{font-size:12px;color:var(--accent)}
   .result-card h2{margin:6px 0 10px;font-size:24px;letter-spacing:.04em}
   .result-copy{color:#b7c5d8;font-size:14px;line-height:1.9;margin:0 0 20px;white-space:pre-line}
   .result-actions{display:flex;gap:10px;flex-wrap:wrap}
   .primary{border:0;border-radius:13px;padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer;
-    color:#062013;background:linear-gradient(135deg,#7df0af,#4fd48a);
-    box-shadow:0 10px 26px rgba(93,230,155,.22)}
+    color:#062013;background:linear-gradient(135deg,#7df0af,#2eb872);
+    box-shadow:0 10px 26px rgba(46,184,114,.22)}
   .primary:active{transform:scale(.985)}
-  .result-actions .ghost{background:#141f31;padding:11px 18px;font-size:13px}
+  .ghost{border:1px solid rgba(255,255,255,.14);border-radius:13px;padding:11px 18px;font-size:13px;
+    cursor:pointer;color:#c8d5e6;background:#183229}
+  .ghost:hover{background:#204238}
   .dev-note{margin-top:15px;padding-top:13px;border-top:1px dashed rgba(255,255,255,.12);
     font-size:11px;color:#6f8199;line-height:1.7}
 
-  @media (max-width:620px){
-    .topbar{padding:8px 10px}
-    .brand{font-size:12px;padding:6px 10px}
-    .badge{display:none}
-    #stageWrap{padding:48px 4px 64px}
-    #boardFrame{width:min(100%,calc((100dvh - 112px) * 16 / 9));
-      max-height:calc(100dvh - 112px);border-radius:10px}
-    .toolbar{bottom:10px;padding:6px}
-    .tool{padding:8px 16px;font-size:12px}
-    .tool-hint{display:none}
+  @media (max-width:760px){
+    .top-info{top:6px;right:10px}
+    #clock{font-size:14px}
+    .left-dock{left:8px;bottom:10px;gap:6px}
+    .round-btn{width:42px;height:42px}
+    .round-btn svg{width:18px;height:18px}
+    .tool-dock{bottom:8px;padding:4px 5px;gap:0}
+    .dock-btn{width:44px;min-width:44px;font-size:9px}
+    .dock-btn .ico{width:32px;height:32px}
+    .dock-btn svg{width:17px;height:17px}
+    .nav-dock{right:8px;bottom:10px;height:44px;padding:0 4px}
+    .nav-btn{width:32px;height:32px}
+    .nav-btn svg{width:17px;height:17px}
+    .toast{bottom:82px}
+  }
+  @media (max-width:560px){
+    .dock-btn[data-tool="shape"], .dock-btn[data-tool="select"], .dock-btn[data-tool="ai"]{display:none}
+    .tool-dock{left:50%;bottom:62px}
+    .nav-dock{display:none}
   }
 </style>
 </head>
 <body>
 
 <main id="app">
-  <div class="topbar">
-    <div class="brand">
-      <span class="brand-dot"></span>
-      <span>外传1 · 擦黑板</span>
-      <span class="badge">网页版白板</span>
-    </div>
-    <button class="ghost" id="resetBtn" type="button">重置板书</button>
+  <canvas id="boardCanvas" aria-label="快捷白板网页版黑板"></canvas>
+  <div id="eraserCursor"></div>
+
+  <div class="top-info">
+    <div id="clock">00:00:00</div>
+    <div class="page-ind">1/1</div>
   </div>
 
-  <div id="stageWrap">
-    <div id="boardFrame">
-      <canvas id="boardCanvas" aria-label="黑板白板"></canvas>
-      <div id="eraserCursor"></div>
-      <div id="loading"><div class="spinner"></div><span>正在打开白板…</span></div>
-      <div id="loadFail" hidden>
-        <span>白板资源加载失败，请检查网络后重试。</span>
-        <button class="ghost" id="retryLoad" type="button">重新加载</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toolbar">
-    <button class="tool active" id="eraserTool" type="button" aria-pressed="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="m7 21-4-4 10-10 4 4-8 8H5"/><path d="m14 7 3-3a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3l-3 3"/>
-      </svg>
-      橡皮
+  <div class="left-dock">
+    <button class="round-btn" id="menuBtn" type="button" title="菜单" aria-label="菜单">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
-    <span class="tool-hint">按住并移动擦除黑板</span>
+    <button class="round-btn" id="downloadBtn" type="button" title="下载板书" aria-label="下载板书">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>
+    </button>
+    <button class="round-btn" id="cameraBtn" type="button" title="拍照" aria-label="拍照">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.2"/></svg>
+    </button>
+  </div>
+
+  <div class="menu-pop" id="menuPop" hidden>
+    <button id="resetBtn" type="button">重置板书</button>
+  </div>
+
+  <div class="tool-dock" id="toolDock">
+    <button class="dock-btn" data-tool="pen" type="button">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/><path d="M4 20v-4"/></svg></span>
+      <span>画笔</span>
+    </button>
+    <button class="dock-btn active" id="eraserTool" data-tool="eraser" type="button" aria-pressed="true">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4-4 10-10 4 4-8 8H5"/><path d="m14 7 3-3a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3l-3 3"/></svg></span>
+      <span>橡皮</span>
+    </button>
+    <button class="dock-btn" data-tool="select" type="button">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 8-6 1.6L10.6 19z"/></svg></span>
+      <span>选择</span>
+    </button>
+    <button class="dock-btn" data-tool="shape" type="button">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15 9 5l5 10z"/><rect x="12.5" y="12.5" width="7.5" height="7.5" rx="1"/></svg></span>
+      <span>形状</span>
+    </button>
+    <button class="dock-btn" id="undoBtn" data-tool="undo" type="button">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a5 5 0 0 1 5 5v1"/></svg></span>
+      <span>撤销</span>
+    </button>
+    <button class="dock-btn" data-tool="more" type="button">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></span>
+      <span>更多</span>
+    </button>
+    <button class="dock-btn" data-tool="ai" type="button">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 4c-7 1-11 5-12 11 3-1 5-3 6-5-1 3-2 5-4 7 6-1 10-5 10-13z"/><path d="M5 20c2-3 5-5 9-6"/></svg></span>
+      <span>AI总结</span>
+    </button>
+  </div>
+
+  <div class="nav-dock">
+    <button class="nav-btn" id="addPageBtn" type="button" title="添加页面" aria-label="添加页面">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button class="nav-btn" id="prevPageBtn" type="button" title="上一页" aria-label="上一页">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg>
+    </button>
+    <button class="nav-btn" id="nextPageBtn" type="button" title="下一页" aria-label="下一页">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 6 6 6-6 6"/></svg>
+    </button>
+    <button class="nav-btn" id="listPageBtn" type="button" title="页面列表" aria-label="页面列表">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
+    </button>
+  </div>
+
+  <div id="loading"><div class="spinner"></div><span>正在打开白板…</span></div>
+  <div id="loadFail" hidden>
+    <span>白板资源加载失败，请检查网络后重试。</span>
+    <button id="retryLoad" type="button">重新加载</button>
   </div>
 </main>
 
 <div id="result" hidden role="dialog" aria-modal="true" aria-label="后续剧情">
   <div class="result-card">
-    <div style="font-size:12px;color:var(--accent)">✓ 黑板已经擦净</div>
+    <div class="result-kicker">✓ 黑板已经擦净</div>
     <h2>白板终于擦干净了</h2>
     <p class="result-copy">粉笔灰落在指尖，教室忽然安静下来。黑板后露出半行陌生的字——
 你还没看清，走廊尽头传来了脚步声……</p>
@@ -161,51 +232,49 @@
 
 <script>
 /* ============================================================
-   唐熙外传1 · 擦黑板（网页版白板）
-   · 直接在当前页面渲染黑板 + 预设板书/图画，使用浏览器圆孔橡皮擦除
-   · 在 game1 中通过 iframe 加载（?game=game1）时，自动载入场景并统计连续橡皮时长
+   唐熙外传1 · 擦黑板（快捷白板网页版）
+   · 样式和操作栏与「快捷白板10 在线版」保持一致
+   · 直接在网页渲染黑板 + 预设板书/图画，橡皮擦除
+   · 在 game1 中通过 iframe 加载（?game=game1）时，统计连续橡皮时长
    · 连续使用橡皮满 60 秒后派发完成事件，进入后续剧情
-   · 独立打开时也可以使用白板，但不会计时，也不会弹出后续剧情
-   对外接口：
-     window.TXGame1EraserPlugin.start()            返回白板
-     window.TXGame1EraserPlugin.getState()         获取连接与计时状态
-     window.TXGame1EraserPlugin.reset()            重置白板与计时
-     window.TXGame1EraserPlugin.enableFromGame1()  由 game1 启用计时
-     window.TXGame1EraserPlugin.onComplete         完成回调
-     window.TXGame1EraserPlugin.onContinue         点击“进入后续剧情”回调
-   事件：
-     CustomEvent('tx-eraser-plugin-complete', {detail:{durationMs,thresholdMs}})
-     CustomEvent('tx-eraser-plugin-continue', {detail:{durationMs,thresholdMs}})
-     iframe 向父窗口 postMessage：
-       {source:'tx-eraser-plugin', type:'complete'|'continue', event:'eraser-continuous-complete', ...}
+   · 独立打开时可以使用白板，但不会计时，也不会弹出后续剧情
    ============================================================ */
 (function () {
   'use strict';
 
   var BASE_W = 1600;
   var BASE_H = 900;
-  var ERASER_WIDTH = 66;           // 白板逻辑坐标下的橡皮直径
-  var THRESHOLD = 60000;           // 连续使用橡皮满 60 秒完成
-  var GRACE = 1200;                // 松手/中断宽限超过 1.2 秒则重新计时
+  var ERASER_WIDTH = 66;
+  var THRESHOLD = 60000;
+  var GRACE = 1200;
   var MANIFEST_URL = new URL('manifest.json', location.href).href;
 
-  var boardFrame = document.getElementById('boardFrame');
   var canvas = document.getElementById('boardCanvas');
   var ctx = canvas.getContext('2d');
   var cursorEl = document.getElementById('eraserCursor');
   var loadingEl = document.getElementById('loading');
   var loadFailEl = document.getElementById('loadFail');
-  var resetBtn = document.getElementById('resetBtn');
   var retryLoad = document.getElementById('retryLoad');
   var eraserTool = document.getElementById('eraserTool');
+  var toolDock = document.getElementById('toolDock');
+  var resetBtn = document.getElementById('resetBtn');
+  var menuBtn = document.getElementById('menuBtn');
+  var menuPop = document.getElementById('menuPop');
+  var downloadBtn = document.getElementById('downloadBtn');
+  var cameraBtn = document.getElementById('cameraBtn');
+  var addPageBtn = document.getElementById('addPageBtn');
+  var prevPageBtn = document.getElementById('prevPageBtn');
+  var nextPageBtn = document.getElementById('nextPageBtn');
+  var listPageBtn = document.getElementById('listPageBtn');
   var resultEl = document.getElementById('result');
   var continueBtn = document.getElementById('continueBtn');
   var againBtn = document.getElementById('againBtn');
   var toastEl = document.getElementById('toast');
+  var clockEl = document.getElementById('clock');
 
   var baseCanvas = document.createElement('canvas');
   var baseCtx = baseCanvas.getContext('2d');
-  var canvasScale = 1;
+  var view = { dpr: 1, cssS: 1, s: 1, ox: 0, oy: 0 };
   var sceneItems = [];
   var sceneReady = false;
   var sceneLoading = false;
@@ -218,7 +287,6 @@
   var accumulated = 0;
   var lastUpAt = 0;
   var completed = false;
-  var completedAt = 0;
   var sessionId = 1;
 
   function detectHostEnabled() {
@@ -305,7 +373,7 @@
     if (!baseCanvas.width || !baseCanvas.height) return;
     baseCtx.setTransform(1, 0, 0, 1, 0, 0);
     baseCtx.clearRect(0, 0, baseCanvas.width, baseCanvas.height);
-    baseCtx.setTransform(canvasScale, 0, 0, canvasScale, 0, 0);
+    baseCtx.setTransform(view.s, 0, 0, view.s, view.ox, view.oy);
     for (var i = 0; i < sceneItems.length; i++) {
       var it = sceneItems[i];
       if (!it || !it.img) continue;
@@ -345,7 +413,7 @@
     if (baseCanvas.width === canvas.width && baseCanvas.height === canvas.height) {
       ctx.drawImage(baseCanvas, 0, 0);
     }
-    ctx.setTransform(canvasScale, 0, 0, canvasScale, 0, 0);
+    ctx.setTransform(view.s, 0, 0, view.s, view.ox, view.oy);
     ctx.globalCompositeOperation = 'destination-out';
     ctx.fillStyle = '#000';
     ctx.strokeStyle = '#000';
@@ -355,17 +423,27 @@
   }
 
   function resizeCanvas() {
-    var rect = boardFrame.getBoundingClientRect();
+    var cssW = Math.max(1, window.innerWidth);
+    var cssH = Math.max(1, window.innerHeight);
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var w = Math.max(1, Math.round(rect.width * dpr));
-    var h = Math.max(1, Math.round(rect.height * dpr));
+    var w = Math.max(1, Math.round(cssW * dpr));
+    var h = Math.max(1, Math.round(cssH * dpr));
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
       baseCanvas.width = w;
       baseCanvas.height = h;
     }
-    canvasScale = w / BASE_W;
+    var cssS = Math.min(cssW / BASE_W, cssH / BASE_H);
+    var cssOx = (cssW - BASE_W * cssS) / 2;
+    var cssOy = (cssH - BASE_H * cssS) / 2;
+    view = {
+      dpr: dpr,
+      cssS: cssS,
+      s: cssS * dpr,
+      ox: cssOx * dpr,
+      oy: cssOy * dpr
+    };
     drawBase();
     redrawAll();
   }
@@ -401,7 +479,6 @@
       var items = Array.isArray(man.items) ? man.items : [];
       if (!items.length) throw new Error('empty manifest');
       resizeCanvas();
-      /* 先关闭加载遮罩，让白板立即显示；图片逐张载入并自动重试 */
       loadingEl.hidden = true;
       sceneReady = true;
       sceneLoading = false;
@@ -433,19 +510,21 @@
 
   function boardPoint(e) {
     var r = canvas.getBoundingClientRect();
-    var x = (e.clientX - r.left) / Math.max(1, r.width) * BASE_W;
-    var y = (e.clientY - r.top) / Math.max(1, r.height) * BASE_H;
-    return { x: Math.max(0, Math.min(BASE_W, x)), y: Math.max(0, Math.min(BASE_H, y)) };
+    var px = (e.clientX - r.left) * (canvas.width / Math.max(1, r.width));
+    var py = (e.clientY - r.top) * (canvas.height / Math.max(1, r.height));
+    return {
+      x: (px - view.ox) / view.s,
+      y: (py - view.oy) / view.s
+    };
   }
 
   function updateCursor(e) {
     if (!e || e.pointerType === 'touch') return;
-    var r = boardFrame.getBoundingClientRect();
-    var size = Math.max(18, ERASER_WIDTH / BASE_W * r.width);
+    var size = Math.max(18, ERASER_WIDTH * view.cssS);
     cursorEl.style.width = size + 'px';
     cursorEl.style.height = size + 'px';
-    cursorEl.style.left = (e.clientX - r.left) + 'px';
-    cursorEl.style.top = (e.clientY - r.top) + 'px';
+    cursorEl.style.left = e.clientX + 'px';
+    cursorEl.style.top = e.clientY + 'px';
     cursorEl.style.display = 'block';
   }
 
@@ -455,7 +534,7 @@
 
   function eraseDot(pt) {
     ctx.save();
-    ctx.setTransform(canvasScale, 0, 0, canvasScale, 0, 0);
+    ctx.setTransform(view.s, 0, 0, view.s, view.ox, view.oy);
     ctx.globalCompositeOperation = 'destination-out';
     ctx.fillStyle = '#000';
     ctx.beginPath();
@@ -466,7 +545,7 @@
 
   function eraseSegment(from, to) {
     ctx.save();
-    ctx.setTransform(canvasScale, 0, 0, canvasScale, 0, 0);
+    ctx.setTransform(view.s, 0, 0, view.s, view.ox, view.oy);
     ctx.globalCompositeOperation = 'destination-out';
     ctx.strokeStyle = '#000';
     ctx.lineCap = 'round';
@@ -482,9 +561,9 @@
   function onPointerDown(e) {
     if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
     e.preventDefault();
-    if (!sceneReady) return;
-    if (completed) return;
+    if (!sceneReady || completed) return;
     try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    menuPop.hidden = true;
     var pt = boardPoint(e);
     currentStroke = { points: [pt], width: ERASER_WIDTH };
     strokes.push(currentStroke);
@@ -525,10 +604,6 @@
     if (!currentStroke) hideCursor();
   }
 
-  function renderResult(show) {
-    resultEl.hidden = !show;
-  }
-
   function setActive(on) {
     if (!hostEnabled || completed) return;
     on = !!on;
@@ -555,7 +630,6 @@
   function complete() {
     if (completed) return;
     completed = true;
-    completedAt = Date.now();
     accumulated = THRESHOLD;
     active = false;
     resumeAt = 0;
@@ -567,22 +641,17 @@
     } catch (e) {}
     var cb = window.TXGame1EraserPlugin && window.TXGame1EraserPlugin.onComplete;
     if (typeof cb === 'function') { try { cb(payload); } catch (e) {} }
-    renderResult(true);
+    resultEl.hidden = false;
   }
 
   function stopTiming() {
-    if (active) {
-      active = false;
-      resumeAt = 0;
-    }
     active = false;
     resumeAt = 0;
     accumulated = 0;
     lastUpAt = 0;
     completed = false;
-    completedAt = 0;
     sessionId++;
-    renderResult(false);
+    resultEl.hidden = true;
   }
 
   function resetBoard(silent) {
@@ -594,12 +663,54 @@
     post({ type: 'reset' });
   }
 
+  function undoStroke() {
+    if (!strokes.length) { toast('没有可撤销的笔迹'); return; }
+    if (completed) return;
+    strokes.pop();
+    redrawAll();
+    if (hostEnabled) {
+      active = false;
+      resumeAt = 0;
+      accumulated = 0;
+      lastUpAt = 0;
+      sessionId++;
+    }
+    toast('已撤销上一笔');
+  }
+
   function enableFromGame1() {
     var was = hostEnabled;
     hostEnabled = true;
     if (!was) stopTiming();
     post({ type: 'enabled' });
     return true;
+  }
+
+  function downloadSnapshot() {
+    try {
+      var tmp = document.createElement('canvas');
+      tmp.width = canvas.width;
+      tmp.height = canvas.height;
+      var tc = tmp.getContext('2d');
+      tc.fillStyle = '#0F261E';
+      tc.fillRect(0, 0, tmp.width, tmp.height);
+      tc.drawImage(canvas, 0, 0);
+      var a = document.createElement('a');
+      a.download = '擦黑板-白板.png';
+      a.href = tmp.toDataURL('image/png');
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { a.remove(); }, 100);
+      toast('已保存板书截图');
+    } catch (e) {
+      toast('保存截图失败');
+    }
+  }
+
+  function tickClock() {
+    var d = new Date();
+    function pad(n) { return n < 10 ? '0' + n : '' + n; }
+    clockEl.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
   }
 
   setInterval(function () {
@@ -613,6 +724,8 @@
     }
     if (active && totalMs() >= THRESHOLD) complete();
   }, 100);
+  setInterval(tickClock, 1000);
+  tickClock();
 
   canvas.addEventListener('pointerdown', onPointerDown);
   canvas.addEventListener('pointermove', onPointerMove);
@@ -621,13 +734,35 @@
   canvas.addEventListener('pointerleave', onPointerLeave);
   canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
-  resetBtn.addEventListener('click', function () { resetBoard(false); });
-  retryLoad.addEventListener('click', function () { loadScene(); });
-  eraserTool.addEventListener('click', function () {
-    eraserTool.classList.add('active');
-    eraserTool.setAttribute('aria-pressed', 'true');
-    toast('橡皮已选中，按住并移动擦除黑板');
+  toolDock.addEventListener('click', function (e) {
+    var btn = e.target.closest('.dock-btn');
+    if (!btn) return;
+    var tool = btn.getAttribute('data-tool');
+    if (tool === 'undo') { undoStroke(); return; }
+    if (tool === 'eraser') {
+      eraserTool.classList.add('active');
+      eraserTool.setAttribute('aria-pressed', 'true');
+      toast('橡皮已选中，按住并移动擦除黑板');
+      return;
+    }
+    toast('当前剧情中只能使用橡皮');
   });
+
+  menuBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    menuPop.hidden = !menuPop.hidden;
+  });
+  document.addEventListener('pointerdown', function (e) {
+    if (!menuPop.hidden && !menuPop.contains(e.target) && e.target !== menuBtn) menuPop.hidden = true;
+  });
+  resetBtn.addEventListener('click', function () { menuPop.hidden = true; resetBoard(false); });
+  downloadBtn.addEventListener('click', downloadSnapshot);
+  cameraBtn.addEventListener('click', function () { toast('当前剧情使用预设板书'); });
+  addPageBtn.addEventListener('click', function () { toast('当前剧情只有一页板书'); });
+  prevPageBtn.addEventListener('click', function () { toast('已经是第一页'); });
+  nextPageBtn.addEventListener('click', function () { toast('已经是最后一页'); });
+  listPageBtn.addEventListener('click', function () { toast('当前共 1 页'); });
+  retryLoad.addEventListener('click', function () { loadScene(); });
   againBtn.addEventListener('click', function () { resetBoard(true); });
   continueBtn.addEventListener('click', function () {
     var payload = { durationMs: THRESHOLD, thresholdMs: THRESHOLD };
@@ -686,8 +821,7 @@
   post({ type: 'ready', enabled: hostEnabled });
 
   if (!hostEnabled) {
-    // 独立打开：白板可用，但不计时、不触发剧情
-    setTimeout(function () { toast('网页版白板：按住并移动橡皮擦除黑板'); }, 400);
+    setTimeout(function () { toast('快捷白板网页版：按住并移动橡皮擦除黑板'); }, 400);
   }
 })();
 </script>
