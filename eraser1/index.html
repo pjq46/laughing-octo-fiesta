@@ -262,8 +262,25 @@
   function loadImage(url) {
     return new Promise(function (resolve, reject) {
       var img = new Image();
-      img.onload = function () { resolve(img); };
-      img.onerror = function () { reject(new Error('load failed: ' + url)); };
+      var done = false;
+      var timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        reject(new Error('timeout: ' + url));
+      }, 8000);
+      img.onload = function () {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve(img);
+      };
+      img.onerror = function () {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        reject(new Error('load failed: ' + url));
+      };
+      try { img.decoding = 'async'; } catch (e) {}
       img.src = url;
     });
   }
@@ -336,15 +353,34 @@
     redrawAll();
   }
 
+  function fetchManifest() {
+    return new Promise(function (resolve, reject) {
+      var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var timer = setTimeout(function () {
+        if (ctrl) { try { ctrl.abort(); } catch (e) {} }
+        reject(new Error('manifest timeout'));
+      }, 8000);
+      var opts = { cache: 'no-store' };
+      if (ctrl) opts.signal = ctrl.signal;
+      fetch(MANIFEST_URL, opts).then(function (r) {
+        if (!r.ok) throw new Error('manifest HTTP ' + r.status);
+        return r.json();
+      }).then(function (data) {
+        clearTimeout(timer);
+        resolve(data);
+      }, function (err) {
+        clearTimeout(timer);
+        reject(err);
+      });
+    });
+  }
+
   function loadScene() {
     if (sceneLoading) return;
     sceneLoading = true;
     loadFailEl.hidden = true;
     loadingEl.hidden = false;
-    fetch(MANIFEST_URL, { cache: 'no-store' }).then(function (r) {
-      if (!r.ok) throw new Error('manifest HTTP ' + r.status);
-      return r.json();
-    }).then(function (man) {
+    fetchManifest().then(function (man) {
       var items = Array.isArray(man.items) ? man.items : [];
       return Promise.all(items.map(function (it) {
         return loadImage(resolveAsset(it.src)).then(function (img) {
