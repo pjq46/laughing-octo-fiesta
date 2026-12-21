@@ -12,6 +12,19 @@
   Cross-Origin-Resource-Policy: same-origin
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://913ban.cc.cd; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://gcore.jsdelivr.net https://fastly.jsdelivr.net https://cdn.jsdelivr.net https://raw.githubusercontent.com https://data.jsdelivr.com https://cloudflareinsights.com https://static.cloudflareinsights.com https://913ban.cc.cd; frame-src 'self' data: blob:; worker-src 'self'; object-src 'none'; base-uri 'self' https://gcore.jsdelivr.net https://fastly.jsdelivr.net https://cdn.jsdelivr.net https://raw.githubusercontent.com; form-action 'self'
 
+# 外传1插件页：需要被 game1（Electron / file:// / 本地壳）嵌入，并访问本机白板 19010 端口。
+# 先移除根规则里的限制，再为插件页单独设置允许 127.0.0.1 的 CSP。
+/eraser1/*
+  ! X-Frame-Options
+  ! Cross-Origin-Opener-Policy
+  ! Cross-Origin-Resource-Policy
+  ! Content-Security-Policy
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Strict-Transport-Security: max-age=31536000
+  Cache-Control: no-cache
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' http://127.0.0.1:19010 https://raw.githubusercontent.com https://cdn.jsdelivr.net https://gcore.jsdelivr.net https://fastly.jsdelivr.net; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'
+
 # 加载器本体与入口页：每次回源校验，避免旧加载器把玩家留在旧版本。
 /loader.js
   Cache-Control: no-cache
