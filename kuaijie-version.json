@@ -1,32 +1,32 @@
 {
-  "version": "10.3.12",
-  "published": "2026-12-17",
-  "notes": "合并原版桌面功能（桌面批注 Ctrl+Alt+A / Ctrl+Alt+W、托盘、启动图、导出目录）并保留定制项；修复更新后版本号不刷新与下次更新不提示；更新失败自动回退并弹窗引导下载在线安装包，在线安装包也失败时可再下载完整包静默覆盖安装；更新成功后自动修复客户端；内置唐熙九九游戏同步为仓库最新版。",
+  "version": "10.3.13",
+  "published": "2026-12-22",
+  "notes": "同步网页版快捷白板与擦黑板插件资源；内置唐熙九九同步仓库最新 game.html / game1.html（可进入外传1·擦黑板，连续使用橡皮满 60 秒自动继续剧情）；保留全部定制功能与修复客户端机制。",
   "downloadPage": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Update.exe",
   "onlineSetup": {
     "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Online-Setup.exe",
-    "size": 1965348,
-    "sha256": "bea8c7df32c35bd472a1c0b2cf2e84f295a16f8d468ff0839d12128f578519a5"
+    "size": 1965280,
+    "sha256": "c0e1d9469d68cf30ba693c2248d30e594dc64e0ff204ae222646a1d2189e3147"
   },
   "fullSetup": {
-    "size": 94876017,
-    "sha256": "21324427d34e87240cf6adf30839a56dc5be6e14a3b791db094b23e1801eb517",
+    "size": 105093294,
+    "sha256": "0f6ac574ff87536d9e0b5a2918fd3b3dcf0cb560fa9d792296d60b40276bc13f",
     "parts": [
       {
-        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.12.exe.001",
+        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.13.exe.001",
         "size": 24000000
       },
       {
-        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.12.exe.002",
+        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.13.exe.002",
         "size": 24000000
       },
       {
-        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.12.exe.003",
+        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.13.exe.003",
         "size": 24000000
       },
       {
-        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.12.exe.004",
-        "size": 22876017
+        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.13.exe.004",
+        "size": 33093294
       }
     ]
   }
