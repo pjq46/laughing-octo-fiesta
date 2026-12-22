@@ -45,7 +45,7 @@
       ok.onclick = function () {
         var value = (input.value || '').trim();
         close();
-        if (value === 'TX99外传1：擦黑板') {
+        if (value === '擦黑板') {
           if (window.txLaunchApp) {
             var ret = null;
             try { ret = window.txLaunchApp(value); } catch (e) {}
