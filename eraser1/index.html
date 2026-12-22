@@ -1,1544 +1,170 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<link rel="icon" href="data:,">
-<title>外传1 · 擦黑板 — 快捷白板网页版</title>
-<style>
-  :root{
-    --board:#0F261E; --text:#f2f4f8; --dim:rgba(255,255,255,.72);
-    --dock:rgba(47,66,61,.9); --accent:#2eb872;
-  }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--board);
-    color:var(--text);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
-    user-select:none;-webkit-user-select:none}
-  button,textarea,select,input{font-family:inherit}
-  [hidden]{display:none!important}
-
-  #app{position:fixed;inset:0;background:var(--board);overflow:hidden}
-  #boardCanvas{position:fixed;inset:0;width:100%;height:100%;display:block;
-    touch-action:none;cursor:none;z-index:1}
-  #eraserCursor{position:fixed;z-index:6;left:0;top:0;width:64px;height:64px;border-radius:50%;
-    border:2px solid rgba(255,255,255,.78);background:rgba(46,184,114,.10);
-    box-shadow:0 0 0 1px rgba(0,0,0,.35),inset 0 0 18px rgba(46,184,114,.12);
-    pointer-events:none;transform:translate(-50%,-50%);display:none}
-
-  .top-info{position:fixed;top:8px;right:16px;z-index:20;text-align:right;line-height:1.25;
-    pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.35)}
-  #clock{font-size:16px;font-weight:650;letter-spacing:.02em}
-  .page-ind{font-size:12px;color:rgba(255,255,255,.86);margin-top:2px}
-
-  .left-dock{position:fixed;left:16px;bottom:16px;z-index:30;display:flex;align-items:center;gap:10px}
-  .round-btn{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.06);
-    background:var(--dock);color:#fff;display:flex;align-items:center;justify-content:center;
-    cursor:pointer;padding:0;box-shadow:0 4px 14px rgba(0,0,0,.25);backdrop-filter:blur(10px)}
-  .round-btn:hover{background:#374f49}
-  .round-btn:active{transform:scale(.96)}
-  .round-btn svg{width:22px;height:22px;display:block}
-
-  .popover{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:65;
-    padding:8px;border-radius:16px;background:rgba(41,59,54,.97);
-    border:1px solid rgba(255,255,255,.12);box-shadow:0 16px 44px rgba(0,0,0,.45);
-    backdrop-filter:blur(12px);max-width:calc(100vw - 20px)}
-  .pop-btn{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;
-    color:#eef5f1;text-align:left;font-size:13px;padding:10px 14px;border-radius:10px;cursor:pointer;
-    white-space:nowrap}
-  .pop-btn:hover{background:rgba(255,255,255,.08)}
-  .pop-btn.danger{color:#ffb8a8}
-  .menu-pop{left:16px;bottom:78px;transform:none;min-width:164px}
-  #morePop{min-width:176px;left:50%;bottom:92px;transform:translateX(-50%)}
-  #shapePop{bottom:92px;display:flex;flex-wrap:wrap;gap:4px;width:372px;padding:7px;justify-content:center}
-  .shape-opt{border:0;background:transparent;color:#e9f1ee;border-radius:10px;padding:7px 11px;
-    display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;white-space:nowrap}
-  .shape-opt:hover{background:rgba(255,255,255,.08)}
-  .shape-opt.active{background:var(--accent);color:#062013;font-weight:700}
-  .shape-opt svg{width:17px;height:17px;display:block}
-  #pagePop{left:auto;right:16px;bottom:78px;transform:none;min-width:180px}
-  .page-list{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:2px}
-  .page-item{border:0;background:transparent;color:#eef5f1;text-align:left;font-size:13px;
-    padding:9px 12px;border-radius:9px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
-  .page-item:hover{background:rgba(255,255,255,.08)}
-  .page-item.active{background:rgba(46,184,114,.24);color:#fff;font-weight:650}
-  .pop-divider{height:1px;background:rgba(255,255,255,.10);margin:5px 4px}
-
-  .tool-dock{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:30;
-    display:flex;align-items:stretch;gap:2px;padding:6px 9px;border-radius:999px;
-    background:var(--dock);border:1px solid rgba(255,255,255,.07);
-    box-shadow:0 8px 26px rgba(0,0,0,.30);backdrop-filter:blur(12px)}
-  .dock-btn{width:62px;min-width:62px;border:0;background:transparent;color:var(--dim);
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-    padding:3px 0 2px;cursor:pointer;border-radius:14px;font-size:10px;line-height:1.15;
-    transition:color .15s}
-  .dock-btn .ico{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;
-    justify-content:center;transition:background .15s}
-  .dock-btn svg{width:20px;height:20px;display:block}
-  .dock-btn:hover{color:#fff}
-  .dock-btn.active{color:#fff}
-  .dock-btn.active .ico{background:var(--accent);box-shadow:0 4px 14px rgba(46,184,114,.28)}
-  .dock-btn:active .ico{transform:scale(.95)}
-
-  .nav-dock{position:fixed;right:16px;bottom:16px;z-index:30;height:52px;padding:0 8px;
-    border-radius:999px;background:var(--dock);border:1px solid rgba(255,255,255,.06);
-    display:flex;align-items:center;gap:3px;backdrop-filter:blur(10px);
-    box-shadow:0 4px 14px rgba(0,0,0,.25)}
-  .nav-btn{width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:#fff;
-    display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
-  .nav-btn:hover{background:rgba(255,255,255,.10)}
-  .nav-btn:active{transform:scale(.95)}
-  .nav-btn:disabled{opacity:.32;cursor:default}
-  .nav-btn:disabled:hover{background:transparent}
-  .nav-btn svg{width:20px;height:20px;display:block}
-
-  #loading,#loadFail{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;gap:12px;background:var(--board);
-    color:#dbe7f5;font-size:14px;text-align:center;padding:18px}
-  #loadFail{background:rgba(15,38,30,.97);color:#ffe1a3;line-height:1.8}
-  .spinner{width:32px;height:32px;border-radius:50%;border:3px solid rgba(103,226,155,.2);
-    border-top-color:var(--accent);animation:spin .8s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  #retryLoad{border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:8px 16px;
-    background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:13px}
-
-  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(8px);z-index:80;
-    background:rgba(20,35,30,.96);border:1px solid rgba(255,255,255,.14);color:#eaf1fa;
-    border-radius:999px;padding:9px 18px;font-size:12px;opacity:0;pointer-events:none;
-    transition:.2s;max-width:88vw;text-align:center}
-  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
-  .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-    padding:22px;background:rgba(4,10,8,.78);backdrop-filter:blur(7px)}
-  #textModal,#aiModal{z-index:68}
-  .modal-card{width:min(92vw,560px);padding:28px 26px 23px;border-radius:22px;
-    background:#10261f;border:1px solid rgba(103,226,155,.26);
-    box-shadow:0 28px 90px rgba(0,0,0,.55);animation:pop .22s ease-out}
-  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
-  .modal-kicker{font-size:12px;color:var(--accent)}
-  .modal-card h2{margin:6px 0 12px;font-size:22px;letter-spacing:.04em}
-  .modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-  .primary{border:0;border-radius:13px;padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer;
-    color:#062013;background:linear-gradient(135deg,#7df0af,#2eb872);
-    box-shadow:0 10px 26px rgba(46,184,114,.22)}
-  .primary:active{transform:scale(.985)}
-  .ghost{border:1px solid rgba(255,255,255,.14);border-radius:13px;padding:11px 18px;font-size:13px;
-    cursor:pointer;color:#c8d5e6;background:#183229}
-  .ghost:hover{background:#204238}
-  .field-label{display:block;font-size:12px;color:#9fb2ac;margin:0 0 6px}
-  #textInput{width:100%;min-height:104px;resize:vertical;border-radius:12px;padding:12px 14px;
-    background:#0b1d17;border:1px solid rgba(255,255,255,.14);color:#f5f1df;font-size:16px;
-    line-height:1.7;outline:none;font-family:"Kaiti","STKaiti","KaiTi","楷体",cursive;
-    user-select:text;-webkit-user-select:text}
-  #textInput:focus{border-color:rgba(46,184,114,.7)}
-  .field-row{display:flex;align-items:center;gap:10px;margin-top:12px}
-  #textSize{border-radius:10px;padding:8px 10px;background:#0b1d17;color:#eaf1ee;
-    border:1px solid rgba(255,255,255,.14);font-size:13px;outline:none}
-  #aiSummary{margin:0;white-space:pre-wrap;word-break:break-word;color:#d7e3de;font-size:13px;
-    line-height:1.9;background:#0b1d17;border:1px solid rgba(255,255,255,.10);
-    border-radius:14px;padding:14px 16px;max-height:52vh;overflow:auto;
-    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;user-select:text}
-
-  @media (max-width:760px){
-    .top-info{top:6px;right:10px}
-    #clock{font-size:14px}
-    .left-dock{left:8px;bottom:62px;gap:6px}
-    .round-btn{width:42px;height:42px}
-    .round-btn svg{width:18px;height:18px}
-    .tool-dock{bottom:8px;padding:4px 5px;gap:0;max-width:calc(100vw - 8px)}
-    .dock-btn{width:42px;min-width:42px;font-size:9px}
-    .dock-btn .ico{width:30px;height:30px}
-    .dock-btn svg{width:17px;height:17px}
-    .nav-dock{right:8px;bottom:62px;height:44px;padding:0 4px}
-    .nav-btn{width:32px;height:32px}
-    .nav-btn svg{width:17px;height:17px}
-    .toast{bottom:110px}
-    .menu-pop,#morePop,#shapePop,#pagePop{bottom:112px}
-    #shapePop{width:calc(100vw - 20px)}
-  }
-</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0F261E">
+<title>ParkerEasiNote10 · 快捷白板</title>
+<link rel="icon" href="assets/img/logo.png">
+<!-- 全部依赖均已本地化，断网可运行 -->
+<link rel="stylesheet" href="vendor/fa/css/all.min.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/tools.css">
 </head>
 <body>
+<div id="app">
+    <div id="bg-layer" style="background-color:#0F261E;"></div>
+    <canvas id="drawing-board"></canvas>
+    <div id="eraser-cursor"></div>
 
-<main id="app">
-  <canvas id="boardCanvas" aria-label="快捷白板网页版黑板"></canvas>
-  <div id="eraserCursor"></div>
-
-  <div class="top-info">
-    <div id="clock">00:00:00</div>
-    <div class="page-ind" id="pageInd">1/1</div>
-  </div>
-
-  <div class="left-dock">
-    <button class="round-btn" id="menuBtn" type="button" title="菜单" aria-label="菜单">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-    </button>
-    <button class="round-btn" id="downloadBtn" type="button" title="下载板书" aria-label="下载板书">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>
-    </button>
-    <button class="round-btn" id="cameraBtn" type="button" title="拍照保存" aria-label="拍照保存">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.2"/></svg>
-    </button>
-  </div>
-
-  <div class="popover menu-pop" id="menuPop" hidden>
-    <button class="pop-btn" id="resetBtn" type="button">重置板书</button>
-    <button class="pop-btn" id="fullscreenBtn" type="button">全屏显示</button>
-    <button class="pop-btn" id="menuDownloadBtn" type="button">导出当前页图片</button>
-  </div>
-
-  <div class="tool-dock" id="toolDock">
-    <button class="dock-btn" data-tool="pen" id="penTool" type="button" aria-pressed="false">
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/><path d="M4 20v-4"/></svg></span>
-      <span>画笔</span>
-    </button>
-    <button class="dock-btn active" id="eraserTool" data-tool="eraser" type="button" aria-pressed="true">
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4-4 10-10 4 4-8 8H5"/><path d="m14 7 3-3a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3l-3 3"/></svg></span>
-      <span>橡皮</span>
-    </button>
-    <button class="dock-btn" data-tool="select" id="selectTool" type="button" aria-pressed="false">
-      <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 8-6 1.6L10.6 19z"/></svg></span>
-      <span>选择</span>
-    </button>
-    <button class="dock-btn" data-tool="shape" id="shapeTool" type="button" aria-pressed="false">
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15 9 5l5 10z"/><rect x="12.5" y="12.5" width="7.5" height="7.5" rx="1"/></svg></span>
-      <span>形状</span>
-    </button>
-    <button class="dock-btn" id="undoBtn" data-tool="undo" type="button">
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a5 5 0 0 1 5 5v1"/></svg></span>
-      <span>撤销</span>
-    </button>
-    <button class="dock-btn" id="moreTool" data-tool="more" type="button">
-      <span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></span>
-      <span>更多</span>
-    </button>
-    <button class="dock-btn" id="aiTool" data-tool="ai" type="button">
-      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 4c-7 1-11 5-12 11 3-1 5-3 6-5-1 3-2 5-4 7 6-1 10-5 10-13z"/><path d="M5 20c2-3 5-5 9-6"/></svg></span>
-      <span>AI总结</span>
-    </button>
-  </div>
-
-  <div class="popover" id="shapePop" hidden>
-    <button class="shape-opt active" data-shape="line" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19 20 5"/></svg>直线</button>
-    <button class="shape-opt" data-shape="rect" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="16" height="12" rx="1"/></svg>矩形</button>
-    <button class="shape-opt" data-shape="ellipse" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg>圆形</button>
-    <button class="shape-opt" data-shape="arrow" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5"/><path d="M11 5h8v8"/></svg>箭头</button>
-    <button class="shape-opt" data-shape="triangle" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 4 21 20H3z"/></svg>三角形</button>
-  </div>
-
-  <div class="popover" id="morePop" hidden>
-    <button class="pop-btn" id="addTextBtn" type="button">添加文字</button>
-    <button class="pop-btn" id="insertImageBtn" type="button">插入图片</button>
-    <button class="pop-btn" id="saveShotBtn" type="button">保存板书截图</button>
-    <button class="pop-btn" id="clearAllBtn" type="button">清空白板</button>
-  </div>
-
-  <div class="nav-dock">
-    <button class="nav-btn" id="addPageBtn" type="button" title="添加页面" aria-label="添加页面">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-    </button>
-    <button class="nav-btn" id="prevPageBtn" type="button" title="上一页" aria-label="上一页">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg>
-    </button>
-    <button class="nav-btn" id="nextPageBtn" type="button" title="下一页" aria-label="下一页">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 6 6 6-6 6"/></svg>
-    </button>
-    <button class="nav-btn" id="listPageBtn" type="button" title="页面列表" aria-label="页面列表">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg>
-    </button>
-  </div>
-
-  <div class="popover" id="pagePop" hidden>
-    <div class="page-list" id="pageList"></div>
-    <div class="pop-divider"></div>
-    <button class="pop-btn danger" id="deletePageBtn" type="button">删除当前页</button>
-  </div>
-
-  <div id="loading"><div class="spinner"></div><span>正在打开白板…</span></div>
-  <div id="loadFail" hidden>
-    <span>白板资源加载失败，请检查网络后重试。</span>
-    <button id="retryLoad" type="button">重新加载</button>
-  </div>
-</main>
-
-<div id="textModal" class="overlay" hidden role="dialog" aria-modal="true" aria-label="添加文字">
-  <div class="modal-card">
-    <div class="modal-kicker">更多 · 添加文字</div>
-    <h2>在黑板上添加手写文字</h2>
-    <label class="field-label" for="textInput">文字内容（支持换行）</label>
-    <textarea id="textInput" placeholder="输入要写在白板上的文字…" spellcheck="false"></textarea>
-    <div class="field-row">
-      <label class="field-label" for="textSize" style="margin:0">字号</label>
-      <select id="textSize">
-        <option value="38">小</option>
-        <option value="50" selected>中</option>
-        <option value="64">大</option>
-      </select>
+    <div id="top-right">
+        <span id="clock">--:--:--</span>
+        <span id="page-indicator">1/1</span>
     </div>
-    <div class="modal-actions">
-      <button class="primary" id="confirmTextBtn" type="button">添加到白板</button>
-      <button class="ghost" id="cancelTextBtn" type="button">取消</button>
+
+    <div id="bottom-toolbar" class="glass">
+        <div class="tool-indicator" id="tool-indicator"></div>
+        <button class="tool-btn active" id="tool-pen" data-tool="pen"><i class="fas fa-pen"></i><span>画笔</span></button>
+        <button class="tool-btn" id="tool-eraser" data-tool="eraser"><i class="fas fa-eraser"></i><span>橡皮</span></button>
+        <button class="tool-btn" id="tool-select" data-tool="select"><i class="fas fa-arrow-pointer"></i><span>选择</span></button>
+        <button class="tool-btn" id="tool-shape" data-tool="shape"><i class="fas fa-shapes"></i><span>形状</span></button>
+        <button class="tool-btn" id="tool-undo"><i class="fas fa-undo"></i><span>撤销</span></button>
+        <button class="tool-btn" id="tool-more" data-tool="more"><i class="fas fa-ellipsis-h"></i><span>更多</span></button>
+        <button class="tool-btn" id="tool-ai"><i class="fas fa-feather-alt"></i><span>AI总结</span></button>
     </div>
-  </div>
+
+    <div id="bottom-left">
+        <button class="left-fab glass" id="btn-menu" title="菜单"><i class="fas fa-bars"></i></button>
+        <button class="left-fab glass" id="btn-save" title="保存"><i class="fas fa-download"></i></button>
+        <button class="left-fab glass" id="btn-camera" title="视频展台"><i class="fas fa-camera"></i></button>
+        <button class="left-fab glass" id="btn-shot" title="拍照并插入新页"><i class="fas fa-camera-retro"></i></button>
+    </div>
+    <div id="left-menu-panel">
+        <button class="menu-item" data-m="about"><i class="fas fa-info-circle"></i>关于</button>
+        <button class="menu-item" data-m="load"><i class="fas fa-folder-open"></i>加载文件</button>
+        <button class="menu-item" data-m="export"><i class="fas fa-file-export"></i>导出图片</button>
+        <button class="menu-item" data-m="prep"><i class="fas fa-archive"></i><span id="menu-prep-label">返回备课</span></button>
+        <button class="menu-item" data-m="ppt"><i class="fas fa-folder-open"></i>打开文件</button>
+        <button class="menu-item hidden" id="menu-exit-ppt" data-m="exit-ppt"><i class="fas fa-arrow-left"></i>返回白板</button>
+        <button class="menu-item" data-m="settings"><i class="fas fa-cog"></i>设置</button>
+        <button class="menu-item menu-exit" data-m="exit-app"><span class="exit-x"><i class="fas fa-times"></i></span><span>关闭白板并退出登录</span></button>
+    </div>
+
+    <div id="bottom-right" class="glass">
+        <button class="page-btn" id="btn-add-page" title="加页"><i class="fas fa-plus"></i></button>
+        <button class="page-btn" id="btn-prev-page" title="上一页"><i class="fas fa-chevron-left"></i></button>
+        <button class="page-btn" id="btn-next-page" title="下一页"><i class="fas fa-chevron-right"></i></button>
+        <button class="page-btn" id="btn-catalog" title="目录"><i class="fas fa-list"></i></button>
+    </div>
+
+    <div id="submenu" class="glass"></div>
+
+    <div id="selection-bar">
+        <button class="sel-btn copy-btn" id="sel-copy"><i class="fas fa-copy"></i> 复制</button>
+        <button class="sel-btn ask-btn" id="sel-ask"><i class="fas fa-wand-magic-sparkles"></i> 问AI</button>
+        <button class="sel-btn cancel-btn" id="sel-cancel"><i class="fas fa-times"></i> 取消</button>
+    </div>
+
+    <div id="ai-loading">
+        <div class="ai-loader-spinner"></div>
+        <span>正在总结...</span>
+        <button class="ai-stop-btn" id="btn-stop-ai"><i class="fas fa-stop"></i></button>
+    </div>
+
+    <div id="toast-container"></div>
+    <div id="narrow-warning"><i class="fas fa-exclamation-triangle"></i><span>屏幕偏窄，建议横屏使用</span></div>
+
+    <div id="zoom-confirm">
+        <div class="zc-body">
+            <div class="zc-title">确定应用此缩放？</div>
+            <div class="zc-sub">将在 <b class="zc-sec">10</b>s 后恢复原缩放</div>
+        </div>
+        <div class="zc-actions">
+            <button class="zc-btn zc-back" id="zc-back">恢复</button>
+            <button class="zc-btn zc-ok" id="zc-ok">确定应用</button>
+        </div>
+    </div>
+
+    <div id="big-time">
+        <div id="big-time-content">
+            <div id="big-time-val">00:00:00</div>
+            <div id="big-time-date"></div>
+        </div>
+    </div>
+
+    <div class="drawer-overlay" id="drawer-overlay"></div>
+    <div class="drawer" id="drawer">
+        <div class="drawer-head"><span>目录</span><button class="drawer-close" id="drawer-close"><i class="fas fa-times"></i></button></div>
+        <div class="drawer-body" id="drawer-body"></div>
+    </div>
+
+    <div id="modal-root"></div>
+
+    <div id="ai-aura">
+        <div class="aura-wash"></div>
+        <div class="aura-edge"></div>
+        <div class="aura-burst"></div>
+    </div>
+
+    <div id="present-layer">
+        <div class="present-stage" id="present-stage"></div>
+        <div class="present-hud">
+            <button id="present-prev" title="上一页"><i class="fas fa-chevron-left"></i></button>
+            <span id="present-ind">1 / 1</span>
+            <button id="present-next" title="下一页"><i class="fas fa-chevron-right"></i></button>
+            <button id="present-exit" title="退出放映"><i class="fas fa-times"></i></button>
+        </div>
+    </div>
+
+    <!-- ===== 新增：Win8 磁贴面板 / 课堂工具 / 板中板 / 学科工具 挂载点 ===== -->
+    <div id="tiles-layer" aria-hidden="true"></div>
+    <div id="timer-fab" class="hidden"></div>
+    <div id="timer-layer" aria-hidden="true"></div>
+    <div id="bib-layer" aria-hidden="true"></div>
+    <div id="picker-layer" aria-hidden="true"></div>
+    <div id="subject-layer" aria-hidden="true"></div>
+
+    <!-- 只列真正能打开的类型，避免选到不支持的文件后才发现打不开 -->
+    <input type="file" id="file-image" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp,image/svg+xml,.pdf,.txt,.md" style="display:none">
+    <input type="file" id="file-ppt" accept=".pptx,.docx,.pdf,.zip,.pnbx,.course,.ppt,.doc" style="display:none">
+    <input type="file" id="file-any" accept=".pptx,.docx,.pdf,.zip,.pnbx,.course,.ppt,.doc,.txt,.md,.png,.jpg,.jpeg,.gif,.webp,.bmp,.svg" style="display:none">
+    <input type="file" id="file-prep-image" accept="image/png,image/jpeg,image/gif,image/webp,image/bmp,image/svg+xml" style="display:none">
 </div>
 
-<div id="aiModal" class="overlay" hidden role="dialog" aria-modal="true" aria-label="AI总结">
-  <div class="modal-card">
-    <div class="modal-kicker">AI 总结 · 本页板书</div>
-    <h2>白板内容总结</h2>
-    <pre id="aiSummary"></pre>
-    <div class="modal-actions">
-      <button class="primary" id="copySummaryBtn" type="button">复制总结</button>
-      <button class="ghost" id="closeAiBtn" type="button">关闭</button>
-    </div>
-  </div>
-</div>
-
-<input type="file" id="imageInput" accept="image/*" hidden>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
+<script src="vendor/jszip.min.js"></script>
+<script src="vendor/pdf.min.js"></script>
 <script>
-/* ============================================================
-   唐熙外传1 · 擦黑板（快捷白板网页版）
-   · 界面与工具栏和「快捷白板10 在线版」保持一致
-   · 全部功能可用：画笔、橡皮、选择/移动/删除、形状、撤销、
-     更多（添加文字/插入图片/保存截图/清空）、AI总结、菜单（重置/全屏/导出）、
-     下载、拍照、页码、多页新增/翻页/页面列表
-   · 仅在 game1 中通过 iframe 加载（?game=game1）时统计连续橡皮时长；
-     连续使用橡皮满 60 秒后派发完成事件，由 game1 自动进入后续剧情
-   · 独立打开时白板功能全部可用，但不会计时，也不会派发完成事件
-   ============================================================ */
-(function () {
-  'use strict';
-
-  var BASE_W = 1600;
-  var BASE_H = 900;
-  var ERASER_WIDTH = 66;
-  var PEN_WIDTH = 6;
-  var SHAPE_WIDTH = 5;
-  var PEN_COLOR = '#f7f4ea';
-  var SHAPE_COLOR = '#f7f4ea';
-  var TEXT_COLOR = '#f6e7a8';
-  var THRESHOLD = 60000;
-  var GRACE = 1200;
-  var MANIFEST_URL = new URL('manifest.json', location.href).href;
-  var LABELS = {
-    'math-chalk.png': '数学 · 二次函数（沪科版九年级上册）',
-    'chinese-chalk.png': '语文 · 岳阳楼记',
-    'english-chalk.png': '英语 · Unit 1 Good Learners',
-    'science-chalk.png': '物理 · 欧姆定律（沪粤版九年级上册）',
-    'illustration.png': '动漫人物插画',
-    'painting-starry-night.jpg': '油画 · 星月夜',
-    'painting-water-lilies.jpg': '油画 · 睡莲',
-    'painting-shrimp.jpg': '水墨画 · 齐白石虾'
-  };
-
-  var canvas = document.getElementById('boardCanvas');
-  var ctx = canvas.getContext('2d');
-  var measureCanvas = document.createElement('canvas');
-  var mctx = measureCanvas.getContext('2d');
-  var cursorEl = document.getElementById('eraserCursor');
-  var loadingEl = document.getElementById('loading');
-  var loadFailEl = document.getElementById('loadFail');
-  var retryLoad = document.getElementById('retryLoad');
-  var toolDock = document.getElementById('toolDock');
-  var shapePop = document.getElementById('shapePop');
-  var morePop = document.getElementById('morePop');
-  var menuPop = document.getElementById('menuPop');
-  var pagePop = document.getElementById('pagePop');
-  var menuBtn = document.getElementById('menuBtn');
-  var downloadBtn = document.getElementById('downloadBtn');
-  var cameraBtn = document.getElementById('cameraBtn');
-  var resetBtn = document.getElementById('resetBtn');
-  var fullscreenBtn = document.getElementById('fullscreenBtn');
-  var menuDownloadBtn = document.getElementById('menuDownloadBtn');
-  var addTextBtn = document.getElementById('addTextBtn');
-  var insertImageBtn = document.getElementById('insertImageBtn');
-  var saveShotBtn = document.getElementById('saveShotBtn');
-  var clearAllBtn = document.getElementById('clearAllBtn');
-  var addPageBtn = document.getElementById('addPageBtn');
-  var prevPageBtn = document.getElementById('prevPageBtn');
-  var nextPageBtn = document.getElementById('nextPageBtn');
-  var listPageBtn = document.getElementById('listPageBtn');
-  var pageList = document.getElementById('pageList');
-  var deletePageBtn = document.getElementById('deletePageBtn');
-  var pageIndEl = document.getElementById('pageInd');
-  var textModal = document.getElementById('textModal');
-  var textInput = document.getElementById('textInput');
-  var textSize = document.getElementById('textSize');
-  var confirmTextBtn = document.getElementById('confirmTextBtn');
-  var cancelTextBtn = document.getElementById('cancelTextBtn');
-  var aiModal = document.getElementById('aiModal');
-  var aiSummary = document.getElementById('aiSummary');
-  var copySummaryBtn = document.getElementById('copySummaryBtn');
-  var closeAiBtn = document.getElementById('closeAiBtn');
-  var imageInput = document.getElementById('imageInput');
-  var toastEl = document.getElementById('toast');
-  var clockEl = document.getElementById('clock');
-
-  var view = { dpr: 1, cssS: 1, s: 1, ox: 0, oy: 0 };
-  var sceneTitle = '';
-  var baseItems = [];
-  var pages = [{ objects: [], undoStack: [] }];
-  var currentPage = 0;
-  var sceneReady = false;
-  var sceneLoading = false;
-  var uid = 0;
-
-  var activeTool = 'eraser';
-  var currentShape = 'line';
-  var currentAction = null;
-  var shapeDraft = null;
-  var shapeSnapshot = null;
-  var dragSelection = null;
-  var selectedObj = null;
-
-  var hostEnabled = detectHostEnabled();
-  var active = false;
-  var resumeAt = 0;
-  var accumulated = 0;
-  var lastUpAt = 0;
-  var completed = false;
-  var sessionId = 1;
-
-  function detectHostEnabled() {
-    if (/[?&](game=game1|from=game1)(?:&|#|$)/i.test(location.search)) return true;
-    if (/^#.*(?:game1|eraser1)/i.test(location.hash)) return true;
-    try {
-      if (window.parent && window.parent !== window) return true;
-    } catch (e) {}
-    try {
-      if (/(?:^|\/|\.)game1(?:\.html)?(?:[?#]|$)/i.test(document.referrer || '')) return true;
-    } catch (e) {}
-    return false;
-  }
-
-  function now() { return performance.now(); }
-  function totalMs() {
-    if (completed) return Math.max(accumulated, THRESHOLD);
-    return accumulated + (active ? Math.max(0, now() - resumeAt) : 0);
-  }
-  function makeId() { uid++; return 'obj' + uid; }
-  function curPage() { return pages[currentPage] || pages[0]; }
-
-  function toast(text) {
-    toastEl.textContent = text;
-    toastEl.classList.add('show');
-    clearTimeout(toastEl._t);
-    toastEl._t = setTimeout(function () { toastEl.classList.remove('show'); }, 2000);
-  }
-
-  function post(data) {
-    var msg = Object.assign({ source: 'tx-eraser-plugin' }, data || {});
-    try {
-      if (window.parent && window.parent !== window) window.parent.postMessage(msg, '*');
-    } catch (e) {}
-  }
-
-  function closePopovers(except) {
-    [menuPop, shapePop, morePop, pagePop].forEach(function (el) {
-      if (el && el !== except) el.hidden = true;
-    });
-  }
-
-  function resolveAsset(src) {
-    var clean = String(src || '').split(/[?#]/)[0];
-    var base = clean.split('/').pop() || clean;
-    try { return new URL(base, MANIFEST_URL).href; } catch (e) { return base; }
-  }
-
-  function labelFor(src) {
-    var clean = String(src || '').split(/[?#]/)[0];
-    var base = clean.split('/').pop() || clean;
-    return LABELS[base] || base.replace(/\.[^.]+$/, '');
-  }
-
-  function loadImageOnce(url, timeoutMs) {
-    return new Promise(function (resolve, reject) {
-      var img = new Image();
-      var done = false;
-      var timer = setTimeout(function () {
-        if (done) return;
-        done = true;
-        reject(new Error('timeout: ' + url));
-      }, timeoutMs || 5000);
-      img.onload = function () {
-        if (done) return;
-        done = true;
-        clearTimeout(timer);
-        resolve(img);
-      };
-      img.onerror = function () {
-        if (done) return;
-        done = true;
-        clearTimeout(timer);
-        reject(new Error('load failed: ' + url));
-      };
-      try { img.decoding = 'async'; } catch (e) {}
-      img.src = url;
-    });
-  }
-
-  function loadImageWithRetry(url, maxAttempts) {
-    return new Promise(function (resolve) {
-      var attempt = 0;
-      function tryOnce() {
-        attempt++;
-        var target = url;
-        if (attempt > 1) target += (url.indexOf('?') >= 0 ? '&' : '?') + 'retry=' + attempt;
-        loadImageOnce(target, 5000).then(function (img) { resolve(img); }, function () {
-          if (attempt < maxAttempts) setTimeout(tryOnce, 300);
-          else resolve(null);
-        });
-      }
-      tryOnce();
-    });
-  }
-
-  function cloneObj(o) {
-    var c = Object.assign({}, o);
-    if (o.points) c.points = o.points.map(function (p) { return { x: p.x, y: p.y }; });
-    return c;
-  }
-  function cloneObjects(list) { return (list || []).map(cloneObj); }
-  function snapshotPage() { return cloneObjects(curPage().objects); }
-  function commitUndo(snapshot) {
-    if (!snapshot) return;
-    var pg = curPage();
-    pg.undoStack.push(snapshot);
-    if (pg.undoStack.length > 50) pg.undoStack.shift();
-  }
-
-  /* ---------- 绘制 ---------- */
-  function setStrokeStyle(c, color, width) {
-    c.lineCap = 'round';
-    c.lineJoin = 'round';
-    c.lineWidth = width;
-    c.strokeStyle = color;
-    c.fillStyle = color;
-  }
-
-  function tracePath(c, pts, width) {
-    if (!pts || !pts.length) return;
-    if (pts.length === 1) {
-      c.beginPath();
-      c.arc(pts[0].x, pts[0].y, Math.max(1, width / 2), 0, Math.PI * 2);
-      c.fill();
-      return;
-    }
-    c.beginPath();
-    c.moveTo(pts[0].x, pts[0].y);
-    for (var i = 1; i < pts.length - 1; i++) {
-      var mx = (pts[i].x + pts[i + 1].x) / 2;
-      var my = (pts[i].y + pts[i + 1].y) / 2;
-      c.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
-    }
-    var last = pts[pts.length - 1];
-    c.lineTo(last.x, last.y);
-    c.stroke();
-  }
-
-  function drawShape(c, s) {
-    var x1 = s.x1, y1 = s.y1, x2 = s.x2, y2 = s.y2;
-    c.save();
-    setStrokeStyle(c, s.color || SHAPE_COLOR, s.width || SHAPE_WIDTH);
-    if (s.shape === 'rect') {
-      c.strokeRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
-    } else if (s.shape === 'ellipse') {
-      var cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
-      var rx = Math.abs(x2 - x1) / 2, ry = Math.abs(y2 - y1) / 2;
-      c.beginPath();
-      if (c.ellipse) c.ellipse(cx, cy, Math.max(1, rx), Math.max(1, ry), 0, 0, Math.PI * 2);
-      else c.arc(cx, cy, Math.max(1, Math.max(rx, ry)), 0, Math.PI * 2);
-      c.stroke();
-    } else if (s.shape === 'line') {
-      c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
-    } else if (s.shape === 'arrow') {
-      c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
-      var ang = Math.atan2(y2 - y1, x2 - x1);
-      var head = 24;
-      c.beginPath();
-      c.moveTo(x2, y2);
-      c.lineTo(x2 - head * Math.cos(ang - 0.45), y2 - head * Math.sin(ang - 0.45));
-      c.moveTo(x2, y2);
-      c.lineTo(x2 - head * Math.cos(ang + 0.45), y2 - head * Math.sin(ang + 0.45));
-      c.stroke();
-    } else if (s.shape === 'triangle') {
-      c.beginPath();
-      c.moveTo((x1 + x2) / 2, Math.min(y1, y2));
-      c.lineTo(Math.max(x1, x2), Math.max(y1, y2));
-      c.lineTo(Math.min(x1, x2), Math.max(y1, y2));
-      c.closePath();
-      c.stroke();
-    }
-    c.restore();
-  }
-
-  function textFont(o) {
-    const size = o.size || 50;
-    return size + 'px "Kaiti","STKaiti","KaiTi","KaiTi_GB2312","楷体",cursive';
-  }
-  function textLines(o) { return String(o.text || '').split('\n'); }
-  function textBBox(o) {
-    var lines = textLines(o);
-    var size = o.size || 50;
-    mctx.save();
-    mctx.font = textFont(o);
-    var maxW = 0;
-    for (var i = 0; i < lines.length; i++) {
-      maxW = Math.max(maxW, mctx.measureText(lines[i] || ' ').width || 0);
-    }
-    mctx.restore();
-    var w = Math.max(60, maxW + 28);
-    var h = Math.max(size * 1.4, lines.length * size * 1.35 + 12);
-    return { x: o.x - w / 2, y: o.y - h / 2, w: w, h: h };
-  }
-
-  function drawText(c, o) {
-    var lines = textLines(o);
-    var size = o.size || 50;
-    var lh = size * 1.35;
-    c.save();
-    c.fillStyle = o.color || TEXT_COLOR;
-    c.font = textFont(o);
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    var startY = o.y - (lines.length - 1) * lh / 2;
-    for (var i = 0; i < lines.length; i++) {
-      c.fillText(lines[i], o.x, startY + i * lh);
-    }
-    c.restore();
-  }
-
-  function drawObject(c, o) {
-    if (!o) return;
-    if (o.type === 'image') {
-      if (!o.img) return;
-      try { c.save(); c.drawImage(o.img, o.x, o.y, o.w, o.h); c.restore(); } catch (e) {}
-    } else if (o.type === 'pen') {
-      c.save();
-      setStrokeStyle(c, o.color || PEN_COLOR, o.width || PEN_WIDTH);
-      tracePath(c, o.points, o.width || PEN_WIDTH);
-      c.restore();
-    } else if (o.type === 'shape') {
-      drawShape(c, o);
-    } else if (o.type === 'text') {
-      drawText(c, o);
-    } else if (o.type === 'eraser') {
-      c.save();
-      c.globalCompositeOperation = 'destination-out';
-      setStrokeStyle(c, '#000', o.width || ERASER_WIDTH);
-      tracePath(c, o.points, o.width || ERASER_WIDTH);
-      c.restore();
-    }
-  }
-
-  function getBounds(o) {
-    if (!o) return { x: 0, y: 0, w: 0, h: 0 };
-    if (o.type === 'image') return { x: o.x, y: o.y, w: o.w, h: o.h };
-    if (o.type === 'text') return textBBox(o);
-    if (o.type === 'pen' || o.type === 'eraser') {
-      var xs = [], ys = [];
-      for (var i = 0; i < o.points.length; i++) { xs.push(o.points[i].x); ys.push(o.points[i].y); }
-      var pad = (o.width || 6) / 2 + 4;
-      var x = Math.min.apply(null, xs) - pad, y = Math.min.apply(null, ys) - pad;
-      return { x: x, y: y, w: Math.max.apply(null, xs) - Math.min.apply(null, xs) + pad * 2,
-        h: Math.max.apply(null, ys) - Math.min.apply(null, ys) + pad * 2 };
-    }
-    if (o.type === 'shape') {
-      var padS = (o.width || SHAPE_WIDTH) + 10;
-      return {
-        x: Math.min(o.x1, o.x2) - padS, y: Math.min(o.y1, o.y2) - padS,
-        w: Math.abs(o.x2 - o.x1) + padS * 2, h: Math.abs(o.y2 - o.y1) + padS * 2
-      };
-    }
-    return { x: 0, y: 0, w: 0, h: 0 };
-  }
-
-  function drawSelection(c, o) {
-    var b = getBounds(o);
-    c.save();
-    c.strokeStyle = '#2eb872';
-    c.lineWidth = Math.max(2, 3 / Math.max(0.25, view.cssS));
-    c.setLineDash([9 / Math.max(0.25, view.cssS), 6 / Math.max(0.25, view.cssS)]);
-    c.strokeRect(b.x - 8, b.y - 8, b.w + 16, b.h + 16);
-    c.restore();
-  }
-
-  function redrawAll() {
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.setTransform(view.s, 0, 0, view.s, view.ox, view.oy);
-    var objs = curPage().objects;
-    for (var i = 0; i < objs.length; i++) drawObject(ctx, objs[i]);
-    if (shapeDraft) drawShape(ctx, shapeDraft);
-    if (activeTool === 'select' && selectedObj && objs.indexOf(selectedObj) >= 0) {
-      drawSelection(ctx, selectedObj);
-    }
-  }
-
-  function resizeCanvas() {
-    var cssW = Math.max(1, window.innerWidth);
-    var cssH = Math.max(1, window.innerHeight);
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var w = Math.max(1, Math.round(cssW * dpr));
-    var h = Math.max(1, Math.round(cssH * dpr));
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-    }
-    var cssS = Math.min(cssW / BASE_W, cssH / BASE_H);
-    var cssOx = (cssW - BASE_W * cssS) / 2;
-    var cssOy = (cssH - BASE_H * cssS) / 2;
-    view = { dpr: dpr, cssS: cssS, s: cssS * dpr, ox: cssOx * dpr, oy: cssOy * dpr };
-    redrawAll();
-  }
-
-  /* ---------- 场景加载 ---------- */
-  function fetchManifest() {
-    return new Promise(function (resolve, reject) {
-      var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      var timer = setTimeout(function () {
-        if (ctrl) { try { ctrl.abort(); } catch (e) {} }
-        reject(new Error('manifest timeout'));
-      }, 8000);
-      var opts = { cache: 'no-store' };
-      if (ctrl) opts.signal = ctrl.signal;
-      fetch(MANIFEST_URL, opts).then(function (r) {
-        if (!r.ok) throw new Error('manifest HTTP ' + r.status);
-        return r.json();
-      }).then(function (data) {
-        clearTimeout(timer);
-        resolve(data);
-      }, function (err) {
-        clearTimeout(timer);
-        reject(err);
-      });
-    });
-  }
-
-  function loadScene() {
-    if (sceneLoading) return;
-    sceneLoading = true;
-    loadFailEl.hidden = true;
-    loadingEl.hidden = false;
-    fetchManifest().then(function (man) {
-      var items = Array.isArray(man.items) ? man.items : [];
-      if (!items.length) throw new Error('empty manifest');
-      sceneTitle = man.title || '外传1 · 擦黑板（九年级上册）';
-      resizeCanvas();
-      loadingEl.hidden = true;
-      sceneReady = true;
-      sceneLoading = false;
-      items.forEach(function (it, order) {
-        loadImageWithRetry(resolveAsset(it.src), 3).then(function (img) {
-          if (!img) return;
-          var w = Number(it.w) || 200;
-          var h = Number(it.h) || (w * (img.naturalHeight || 1) / (img.naturalWidth || 1)) || 200;
-          var obj = {
-            id: makeId(), type: 'image', img: img, order: order,
-            x: Number(it.x) || 0, y: Number(it.y) || 0, w: w, h: h,
-            label: labelFor(it.src)
-          };
-          baseItems.push(obj);
-          if (pages[0]) {
-            pages[0].objects.unshift(cloneObj(obj));
-            for (var i = 0; i < pages[0].undoStack.length; i++) {
-              pages[0].undoStack[i].unshift(cloneObj(obj));
-            }
-          }
-          redrawAll();
-        });
-      });
-    }).catch(function (err) {
-      sceneLoading = false;
-      sceneReady = false;
-      loadingEl.hidden = true;
-      loadFailEl.hidden = false;
-      try { console.warn('[eraser1]', err); } catch (e) {}
-    });
-  }
-
-  /* ---------- 坐标与光标 ---------- */
-  function boardPoint(e) {
-    var r = canvas.getBoundingClientRect();
-    var px = (e.clientX - r.left) * (canvas.width / Math.max(1, r.width));
-    var py = (e.clientY - r.top) * (canvas.height / Math.max(1, r.height));
-    return { x: (px - view.ox) / view.s, y: (py - view.oy) / view.s };
-  }
-
-  function updateCursor(e) {
-    if (activeTool !== 'eraser') { cursorEl.style.display = 'none'; return; }
-    if (!e || e.pointerType === 'touch') { cursorEl.style.display = 'none'; return; }
-    var size = Math.max(18, ERASER_WIDTH * view.cssS);
-    cursorEl.style.width = size + 'px';
-    cursorEl.style.height = size + 'px';
-    cursorEl.style.left = e.clientX + 'px';
-    cursorEl.style.top = e.clientY + 'px';
-    cursorEl.style.display = 'block';
-  }
-  function hideCursor() { cursorEl.style.display = 'none'; }
-  function updateCanvasCursor() {
-    if (activeTool === 'eraser') canvas.style.cursor = 'none';
-    else if (activeTool === 'select') canvas.style.cursor = 'default';
-    else canvas.style.cursor = 'crosshair';
-  }
-
-  /* ---------- 增量绘制 ---------- */
-  function eraseDot(pt, width) {
-    ctx.save();
-    ctx.setTransform(view.s, 0, 0, view.s, view.ox, view.oy);
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.fillStyle = '#000';
-    ctx.beginPath();
-    ctx.arc(pt.x, pt.y, width / 2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-  function eraseSegment(from, to, width) {
-    ctx.save();
-    ctx.setTransform(view.s, 0, 0, view.s, view.ox, view.oy);
-    ctx.globalCompositeOperation = 'destination-out';
-    setStrokeStyle(ctx, '#000', width);
-    ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(to.x, to.y); ctx.stroke();
-    ctx.restore();
-  }
-  function penDot(pt, color, width) {
-    ctx.save();
-    ctx.setTransform(view.s, 0, 0, view.s, view.ox, view.oy);
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(pt.x, pt.y, width / 2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-  function penSegment(from, to, color, width) {
-    ctx.save();
-    ctx.setTransform(view.s, 0, 0, view.s, view.ox, view.oy);
-    ctx.globalCompositeOperation = 'source-over';
-    setStrokeStyle(ctx, color, width);
-    ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(to.x, to.y); ctx.stroke();
-    ctx.restore();
-  }
-
-  /* ---------- 工具与计时 ---------- */
-  function setTool(tool) {
-    if (['pen', 'eraser', 'select', 'shape'].indexOf(tool) < 0) return;
-    updateCursor(null);
-    activeTool = tool;
-    closePopovers();
-    selectedObj = null;
-    dragSelection = null;
-    shapeDraft = null;
-    currentAction = null;
-    var btns = toolDock.querySelectorAll('.dock-btn');
-    for (var i = 0; i < btns.length; i++) {
-      var t = btns[i].getAttribute('data-tool');
-      var isActive = (t === activeTool);
-      btns[i].classList.toggle('active', isActive);
-      btns[i].setAttribute('aria-pressed', isActive ? 'true' : 'false');
-    }
-    updateCanvasCursor();
-    redrawAll();
-    if (hostEnabled && !completed) resetEraseRun();
-    if (tool === 'pen') toast('画笔已选中，按住并移动书写');
-    else if (tool === 'eraser') toast('橡皮已选中，按住并移动擦除');
-    else if (tool === 'select') toast('选择工具：点击对象后可拖动，Delete 键删除');
-    else if (tool === 'shape') {
-      shapePop.hidden = false;
-      toast('选择形状后在黑板上拖动绘制');
-    }
-  }
-
-  function resetEraseRun() {
-    active = false;
-    resumeAt = 0;
-    accumulated = 0;
-    lastUpAt = 0;
-    sessionId++;
-  }
-
-  function setActive(on) {
-    if (!hostEnabled || completed) return;
-    on = !!on;
-    if (on === active) return;
-    var t = now();
-    if (on) {
-      if (accumulated > 0 && lastUpAt && t - lastUpAt > GRACE) {
-        accumulated = 0;
-        lastUpAt = 0;
-        sessionId++;
-      }
-      active = true;
-      resumeAt = t;
-      lastUpAt = 0;
-    } else {
-      if (active) accumulated += Math.max(0, t - resumeAt);
-      active = false;
-      resumeAt = 0;
-      lastUpAt = t;
-      if (accumulated >= THRESHOLD) complete();
-    }
-  }
-
-  function complete() {
-    if (completed) return;
-    completed = true;
-    accumulated = THRESHOLD;
-    active = false;
-    resumeAt = 0;
-    lastUpAt = now();
-    var payload = { durationMs: THRESHOLD, thresholdMs: THRESHOLD };
-    post(Object.assign({ type: 'complete', event: 'eraser-continuous-complete' }, payload));
-    try {
-      window.dispatchEvent(new CustomEvent('tx-eraser-plugin-complete', { detail: payload }));
-    } catch (e) {}
-    var cb = window.TXGame1EraserPlugin && window.TXGame1EraserPlugin.onComplete;
-    if (typeof cb === 'function') { try { cb(payload); } catch (e) {} }
-  }
-
-  /* ---------- 选择与命中 ---------- */
-  function distToSegment(p, a, b) {
-    var vx = b.x - a.x, vy = b.y - a.y;
-    var wx = p.x - a.x, wy = p.y - a.y;
-    var len2 = vx * vx + vy * vy;
-    var t = len2 > 0 ? Math.max(0, Math.min(1, (wx * vx + wy * vy) / len2)) : 0;
-    var dx = p.x - (a.x + t * vx), dy = p.y - (a.y + t * vy);
-    return Math.sqrt(dx * dx + dy * dy);
-  }
-
-  function hitObject(o, pt) {
-    if (!o || o.type === 'eraser') return false;
-    if (o.type === 'image') {
-      return pt.x >= o.x - 4 && pt.x <= o.x + o.w + 4 && pt.y >= o.y - 4 && pt.y <= o.y + o.h + 4;
-    }
-    if (o.type === 'text') {
-      var b = textBBox(o);
-      return pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h;
-    }
-    if (o.type === 'pen') {
-      var th = Math.max(12, (o.width || PEN_WIDTH) + 8);
-      if (o.points.length === 1) {
-        var dx0 = pt.x - o.points[0].x, dy0 = pt.y - o.points[0].y;
-        return dx0 * dx0 + dy0 * dy0 <= th * th;
-      }
-      for (var i = 1; i < o.points.length; i++) {
-        if (distToSegment(pt, o.points[i - 1], o.points[i]) <= th) return true;
-      }
-      return false;
-    }
-    if (o.type === 'shape') {
-      var bs = getBounds(o);
-      return pt.x >= bs.x && pt.x <= bs.x + bs.w && pt.y >= bs.y && pt.y <= bs.y + bs.h;
-    }
-    return false;
-  }
-
-  function pickObject(pt) {
-    var objs = curPage().objects;
-    for (var i = objs.length - 1; i >= 0; i--) {
-      if (hitObject(objs[i], pt)) return objs[i];
-    }
-    return null;
-  }
-
-  function translateObject(o, dx, dy) {
-    if (o.type === 'image' || o.type === 'text') {
-      o.x += dx; o.y += dy;
-    } else if (o.type === 'pen' || o.type === 'eraser') {
-      for (var i = 0; i < o.points.length; i++) { o.points[i].x += dx; o.points[i].y += dy; }
-    } else if (o.type === 'shape') {
-      o.x1 += dx; o.y1 += dy; o.x2 += dx; o.y2 += dy;
-    }
-  }
-
-  /* ---------- 指针事件 ---------- */
-  function onPointerDown(e) {
-    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
-    e.preventDefault();
-    if (!sceneReady || completed) return;
-    closePopovers();
-    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-    var pt = boardPoint(e);
-    var pg = curPage();
-
-    if (activeTool === 'eraser') {
-      var eSnap = snapshotPage();
-      var eObj = { id: makeId(), type: 'eraser', points: [pt], width: ERASER_WIDTH };
-      pg.objects.push(eObj);
-      currentAction = { kind: 'eraser', obj: eObj, snapshot: eSnap };
-      eraseDot(pt, ERASER_WIDTH);
-      updateCursor(e);
-      setActive(true);
-    } else if (activeTool === 'pen') {
-      var pSnap = snapshotPage();
-      var pObj = { id: makeId(), type: 'pen', points: [pt], width: PEN_WIDTH, color: PEN_COLOR };
-      pg.objects.push(pObj);
-      currentAction = { kind: 'pen', obj: pObj, snapshot: pSnap };
-      penDot(pt, PEN_COLOR, PEN_WIDTH);
-      hideCursor();
-    } else if (activeTool === 'shape') {
-      shapeSnapshot = snapshotPage();
-      shapeDraft = {
-        id: makeId(), type: 'shape', shape: currentShape,
-        x1: pt.x, y1: pt.y, x2: pt.x, y2: pt.y, color: SHAPE_COLOR, width: SHAPE_WIDTH
-      };
-      hideCursor();
-    } else if (activeTool === 'select') {
-      var hit = pickObject(pt);
-      if (hit) {
-        selectedObj = hit;
-        dragSelection = { obj: hit, last: pt, snapshot: snapshotPage(), moved: false };
-      } else {
-        selectedObj = null;
-        dragSelection = null;
-      }
-      redrawAll();
-    }
-  }
-
-  function onPointerMove(e) {
-    if (activeTool === 'eraser') updateCursor(e);
-    else hideCursor();
-
-    if (currentAction) {
-      var pt = boardPoint(e);
-      var obj = currentAction.obj;
-      var prev = obj.points[obj.points.length - 1];
-      if (!prev) return;
-      var dx = pt.x - prev.x, dy = pt.y - prev.y;
-      if (dx * dx + dy * dy < 0.15) return;
-      if (currentAction.kind === 'eraser') {
-        eraseSegment(prev, pt, obj.width);
-      } else if (currentAction.kind === 'pen') {
-        penSegment(prev, pt, obj.color, obj.width);
-      }
-      obj.points.push(pt);
-      return;
-    }
-
-    if (shapeDraft) {
-      var sp = boardPoint(e);
-      shapeDraft.x2 = sp.x;
-      shapeDraft.y2 = sp.y;
-      redrawAll();
-      return;
-    }
-
-    if (dragSelection) {
-      var dp = boardPoint(e);
-      var ddx = dp.x - dragSelection.last.x;
-      var ddy = dp.y - dragSelection.last.y;
-      if (Math.abs(ddx) + Math.abs(ddy) < 0.2) return;
-      translateObject(dragSelection.obj, ddx, ddy);
-      dragSelection.last = dp;
-      dragSelection.moved = true;
-      redrawAll();
-    }
-  }
-
-  function finishStroke(e) {
-    var changed = false;
-    if (currentAction) {
-      var ca = currentAction;
-      currentAction = null;
-      commitUndo(ca.snapshot);
-      if (ca.kind === 'eraser') setActive(false);
-      changed = true;
-    }
-    if (shapeDraft) {
-      var s = shapeDraft;
-      shapeDraft = null;
-      var dx = s.x2 - s.x1, dy = s.y2 - s.y1;
-      if (Math.sqrt(dx * dx + dy * dy) >= 6) {
-        curPage().objects.push(s);
-        commitUndo(shapeSnapshot);
-      }
-      shapeSnapshot = null;
-      changed = true;
-    }
-    if (dragSelection) {
-      var ds = dragSelection;
-      dragSelection = null;
-      if (ds.moved) commitUndo(ds.snapshot);
-      changed = true;
-    }
-    if (e) {
-      try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
-    }
-    if (e && e.pointerType === 'touch') hideCursor();
-    if (changed) redrawAll();
-  }
-
-  function cancelActiveGesture() {
-    if (currentAction) {
-      var ca = currentAction;
-      currentAction = null;
-      commitUndo(ca.snapshot);
-      if (ca.kind === 'eraser') setActive(false);
-    }
-    shapeDraft = null;
-    shapeSnapshot = null;
-    dragSelection = null;
-    redrawAll();
-  }
-
-  /* ---------- 撤销 ---------- */
-  function undoLast() {
-    if (completed) return;
-    closePopovers();
-    cancelActiveGesture();
-    selectedObj = null;
-    var pg = curPage();
-    if (!pg.undoStack.length) { toast('没有可撤销的操作'); return; }
-    pg.objects = pg.undoStack.pop();
-    redrawAll();
-    if (hostEnabled) resetEraseRun();
-    toast('已撤销上一步');
-  }
-
-  /* ---------- 页面管理 ---------- */
-  function updatePageUI() {
-    var total = pages.length;
-    pageIndEl.textContent = (currentPage + 1) + '/' + total;
-    prevPageBtn.disabled = currentPage <= 0;
-    nextPageBtn.disabled = currentPage >= total - 1;
-    pageList.innerHTML = '';
-    for (var i = 0; i < total; i++) {
-      (function (idx) {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'page-item' + (idx === currentPage ? ' active' : '');
-        var left = document.createElement('span');
-        left.textContent = '第 ' + (idx + 1) + ' 页';
-        var right = document.createElement('span');
-        right.textContent = idx === currentPage ? '当前' : (pages[idx].objects.filter(function (o) { return o.type !== 'eraser'; }).length + ' 项');
-        btn.appendChild(left); btn.appendChild(right);
-        btn.addEventListener('click', function () { goPage(idx); });
-        pageList.appendChild(btn);
-      })(i);
-    }
-  }
-
-  function goPage(idx) {
-    if (idx < 0 || idx >= pages.length || idx === currentPage) { closePopovers(); return; }
-    cancelActiveGesture();
-    currentPage = idx;
-    selectedObj = null;
-    closePopovers();
-    redrawAll();
-    updatePageUI();
-    if (hostEnabled) resetEraseRun();
-  }
-
-  function addPage() {
-    if (completed) return;
-    cancelActiveGesture();
-    closePopovers();
-    pages.push({ objects: [], undoStack: [] });
-    currentPage = pages.length - 1;
-    selectedObj = null;
-    redrawAll();
-    updatePageUI();
-    if (hostEnabled) resetEraseRun();
-    toast('已添加第 ' + pages.length + ' 页');
-  }
-
-  function deleteCurrentPage() {
-    if (pages.length <= 1) { toast('至少保留一页'); return; }
-    cancelActiveGesture();
-    pages.splice(currentPage, 1);
-    if (currentPage >= pages.length) currentPage = pages.length - 1;
-    selectedObj = null;
-    closePopovers();
-    redrawAll();
-    updatePageUI();
-    toast('已删除该页');
-  }
-
-  function resetBoard(silent) {
-    cancelActiveGesture();
-    pages = [{ objects: cloneObjects(baseItems), undoStack: [] }];
-    currentPage = 0;
-    selectedObj = null;
-    resetEraseRun();
-    closePopovers();
-    completed = false;
-    redrawAll();
-    updatePageUI();
-    if (!silent) toast('白板已重置');
-    post({ type: 'reset' });
-  }
-
-  /* ---------- 导出与拍照 ---------- */
-  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
-  function stamp() {
-    var d = new Date();
-    return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' +
-      pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds());
-  }
-  function downloadSnapshot(prefix) {
-    try {
-      var tmp = document.createElement('canvas');
-      tmp.width = canvas.width;
-      tmp.height = canvas.height;
-      var tc = tmp.getContext('2d');
-      tc.fillStyle = '#0F261E';
-      tc.fillRect(0, 0, tmp.width, tmp.height);
-      tc.drawImage(canvas, 0, 0);
-      var a = document.createElement('a');
-      a.download = (prefix || '擦黑板-白板') + '-' + stamp() + '.png';
-      a.href = tmp.toDataURL('image/png');
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function () { a.remove(); }, 200);
-      toast(prefix === '擦黑板-拍照' ? '已拍照保存' : '已保存板书截图');
-    } catch (e) {
-      toast('保存截图失败');
-    }
-  }
-
-  function toggleFullscreen() {
-    try {
-      if (!document.fullscreenElement) {
-        var p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
-        if (p && p.catch) p.catch(function () { toast('当前浏览器不允许进入全屏'); });
-      } else if (document.exitFullscreen) {
-        document.exitFullscreen();
-      }
-    } catch (e) { toast('当前浏览器不支持全屏'); }
-  }
-
-  /* ---------- 文字与图片 ---------- */
-  function openTextModal() {
-    closePopovers();
-    textInput.value = '';
-    textModal.hidden = false;
-    setTimeout(function () { try { textInput.focus(); } catch (e) {} }, 50);
-  }
-  function confirmAddText() {
-    var txt = String(textInput.value || '').replace(/\s+$/, '');
-    if (!txt) { toast('请输入文字内容'); return; }
-    var size = Number(textSize.value) || 50;
-    var before = snapshotPage();
-    var obj = {
-      id: makeId(), type: 'text', text: txt,
-      x: BASE_W / 2, y: BASE_H / 2, size: size, color: TEXT_COLOR
-    };
-    curPage().objects.push(obj);
-    commitUndo(before);
-    selectedObj = obj;
-    textModal.hidden = true;
-    redrawAll();
-    if (hostEnabled) resetEraseRun();
-    toast('文字已添加，可用「选择」工具拖动或删除');
-  }
-  function insertImageFile(file) {
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function () {
-      var img = new Image();
-      img.onload = function () {
-        var before = snapshotPage();
-        var maxW = 520, maxH = 380;
-        var ratio = Math.min(maxW / (img.naturalWidth || 1), maxH / (img.naturalHeight || 1), 1);
-        var w = (img.naturalWidth || 200) * ratio;
-        var h = (img.naturalHeight || 200) * ratio;
-        var obj = {
-          id: makeId(), type: 'image', img: img,
-          x: (BASE_W - w) / 2, y: (BASE_H - h) / 2, w: w, h: h, label: '插入的图片'
-        };
-        curPage().objects.push(obj);
-        commitUndo(before);
-        selectedObj = obj;
-        redrawAll();
-        if (hostEnabled) resetEraseRun();
-        toast('图片已插入，可用「选择」工具拖动');
-      };
-      img.onerror = function () { toast('图片读取失败'); };
-      img.src = reader.result;
-    };
-    reader.onerror = function () { toast('图片读取失败'); };
-    reader.readAsDataURL(file);
-  }
-
-  /* ---------- AI 总结 ---------- */
-  function buildSummary() {
-    var pg = curPage();
-    var imgObjs = [], texts = [], pen = 0, shape = 0, eraser = 0;
-    for (var i = 0; i < pg.objects.length; i++) {
-      var o = pg.objects[i];
-      if (o.type === 'image') { if (o.label) imgObjs.push(o); }
-      else if (o.type === 'text') texts.push(String(o.text).replace(/\n/g, ' / '));
-      else if (o.type === 'pen') pen++;
-      else if (o.type === 'shape') shape++;
-      else if (o.type === 'eraser') eraser++;
-    }
-    imgObjs.sort(function (a, b) {
-      var ao = typeof a.order === 'number' ? a.order : 9999;
-      var bo = typeof b.order === 'number' ? b.order : 9999;
-      return ao - bo;
-    });
-    var imgs = imgObjs.map(function (o) { return o.label; });
-    var lines = [];
-    lines.push('白板场景：' + (sceneTitle || '外传1 · 擦黑板（九年级上册）'));
-    lines.push('当前页面：第 ' + (currentPage + 1) + ' / ' + pages.length + ' 页');
-    lines.push('');
-    lines.push('一、本页板书与图片（' + imgs.length + ' 项）');
-    if (imgs.length) {
-      for (var j = 0; j < imgs.length; j++) lines.push((j + 1) + '. ' + imgs[j]);
-    } else {
-      lines.push('（本页暂无板书或图片）');
-    }
-    lines.push('');
-    lines.push('二、本页手写内容');
-    lines.push('手写笔迹：' + pen + ' 条；形状：' + shape + ' 个；橡皮擦除：' + eraser + ' 次');
-    if (texts.length) {
-      lines.push('文字内容：');
-      for (var k = 0; k < texts.length; k++) lines.push('· ' + texts[k]);
-    } else {
-      lines.push('文字内容：暂无');
-    }
-    lines.push('');
-    lines.push('三、使用提示');
-    lines.push('· 橡皮：按住并移动擦除；连续使用满 60 秒会触发后续剧情（仅从 game1 打开时计时）。');
-    lines.push('· 画笔/形状/选择：可书写、绘制图形、拖动或删除对象；撤销可回退上一步。');
-    return lines.join('\n');
-  }
-  function openAiSummary() {
-    closePopovers();
-    aiSummary.textContent = buildSummary();
-    aiModal.hidden = false;
-  }
-  function copyAiSummary() {
-    var text = aiSummary.textContent || '';
-    function fallback() {
-      try {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        document.execCommand('copy');
-        ta.remove();
-        toast('已复制总结');
-      } catch (e) { toast('复制失败，请手动选择文字'); }
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { toast('已复制总结'); }, fallback);
-    } else fallback();
-  }
-
-  /* ---------- 时钟与界面事件 ---------- */
-  function tickClock() {
-    var d = new Date();
-    clockEl.textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
-  }
-
-  setInterval(function () {
-    if (!hostEnabled || completed) return;
-    var t = now();
-    if (!active && accumulated > 0 && lastUpAt && t - lastUpAt > GRACE) {
-      accumulated = 0;
-      lastUpAt = 0;
-      sessionId++;
-      return;
-    }
-    if (active && totalMs() >= THRESHOLD) complete();
-  }, 100);
-  setInterval(tickClock, 1000);
-  tickClock();
-
-  canvas.addEventListener('pointerdown', onPointerDown);
-  canvas.addEventListener('pointermove', onPointerMove);
-  canvas.addEventListener('pointerup', finishStroke);
-  canvas.addEventListener('pointercancel', finishStroke);
-  canvas.addEventListener('pointerleave', function () {
-    if (!currentAction && !shapeDraft && !dragSelection) hideCursor();
-  });
-  canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-
-  toolDock.addEventListener('click', function (e) {
-    var btn = e.target.closest('.dock-btn');
-    if (!btn) return;
-    var tool = btn.getAttribute('data-tool');
-    if (tool === 'undo') { undoLast(); return; }
-    if (tool === 'more') {
-      var show = morePop.hidden;
-      closePopovers();
-      morePop.hidden = !show;
-      return;
-    }
-    if (tool === 'ai') { openAiSummary(); return; }
-    if (tool === 'shape') {
-      var already = (activeTool === 'shape');
-      setTool('shape');
-      shapePop.hidden = already ? !already : false;
-      if (shapePop.hidden && already) { /* toggle closed */ }
-      return;
-    }
-    setTool(tool);
-  });
-
-  shapePop.addEventListener('click', function (e) {
-    var btn = e.target.closest('.shape-opt');
-    if (!btn) return;
-    currentShape = btn.getAttribute('data-shape');
-    var opts = shapePop.querySelectorAll('.shape-opt');
-    for (var i = 0; i < opts.length; i++) opts[i].classList.toggle('active', opts[i] === btn);
-    shapePop.hidden = true;
-    if (activeTool !== 'shape') {
-      setTool('shape');
-      shapePop.hidden = true;
-    }
-    toast('形状已选中：' + btn.textContent.trim() + '，拖动绘制');
-  });
-
-  menuBtn.addEventListener('click', function (e) {
-    e.stopPropagation();
-    var show = menuPop.hidden;
-    closePopovers();
-    menuPop.hidden = !show;
-  });
-  resetBtn.addEventListener('click', function () { closePopovers(); resetBoard(false); });
-  fullscreenBtn.addEventListener('click', function () { closePopovers(); toggleFullscreen(); });
-  menuDownloadBtn.addEventListener('click', function () { closePopovers(); downloadSnapshot('擦黑板-白板'); });
-  document.addEventListener('fullscreenchange', function () {
-    fullscreenBtn.textContent = document.fullscreenElement ? '退出全屏' : '全屏显示';
-  });
-
-  downloadBtn.addEventListener('click', function () { downloadSnapshot('擦黑板-白板'); });
-  cameraBtn.addEventListener('click', function () { downloadSnapshot('擦黑板-拍照'); });
-
-  addTextBtn.addEventListener('click', openTextModal);
-  insertImageBtn.addEventListener('click', function () { closePopovers(); imageInput.click(); });
-  saveShotBtn.addEventListener('click', function () { closePopovers(); downloadSnapshot('擦黑板-白板'); });
-  clearAllBtn.addEventListener('click', function () { closePopovers(); resetBoard(false); });
-  imageInput.addEventListener('change', function () {
-    if (imageInput.files && imageInput.files[0]) insertImageFile(imageInput.files[0]);
-    imageInput.value = '';
-  });
-
-  addPageBtn.addEventListener('click', function () { addPage(); });
-  prevPageBtn.addEventListener('click', function () { if (currentPage > 0) goPage(currentPage - 1); });
-  nextPageBtn.addEventListener('click', function () { if (currentPage < pages.length - 1) goPage(currentPage + 1); });
-  listPageBtn.addEventListener('click', function (e) {
-    e.stopPropagation();
-    var show = pagePop.hidden;
-    closePopovers();
-    pagePop.hidden = !show;
-    updatePageUI();
-  });
-  deletePageBtn.addEventListener('click', deleteCurrentPage);
-
-  document.addEventListener('pointerdown', function (e) {
-    if (e.target.closest && e.target.closest('.popover')) return;
-    if (e.target.closest && e.target.closest('#moreTool, #shapeTool, #menuBtn, #listPageBtn')) return;
-    closePopovers();
-  });
-
-  confirmTextBtn.addEventListener('click', confirmAddText);
-  cancelTextBtn.addEventListener('click', function () { textModal.hidden = true; });
-  textInput.addEventListener('keydown', function (e) {
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') confirmAddText();
-  });
-  closeAiBtn.addEventListener('click', function () { aiModal.hidden = true; });
-  copySummaryBtn.addEventListener('click', copyAiSummary);
-
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') {
-      closePopovers();
-      if (!textModal.hidden) textModal.hidden = true;
-      if (!aiModal.hidden) aiModal.hidden = true;
-      return;
-    }
-    if (textModal.hidden === false || aiModal.hidden === false) return;
-    if (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
-    if (completed) return;
-    if ((e.key === 'Delete' || e.key === 'Backspace') && activeTool === 'select' && selectedObj) {
-      e.preventDefault();
-      var snap = snapshotPage();
-      var objs = curPage().objects;
-      var idx = objs.indexOf(selectedObj);
-      if (idx >= 0) {
-        objs.splice(idx, 1);
-        commitUndo(snap);
-        selectedObj = null;
-        redrawAll();
-        if (hostEnabled) resetEraseRun();
-        toast('已删除选中对象');
-      }
-      return;
-    }
-    if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) {
-      e.preventDefault();
-      undoLast();
-    }
-  });
-
-  retryLoad.addEventListener('click', function () { loadScene(); });
-
-  window.addEventListener('message', function (e) {
-    var data = e.data || {};
-    if (data.source === 'game1-eraser-host' && (data.type === 'enable' || data.type === 'init')) {
-      enableFromGame1();
-      return;
-    }
-    if (data.source !== 'tx-eraser-plugin-host') return;
-    if (data.type === 'enable' || data.type === 'init') { enableFromGame1(); return; }
-    if (data.type === 'reset') { resetBoard(true); return; }
-    if (data.type === 'open') { resetBoard(true); return; }
-  });
-
-  window.addEventListener('resize', resizeCanvas);
-  window.addEventListener('orientationchange', function () { setTimeout(resizeCanvas, 150); });
-  window.addEventListener('blur', function () { cancelActiveGesture(); });
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) cancelActiveGesture();
-  });
-
-  function enableFromGame1() {
-    var was = hostEnabled;
-    hostEnabled = true;
-    if (!was) resetEraseRun();
-    post({ type: 'enabled' });
-    return true;
-  }
-
-  window.TXGame1EraserPlugin = {
-    enableFromGame1: enableFromGame1,
-    stop: function () {
-      cancelActiveGesture();
-      hostEnabled = false;
-      resetEraseRun();
-    },
-    start: function () { return true; },
-    reset: function () { resetBoard(true); },
-    getState: function () {
-      return {
-        enabled: hostEnabled,
-        connected: sceneReady,
-        completed: completed,
-        active: !!active,
-        continuousMs: Math.round(totalMs()),
-        thresholdMs: THRESHOLD,
-        tool: activeTool,
-        page: currentPage + 1,
-        pages: pages.length
-      };
-    },
-    onComplete: null
-  };
-
-  updatePageUI();
-  resizeCanvas();
-  loadScene();
-  post({ type: 'ready', enabled: hostEnabled });
-
-  if (!hostEnabled) {
-    setTimeout(function () { toast('快捷白板网页版：所有工具均可用'); }, 400);
-  }
-})();
+/* PDF.js 的 worker 也要走本地，离线打开 PDF 才不会卡住 */
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "vendor/pdf.worker.min.js";
 </script>
+<script src="vendor/three.min.js"></script>
+<script>
+window.MathJax = { tex:{ inlineMath:[['$','$'],['\\(','\\)']] }, svg:{ fontCache:'none' }, startup:{ typeset:false } };
+</script>
+<script src="vendor/mathjax-tex-svg.js"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/features/ppt-ext.js"></script>
+<script src="js/features/icons.js"></script>
+<script src="js/features/tiles.js"></script>
+<script src="js/features/timer.js"></script>
+<script src="js/features/board-in-board.js"></script>
+<script src="js/features/picker.js"></script>
+<script src="js/features/ai-cfg.js"></script>
+<script src="js/features/about.js"></script>
+<script src="js/features/update.js"></script>
+<script src="js/features/integrity.js"></script>
+<script src="js/features/video-stage.js"></script>
+<script src="js/features/tts.js"></script>
+<script src="js/features/subject-core.js"></script>
+<script src="js/features/subjects-lang.js"></script>
+<script src="js/features/subjects-math.js"></script>
+<script src="js/features/subjects-sci.js"></script>
+<script src="js/features/subjects-dict.js"></script>
+<script src="js/features/mindmap.js"></script>
+<script src="js/features/piano.js"></script>
+<script src="js/eraser-plugin.js"></script>
 </body>
 </html>
