@@ -5,8 +5,8 @@
   "downloadPage": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Update.exe",
   "onlineSetup": {
     "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Online-Setup.exe",
-    "size": 1965280,
-    "sha256": "c0e1d9469d68cf30ba693c2248d30e594dc64e0ff204ae222646a1d2189e3147"
+    "size": 1966959,
+    "sha256": "87971df18456f109411db09d4109684a35a1c8635d6dc4d23250ea2ef8c70851"
   },
   "fullSetup": {
     "size": 105093294,
@@ -26,7 +26,11 @@
       },
       {
         "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.13.exe.004",
-        "size": 33093294
+        "size": 24000000
+      },
+      {
+        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.13.exe.005",
+        "size": 9093294
       }
     ]
   }
