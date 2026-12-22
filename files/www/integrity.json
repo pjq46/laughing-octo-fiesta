@@ -115,7 +115,7 @@
     "js/config.js": 2105,
     "js/eraser-scene.js": 5794,
     "js/eraser-tracker.js": 6135,
-    "js/features/about.js": 10490,
+    "js/features/about.js": 12579,
     "js/features/ai-cfg.js": 12987,
     "js/features/archive.js": 17703,
     "js/features/board-in-board.js": 10883,
@@ -137,7 +137,7 @@
     "js/features/tts.js": 6149,
     "js/features/update.js": 5220,
     "js/features/video-stage.js": 14707,
-    "js/tangxi-button.js": 3903,
+    "js/tangxi-button.js": 3889,
     "js/update-check.js": 14146,
     "vendor/fa/css/all.min.css": 102315,
     "vendor/fa/webfonts/fa-solid-900.woff2": 156532,
@@ -150,7 +150,7 @@
     "vendor/pdf.min.js": 320004,
     "vendor/pdf.worker.min.js": 1087212,
     "vendor/three.min.js": 603445,
-    "version.json": 315
+    "version.json": 289
   },
-  "version": "10.3.13"
+  "version": "10.3.14"
 }
