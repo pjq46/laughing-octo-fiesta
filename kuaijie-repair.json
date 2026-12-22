@@ -1,5 +1,5 @@
 {
-  "version": "10.3.13",
+  "version": "10.3.14",
   "base": "https://raw.githubusercontent.com/pjq46/laughing-octo-fiesta/board-update/files/www/",
   "files": {
     "assets/avatars/01-parkerstudio.jpg": {
@@ -443,12 +443,12 @@
       "sha256": "86f859db68646f0b691e6bfe892e5c75ab4ac9def5f1fb56c82184384f10e930"
     },
     "game.html": {
-      "size": 22047243,
-      "sha256": "ee2cf8b9342e7e5ff694d211b4023a46f022398dacff6a9f30a1f4d5982b4903"
+      "size": 22106549,
+      "sha256": "07c943fc29a402a05bc344b3dcc25f87338746a669e2e498b01f1fdab336c44c"
     },
     "game1.html": {
-      "size": 300746,
-      "sha256": "234b7647fe34903a7d68fd1bc9ec6c856f047fc8bf567c180e4893bf51f063da"
+      "size": 1669838,
+      "sha256": "e22e0488b93f82ae99b83722d6cbc7cb2cc8e4bd14ed2dcddfe0933d483834f7"
     },
     "index.html": {
       "size": 9798,
@@ -460,7 +460,7 @@
     },
     "js/config.js": {
       "size": 2105,
-      "sha256": "5b4d38f925cf00867ea930d4c71ca0d6d01e5ae69ff5eaf08c34b217cca3d68d"
+      "sha256": "cf131fe2f0f1fbc8ae2dce5fd90d8e3959860fd166b1823daaa9a236462cdad1"
     },
     "js/eraser-scene.js": {
       "size": 5794,
@@ -471,8 +471,8 @@
       "sha256": "ff992d97523e488e5702ca3a21f5ecbf2360e282cfe0bac445a5361141d1a237"
     },
     "js/features/about.js": {
-      "size": 10490,
-      "sha256": "1f7f2a9e9744bf6bf790a245d68e2635fcda3b640a68c45fcdb241e7a66577c1"
+      "size": 12579,
+      "sha256": "5c8d452227bdf7d343a599a8c5f2bcf143cfb7765f50667aee3faab0318ebdf1"
     },
     "js/features/ai-cfg.js": {
       "size": 12987,
@@ -559,8 +559,8 @@
       "sha256": "26de2910fd8fe5e3a9d6186112816061fae5b32985ab723f910b0b9cc9bcd3de"
     },
     "js/tangxi-button.js": {
-      "size": 3903,
-      "sha256": "da31f16d0a66f0d153b012152e25ae15853e4129bfc554b3165a5fc40d1383ef"
+      "size": 3889,
+      "sha256": "a3b1b491d9961467b0c9198e7c0098cc4488d7b73a7f99f09c1b766a136b8ae2"
     },
     "js/update-check.js": {
       "size": 14146,
@@ -647,8 +647,8 @@
       "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
     },
     "version.json": {
-      "size": 315,
-      "sha256": "6614c238893bfea74b56507b070fea16409ed2386fd3ee3af44b07282686a213"
+      "size": 289,
+      "sha256": "bffc3362f7122bf227e7cd8e55eb40351fba601baceca0b58395972a06da0e0c"
     }
   }
 }
