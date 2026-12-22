@@ -1245,6 +1245,18 @@ function anyGestureEraser(){
     return hit;
 }
 
+/* 把当前正在使用橡皮的指针状态同步给外传插件计时器 */
+function syncEraserTracker(){
+    if(!window.TXEraserTracker) return;
+    var erasing = false;
+    if(S.touches && S.touches.size){
+        S.touches.forEach(function(rec){
+            if(rec && rec.el && rec.el.type === 'eraser') erasing = true;
+        });
+    }
+    window.TXEraserTracker.setActive(erasing);
+}
+
 /* 丢掉所有“还在写”的笔迹（切页 / 失焦 / 指针事件丢失时兜底，避免一笔永远糊在画布上） */
 function abortTouches(){
     if(S.touches && S.touches.size){
@@ -1255,6 +1267,7 @@ function abortTouches(){
         redraw();
     }
     if(S.activePtrs) S.activePtrs.clear();
+    if(window.TXEraserTracker) window.TXEraserTracker.setActive(false);
 }
 /* 把失去 up 事件的笔迹正常收笔，避免“加页/橡皮都失效”的假死观感 */
 function flushTouches(){
@@ -1264,6 +1277,7 @@ function flushTouches(){
     S.touches.clear();
     if(S.activePtrs) S.activePtrs.clear();
     D.cursor.style.display = 'none';
+    if(window.TXEraserTracker) window.TXEraserTracker.setActive(false);
     if(committed){ invalidateInk(); pushHistory(); }
     redraw();
 }
@@ -1334,6 +1348,7 @@ function onDown(e){
             D.cursor.style.height = eraserW + 'px';
         }
     }
+    syncEraserTracker();
     redraw(true);
 }
 
@@ -1464,6 +1479,7 @@ function onUp(e){
         }
         if(S.activePtrs) S.activePtrs.delete(id);
     }
+    syncEraserTracker();
     if(committed){ invalidateInk(); pushHistory(); }
     redraw();
 }
@@ -1694,6 +1710,7 @@ function clearSelectionAndSwitch(toolName) {
     S.selPinch = null;
     S.selMainId = null;
     S.tool = toolName;
+    if(toolName !== 'eraser' && window.TXEraserTracker) window.TXEraserTracker.interrupt();
     setActiveToolUI();
     /* 面板已经钉在画布上时，换到画笔 / 形状就顺手把面板内容切过去 */
     if(tpKind && (toolName === 'pen' || toolName === 'shape')) setFloatKind(toolName);

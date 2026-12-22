@@ -45,8 +45,20 @@
       ok.onclick = function () {
         var value = (input.value || '').trim();
         close();
-        if (value === 'TX99') {
-          if (window.txLaunchApp) { window.txLaunchApp(); return; }
+        if (value === 'TX99外传1：擦黑板') {
+          if (window.txLaunchApp) {
+            var ret = null;
+            try { ret = window.txLaunchApp(value); } catch (e) {}
+            toast('正在启动唐熙九九…');
+            if (ret && typeof ret.then === 'function') {
+              ret.then(function (res) {
+                if (res && res.ok === false) {
+                  toast(res.error === 'not-found' ? '未找到唐熙九九客户端' : '启动失败，请检查客户端');
+                }
+              }, function () { toast('启动失败，请检查客户端'); });
+            }
+            return;
+          }
           alert('请在“快捷白板10”客户端内使用。');
           return;
         }
