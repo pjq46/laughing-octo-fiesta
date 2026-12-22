@@ -110,7 +110,6 @@
 
   .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
     padding:22px;background:rgba(4,10,8,.78);backdrop-filter:blur(7px)}
-  #result{z-index:70}
   #textModal,#aiModal{z-index:68}
   .modal-card{width:min(92vw,560px);padding:28px 26px 23px;border-radius:22px;
     background:#10261f;border:1px solid rgba(103,226,155,.26);
@@ -118,7 +117,6 @@
   @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
   .modal-kicker{font-size:12px;color:var(--accent)}
   .modal-card h2{margin:6px 0 12px;font-size:22px;letter-spacing:.04em}
-  .result-copy{color:#b7c5d8;font-size:14px;line-height:1.9;margin:0 0 20px;white-space:pre-line}
   .modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
   .primary{border:0;border-radius:13px;padding:11px 22px;font-size:14px;font-weight:700;cursor:pointer;
     color:#062013;background:linear-gradient(135deg,#7df0af,#2eb872);
@@ -127,8 +125,6 @@
   .ghost{border:1px solid rgba(255,255,255,.14);border-radius:13px;padding:11px 18px;font-size:13px;
     cursor:pointer;color:#c8d5e6;background:#183229}
   .ghost:hover{background:#204238}
-  .dev-note{margin-top:15px;padding-top:13px;border-top:1px dashed rgba(255,255,255,.12);
-    font-size:11px;color:#6f8199;line-height:1.7}
   .field-label{display:block;font-size:12px;color:#9fb2ac;margin:0 0 6px}
   #textInput{width:100%;min-height:104px;resize:vertical;border-radius:12px;padding:12px 14px;
     background:#0b1d17;border:1px solid rgba(255,255,255,.14);color:#f5f1df;font-size:16px;
@@ -265,20 +261,6 @@
   </div>
 </main>
 
-<div id="result" class="overlay" hidden role="dialog" aria-modal="true" aria-label="后续剧情">
-  <div class="modal-card">
-    <div class="modal-kicker">✓ 黑板已经擦净</div>
-    <h2>白板终于擦干净了</h2>
-    <p class="result-copy">粉笔灰落在指尖，教室忽然安静下来。黑板后露出半行陌生的字——
-你还没看清，走廊尽头传来了脚步声……</p>
-    <div class="modal-actions">
-      <button class="primary" id="continueBtn" type="button">进入后续剧情</button>
-      <button class="ghost" id="againBtn" type="button">返回</button>
-    </div>
-    <div class="dev-note">已派发插件完成事件 <code>eraser-continuous-complete</code>。接入 game1 后由游戏监听该事件并切换剧情节点。</div>
-  </div>
-</div>
-
 <div id="textModal" class="overlay" hidden role="dialog" aria-modal="true" aria-label="添加文字">
   <div class="modal-card">
     <div class="modal-kicker">更多 · 添加文字</div>
@@ -323,8 +305,8 @@
      更多（添加文字/插入图片/保存截图/清空）、AI总结、菜单（重置/全屏/导出）、
      下载、拍照、页码、多页新增/翻页/页面列表
    · 仅在 game1 中通过 iframe 加载（?game=game1）时统计连续橡皮时长；
-     连续使用橡皮满 60 秒后派发完成事件并弹出后续剧情
-   · 独立打开时白板功能全部可用，但不会计时，也不会弹出后续剧情
+     连续使用橡皮满 60 秒后派发完成事件，由 game1 自动进入后续剧情
+   · 独立打开时白板功能全部可用，但不会计时，也不会派发完成事件
    ============================================================ */
 (function () {
   'use strict';
@@ -381,9 +363,6 @@
   var pageList = document.getElementById('pageList');
   var deletePageBtn = document.getElementById('deletePageBtn');
   var pageIndEl = document.getElementById('pageInd');
-  var resultEl = document.getElementById('result');
-  var continueBtn = document.getElementById('continueBtn');
-  var againBtn = document.getElementById('againBtn');
   var textModal = document.getElementById('textModal');
   var textInput = document.getElementById('textInput');
   var textSize = document.getElementById('textSize');
@@ -917,7 +896,6 @@
     } catch (e) {}
     var cb = window.TXGame1EraserPlugin && window.TXGame1EraserPlugin.onComplete;
     if (typeof cb === 'function') { try { cb(payload); } catch (e) {} }
-    resultEl.hidden = false;
   }
 
   /* ---------- 选择与命中 ---------- */
@@ -1186,7 +1164,6 @@
     selectedObj = null;
     resetEraseRun();
     closePopovers();
-    resultEl.hidden = true;
     completed = false;
     redrawAll();
     updatePageUI();
@@ -1500,17 +1477,6 @@
   });
 
   retryLoad.addEventListener('click', function () { loadScene(); });
-  againBtn.addEventListener('click', function () { resetBoard(true); });
-  resultEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
-  continueBtn.addEventListener('click', function () {
-    var payload = { durationMs: THRESHOLD, thresholdMs: THRESHOLD };
-    post(Object.assign({ type: 'continue', event: 'eraser-continuous-complete' }, payload));
-    try {
-      window.dispatchEvent(new CustomEvent('tx-eraser-plugin-continue', { detail: payload }));
-    } catch (e) {}
-    var cb = window.TXGame1EraserPlugin && window.TXGame1EraserPlugin.onContinue;
-    if (typeof cb === 'function') { try { cb(payload); } catch (e) {} }
-  });
 
   window.addEventListener('message', function (e) {
     var data = e.data || {};
@@ -1561,8 +1527,7 @@
         pages: pages.length
       };
     },
-    onComplete: null,
-    onContinue: null
+    onComplete: null
   };
 
   updatePageUI();
