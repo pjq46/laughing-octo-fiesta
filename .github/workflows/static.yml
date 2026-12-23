@@ -37,6 +37,9 @@ jobs:
           GAME_REF: ${{ github.sha }}
         run: node sync-game-meta.mjs
 
+      - name: Refresh eraser1 precache list
+        run: node gen-sw-assets.mjs
+
       - name: Setup Pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - name: Upload artifact
