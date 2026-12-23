@@ -1,6 +1,8 @@
 /* 启动检测更新：读取远程版本清单，发现新版在右下角提示 */
 (function () {
   var DEFAULT_REMOTE = [
+    'https://tangxi99-download.pages.dev/kuaijie-version.json',
+    'https://gh-proxy.com/https://raw.githubusercontent.com/pjq46/laughing-octo-fiesta/board-update/kuaijie-version.json',
     'https://cdn.jsdelivr.net/gh/pjq46/laughing-octo-fiesta@board-update/kuaijie-version.json',
     'https://raw.githubusercontent.com/pjq46/laughing-octo-fiesta/board-update/kuaijie-version.json'
   ];
@@ -246,17 +248,20 @@
   }
 
   function check(force) {
+    window.__KJ_UPDATE_STATUS__ = 'checking';
     return loadConfig().then(function () { return localVersion(); }).then(function (cur) {
       return fetchBest(remoteList()).then(function (info) {
-        if (!info) return false;
+        if (!info) { window.__KJ_UPDATE_STATUS__ = 'error'; return false; }
         if (cmp(info.version, cur) > 0) {
           if (!shown) { shown = true; card(info, cur); }
           window.__KJ_LATEST__ = info;
+          window.__KJ_UPDATE_STATUS__ = 'update';
           return true;
         }
+        window.__KJ_UPDATE_STATUS__ = 'latest';
         return false;
       });
-    }).catch(function () { return false; });
+    }).catch(function () { window.__KJ_UPDATE_STATUS__ = 'error'; return false; });
   }
 
   function auto() {

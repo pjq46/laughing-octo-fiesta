@@ -45,10 +45,10 @@
       ok.onclick = function () {
         var value = (input.value || '').trim();
         close();
-        if (value === '擦黑板') {
+        if (value.toUpperCase() === 'CHB') {
           if (window.txLaunchApp) {
             var ret = null;
-            try { ret = window.txLaunchApp(value); } catch (e) {}
+            try { ret = window.txLaunchApp('CHB'); } catch (e) {}
             toast('正在启动唐熙九九…');
             if (ret && typeof ret.then === 'function') {
               ret.then(function (res) {
