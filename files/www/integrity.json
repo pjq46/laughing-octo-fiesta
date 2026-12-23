@@ -102,7 +102,7 @@
     "assets/piano/Gb5.mp3": 10089,
     "assets/piano/Gb6.mp3": 10089,
     "assets/piano/Gb7.mp3": 10089,
-    "config-default.json": 435,
+    "config-default.json": 627,
     "css/app.css": 52863,
     "css/components.css": 95132,
     "css/tokens.css": 2719,
@@ -115,7 +115,7 @@
     "js/config.js": 2105,
     "js/eraser-scene.js": 5794,
     "js/eraser-tracker.js": 6135,
-    "js/features/about.js": 12579,
+    "js/features/about.js": 12753,
     "js/features/ai-cfg.js": 12987,
     "js/features/archive.js": 17703,
     "js/features/board-in-board.js": 10883,
@@ -137,8 +137,8 @@
     "js/features/tts.js": 6149,
     "js/features/update.js": 5220,
     "js/features/video-stage.js": 14707,
-    "js/tangxi-button.js": 3889,
-    "js/update-check.js": 14146,
+    "js/tangxi-button.js": 3897,
+    "js/update-check.js": 14559,
     "vendor/fa/css/all.min.css": 102315,
     "vendor/fa/webfonts/fa-solid-900.woff2": 156532,
     "vendor/faceapi/face-api.min.js": 1322171,
@@ -150,7 +150,7 @@
     "vendor/pdf.min.js": 320004,
     "vendor/pdf.worker.min.js": 1087212,
     "vendor/three.min.js": 603445,
-    "version.json": 289
+    "version.json": 294
   },
-  "version": "10.3.14"
+  "version": "10.3.15"
 }
