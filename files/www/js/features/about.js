@@ -65,7 +65,10 @@
         window.EN10Update.checkManually().then(function(r){
           btn.disabled = false;
           btn.innerHTML = '<i class="fas fa-rotate"></i>检查更新';
-          if(!r) EN10.toast('已是最新版本 ' + (C.version || ''), 'fa-check');
+          if(!r){
+            if(window.__KJ_UPDATE_STATUS__ === 'error') EN10.toast('检查更新失败，请检查网络后重试', 'fa-triangle-exclamation');
+            else EN10.toast('已是最新版本 ' + (C.version || ''), 'fa-check');
+          }
         });
       } else {
         btn.disabled = false;
