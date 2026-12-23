@@ -133,6 +133,35 @@ else {
   if (!/if \(!response\.ok\) return false/i.test(sw)) fail('sw.js 未拒绝缓存非 2xx 响应');
   if (!/text\/html/i.test(sw)) fail('sw.js 未拦截 text/html 兜底页落盘');
   if (/cache\.put\(request, response\)/.test(sw)) fail('sw.js 直接 put 原始响应，应该用 clone');
+  /* 外传白板 eraser1：清单预缓存 + 目录内按需缓存，两者缺一都会让离线白板少资源。 */
+  if (!/eraser1\/sw-assets\.json/.test(sw)) fail('sw.js 未读取 eraser1/sw-assets.json（白板不会预缓存）');
+  if (!/function precache/.test(sw)) fail('sw.js 缺少 precache 逐个预缓存辅助函数');
+  if (!/isEraserPath\(url\.pathname\)/.test(sw)) fail('sw.js 未按路径前缀缓存 eraser1 资源');
+  if (!/function navigationFallback/.test(sw)) fail('sw.js 断网导航缺少 eraser1 兜底');
+  if (!/function cacheFirst/.test(sw)) fail('sw.js 缺少 cacheFirst（按需缓存失效）');
+}
+
+/* ---------- 3.5 eraser1 预缓存清单 ---------- */
+if (!exists('eraser1/index.html')) {
+  warn('eraser1 不存在，跳过白板缓存校验');
+} else if (!exists('eraser1/sw-assets.json')) {
+  fail('eraser1/sw-assets.json 不存在：运行 node gen-sw-assets.mjs');
+} else {
+  let list = null;
+  try { list = JSON.parse(read('eraser1/sw-assets.json')); } catch (e) { fail('eraser1/sw-assets.json 不是合法 JSON'); }
+  if (Array.isArray(list)) {
+    if (!list.length) fail('eraser1/sw-assets.json 为空');
+    if (!list.includes('eraser1/index.html')) fail('eraser1/sw-assets.json 未包含 eraser1/index.html');
+    const missing = list.filter((item) => typeof item !== 'string' || !item.startsWith('eraser1/') || !exists(item));
+    if (missing.length) fail(`eraser1/sw-assets.json 含不存在的文件: ${missing.slice(0, 3).join(', ')}`);
+    if (exists('gen-sw-assets.mjs')) {
+      try {
+        execFileSync(process.execPath, [join(ROOT, 'gen-sw-assets.mjs'), '--check'], { cwd: ROOT, stdio: 'pipe', timeout: 30000 });
+      } catch (e) {
+        fail(`eraser1/sw-assets.json 与目录不一致: ${(e.stderr || e.stdout || e.message).toString().trim().split('\n').slice(0, 2).join(' ')}`);
+      }
+    }
+  }
 }
 
 /* ---------- 4. loader.js 关键点 ---------- */
@@ -165,7 +194,7 @@ if (exists('loader.js')) {
 }
 
 /* ---------- 5. JS 语法 ---------- */
-const jsFiles = ['loader.js', 'sw.js', 'update-auth.js', 'sync-game-meta.mjs', 'gen-game-version.mjs', 'validate.mjs'];
+const jsFiles = ['loader.js', 'sw.js', 'update-auth.js', 'sync-game-meta.mjs', 'gen-game-version.mjs', 'gen-sw-assets.mjs', 'validate.mjs'];
 for (const file of jsFiles) {
   if (!exists(file)) { warn(`${file} 不存在，跳过语法检查`); continue; }
   try {
