@@ -31,9 +31,12 @@ jobs:
           BUMP_SW: '1'
         run: node sync-game-meta.mjs
 
+      - name: Refresh eraser1 precache list
+        run: node gen-sw-assets.mjs
+
       - name: Commit changes
         run: |
-          git add -- '*-version.json' index.html 404.html sw.js
+          git add -- '*-version.json' eraser1/sw-assets.json index.html 404.html sw.js
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
