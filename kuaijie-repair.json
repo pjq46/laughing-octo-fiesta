@@ -1,5 +1,5 @@
 {
-  "version": "10.3.14",
+  "version": "10.3.15",
   "base": "https://raw.githubusercontent.com/pjq46/laughing-octo-fiesta/board-update/files/www/",
   "files": {
     "assets/avatars/01-parkerstudio.jpg": {
@@ -411,8 +411,8 @@
       "sha256": "baf7598819890133ce5fa9b95f6b338769e61b4dad7242a997ab78a4cb039a91"
     },
     "config-default.json": {
-      "size": 435,
-      "sha256": "20c9e66c8d877c647b00c1e33fbda1af7af02e998fda29411cc99d883393f94d"
+      "size": 627,
+      "sha256": "d1f91ef9916eab44f72eadd8b818aadc746b598418ec6d5dff94ab00223225fe"
     },
     "css/app.css": {
       "size": 52863,
@@ -460,7 +460,7 @@
     },
     "js/config.js": {
       "size": 2105,
-      "sha256": "cf131fe2f0f1fbc8ae2dce5fd90d8e3959860fd166b1823daaa9a236462cdad1"
+      "sha256": "29585d1b0e94b2776d421500896e0beb4483769ceabcd68ab7d041fc47787e3d"
     },
     "js/eraser-scene.js": {
       "size": 5794,
@@ -471,8 +471,8 @@
       "sha256": "ff992d97523e488e5702ca3a21f5ecbf2360e282cfe0bac445a5361141d1a237"
     },
     "js/features/about.js": {
-      "size": 12579,
-      "sha256": "5c8d452227bdf7d343a599a8c5f2bcf143cfb7765f50667aee3faab0318ebdf1"
+      "size": 12753,
+      "sha256": "cfa87889d3ffd751438513e3fe6d7ce91c7f7936ba524f695711a183ff84aea8"
     },
     "js/features/ai-cfg.js": {
       "size": 12987,
@@ -559,12 +559,12 @@
       "sha256": "26de2910fd8fe5e3a9d6186112816061fae5b32985ab723f910b0b9cc9bcd3de"
     },
     "js/tangxi-button.js": {
-      "size": 3889,
-      "sha256": "a3b1b491d9961467b0c9198e7c0098cc4488d7b73a7f99f09c1b766a136b8ae2"
+      "size": 3897,
+      "sha256": "5518801b51274ad505517d09a75ab15c40d26b42ecd7237d3ad7bb7c7d8e62e4"
     },
     "js/update-check.js": {
-      "size": 14146,
-      "sha256": "cf4f9fc31f30a4c1fe236a26bbe386728ff8fe031559fce44afbf81cd74aca82"
+      "size": 14559,
+      "sha256": "1cb33da81bb98241eeaafd1136bcacdf3c8032109baa7f04d820d8d1a4c6a19a"
     },
     "preset/eraser1/chinese-chalk.png": {
       "size": 193957,
@@ -614,10 +614,6 @@
       "size": 1322171,
       "sha256": "1bb953bbd4c3558d79e956f36a81fc6c47b60b2977610a07e72d4f3e390b3739"
     },
-    "vendor/faceapi/model-inline.js": {
-      "size": 261558,
-      "sha256": "3f53bb22958a4b1b7eacf17408ab89371721876f0e7ba0b6d9dd525679b43dcf"
-    },
     "vendor/faceapi/model/tiny_face_detector_model-weights_manifest.json": {
       "size": 3219,
       "sha256": "5d1af4849ac48d5b985f4a9b16010c512353ddd6fcc63d50fd0bc9e9e64296e5"
@@ -625,6 +621,10 @@
     "vendor/faceapi/model/tiny_face_detector_model.bin": {
       "size": 193321,
       "sha256": "b7503ce7df31039b1c43316a9b865cab6a70dd748cc602d3fa28b551503c3871"
+    },
+    "vendor/faceapi/model-inline.js": {
+      "size": 261558,
+      "sha256": "3f53bb22958a4b1b7eacf17408ab89371721876f0e7ba0b6d9dd525679b43dcf"
     },
     "vendor/jszip.min.js": {
       "size": 97630,
@@ -647,8 +647,8 @@
       "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
     },
     "version.json": {
-      "size": 289,
-      "sha256": "bffc3362f7122bf227e7cd8e55eb40351fba601baceca0b58395972a06da0e0c"
+      "size": 294,
+      "sha256": "5715aaf93d0b73f094abb66d07e98f139b9a12a1510db1d2e037a02b6e5f2f83"
     }
   }
 }
