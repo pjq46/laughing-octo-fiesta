@@ -1710,7 +1710,7 @@ function clearSelectionAndSwitch(toolName) {
     S.selPinch = null;
     S.selMainId = null;
     S.tool = toolName;
-    if(toolName !== 'eraser' && window.TXEraserTracker) window.TXEraserTracker.interrupt();
+    if(toolName !== 'eraser' && window.TXEraserTracker) window.TXEraserTracker.setActive(false);
     setActiveToolUI();
     /* 面板已经钉在画布上时，换到画笔 / 形状就顺手把面板内容切过去 */
     if(tpKind && (toolName === 'pen' || toolName === 'shape')) setFloatKind(toolName);
