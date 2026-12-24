@@ -111,11 +111,11 @@
   "data/poems-hs.js": 16015,
   "data/poems.js": 18591,
   "index.html": 9798,
-  "js/app.js": 345467,
+  "js/app.js": 345472,
   "js/config.js": 2105,
   "js/eraser-scene.js": 5794,
-  "js/eraser-tracker.js": 6135,
-  "js/features/about.js": 12753,
+  "js/eraser-tracker.js": 5822,
+  "js/features/about.js": 13352,
   "js/features/ai-cfg.js": 12987,
   "js/features/archive.js": 17703,
   "js/features/board-in-board.js": 10883,
@@ -150,7 +150,7 @@
   "vendor/pdf.min.js": 320004,
   "vendor/pdf.worker.min.js": 1087212,
   "vendor/three.min.js": 603445,
-  "version.json": 389
+  "version.json": 447
  },
- "version": "10.3.16"
+ "version": "10.3.17"
 }
