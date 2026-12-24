@@ -32,6 +32,7 @@
   var lastUpAt = 0;
   var completed = false;
   var lastTool = 'eraser';
+  var activePointers = {};
 
   function detectHostEnabled() {
     if (/[?&](game=game1|from=game1)(?:&|#|$)/i.test(location.search)) return true;
@@ -79,6 +80,7 @@
     resumeAt = 0;
     accumulated = 0;
     lastUpAt = 0;
+    activePointers = {};
   }
 
   function setActive(on) {
@@ -87,10 +89,6 @@
     if (on === active) return;
     var t = now();
     if (on) {
-      if (accumulated > 0 && lastUpAt && t - lastUpAt > GRACE) {
-        accumulated = 0;
-        lastUpAt = 0;
-      }
       active = true;
       resumeAt = t;
       lastUpAt = 0;
@@ -130,24 +128,80 @@
     } catch (e) { return false; }
   }
 
+  /* 在 game1 的白板插件页面内隐藏唐熙外壳右侧三个悬浮按钮（不改 game1/外壳文件） */
+  var SHELL_HIDE_STYLE_ID = 'tx-eraser-plugin-hide-shell-btns';
+  var shellHideDocs = [];
+  function findShellDocs() {
+    var docs = [], w = window;
+    for (var i = 0; i < 6; i++) {
+      var p;
+      try { p = w.parent; } catch (e) { break; }
+      if (!p || p === w) break;
+      w = p;
+      try {
+        var d = w.document;
+        if (d && (d.getElementById('saveHandle') || d.getElementById('checkHandle') || d.getElementById('txQuitBtn'))) {
+          docs.push(d);
+        }
+      } catch (e) { break; }
+    }
+    return docs;
+  }
+  function hideShellButtons() {
+    var docs = findShellDocs();
+    for (var i = 0; i < docs.length; i++) {
+      var d = docs[i];
+      try {
+        if (!d.getElementById(SHELL_HIDE_STYLE_ID)) {
+          var st = d.createElement('style');
+          st.id = SHELL_HIDE_STYLE_ID;
+          st.textContent = '#saveHandle,#checkHandle,#txQuitBtn{display:none!important;}';
+          (d.head || d.documentElement).appendChild(st);
+          if (shellHideDocs.indexOf(d) < 0) shellHideDocs.push(d);
+        }
+      } catch (e) {}
+    }
+  }
+  function restoreShellButtons() {
+    for (var i = 0; i < shellHideDocs.length; i++) {
+      try {
+        var d = shellHideDocs[i];
+        var st = d.getElementById(SHELL_HIDE_STYLE_ID);
+        if (st && st.parentNode) st.parentNode.removeChild(st);
+      } catch (e) {}
+    }
+    shellHideDocs = [];
+  }
+  window.addEventListener('pagehide', restoreShellButtons);
+  window.addEventListener('beforeunload', restoreShellButtons);
+  window.addEventListener('unload', restoreShellButtons);
+
   function bindEraseTracking() {
     var D = window.EN10 && window.EN10.D;
     if (!D || !D.canvas) return;
     var canvas = D.canvas;
 
-    canvas.addEventListener('pointerdown', function () {
+    canvas.addEventListener('pointerdown', function (e) {
       if (!hostEnabled || completed) return;
       if (currentTool() === 'eraser' && canUseCanvas()) {
-        if (!active && accumulated > 0 && lastUpAt && now() - lastUpAt > GRACE) resetEraseRun();
+        activePointers[e.pointerId != null ? e.pointerId : 'mouse'] = true;
         setActive(true);
-      } else {
-        resetEraseRun();
       }
     }, true);
 
-    function endPointer() {
-      if (!hostEnabled || completed) return;
-      if (active) setActive(false);
+    /* 多点同时擦除时，只要还有任意一根橡皮指针按在画布上就继续计时；
+       抬起其中一根不会暂停，只有全部抬起才暂停（累计不清零） */
+    function endPointer(e) {
+      if (!hostEnabled || completed || !active) return;
+      var pid = e && typeof e.pointerId === 'number' ? e.pointerId : null;
+      if (pid != null) {
+        if (!activePointers[pid]) return;
+        delete activePointers[pid];
+        if (Object.keys(activePointers).length > 0) return;
+      } else {
+        activePointers = {};
+      }
+      setActive(false);
     }
     window.addEventListener('pointerup', endPointer, true);
     window.addEventListener('pointercancel', endPointer, true);
@@ -156,27 +210,15 @@
       if (document.hidden) endPointer();
     });
 
-    /* 切换工具（画笔/选择/形状等）时终止本轮连续计时 */
-    var toolbar = document.getElementById('bottom-toolbar');
-    if (toolbar) {
-      toolbar.addEventListener('click', function () {
-        setTimeout(function () {
-          var t = currentTool();
-          if (t !== 'eraser') resetEraseRun();
-        }, 0);
-      });
-    }
-
-    /* 定时检查：按住不放也会累计；工具被程序切换时同样重置 */
+    /* 定时检查：按住不放也会累计；切到其他工具只暂停，累计时长不清零 */
     setInterval(function () {
       if (!hostEnabled || completed) return;
       var t = currentTool();
-      if (lastTool === 'eraser' && t !== 'eraser') resetEraseRun();
       lastTool = t;
       if (active) {
         if (t !== 'eraser' || !canUseCanvas()) {
+          activePointers = {};
           setActive(false);
-          resetEraseRun();
           return;
         }
         if (totalMs() >= THRESHOLD) complete();
@@ -309,8 +351,43 @@
     if (data.type === 'reset' || data.type === 'open') { resetBoard(); return; }
   });
 
+  function exitToHost() {
+    var fe = null;
+    try { fe = window.frameElement; } catch (e) {}
+    if (!fe || !fe.parentNode) return false;
+    try { restoreShellButtons(); } catch (e) {}
+    try {
+      if (window.parent && window.parent !== window) {
+        var host = window.parent;
+        var story = host.STORY;
+        var prev = '';
+        if (host.state && host.state.node && story && story.nodes) {
+          var cur = host.state.node;
+          var keys = Object.keys(story.nodes);
+          for (var i = 0; i < keys.length; i++) {
+            var n = story.nodes[keys[i]];
+            if (n && n.type === 'choice' && Array.isArray(n.choices)) {
+              for (var j = 0; j < n.choices.length; j++) {
+                if (n.choices[j] && n.choices[j].next === cur) { prev = keys[i]; break; }
+              }
+            }
+            if (prev) break;
+          }
+        }
+        if (!prev && story && story.nodes && story.nodes.n_wipe_choice) prev = 'n_wipe_choice';
+        if (prev && typeof host.go === 'function') host.go(prev);
+        host.postMessage({ source: 'tx-eraser-plugin', type: 'exit' }, '*');
+      }
+    } catch (e) {}
+    try {
+      fe.parentNode.removeChild(fe);
+      return true;
+    } catch (e) { return false; }
+  }
+
   window.TXGame1EraserPlugin = {
     enableFromGame1: enableFromGame1,
+    exitToHost: exitToHost,
     stop: function () {
       active = false;
       resumeAt = 0;
@@ -341,6 +418,7 @@
 
   if (!window.EN10 || !window.EN10.D || !window.EN10.D.canvas) return;
 
+  hideShellButtons();
   bindEraseTracking();
   loadPreset();
   post({ type: 'boot', enabled: hostEnabled });

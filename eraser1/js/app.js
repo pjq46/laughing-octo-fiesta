@@ -4288,6 +4288,13 @@ function doExitApp(){
         localStorage.removeItem('easinote_userinfo');
     }catch(e){}
 
+    /* 作为 game1/唐熙的内嵌白板插件运行时：先退出插件，返回唐熙页面 */
+    try{
+        if(window.TXGame1EraserPlugin && typeof window.TXGame1EraserPlugin.exitToHost === 'function'){
+            if(window.TXGame1EraserPlugin.exitToHost()) return;
+        }
+    }catch(e){}
+
     /* 有原生壳（EXE / APK）时交给它关；没有就老老实实关标签页 */
     try{ if(callNativeExit()) return; }catch(e){}
 
