@@ -1,36 +1,36 @@
 {
-  "version": "10.3.16",
+  "version": "10.3.17",
   "published": "2026-12-24",
-  "notes": "修复检查更新失败时误报「已是最新版本」，并增加 Cloudflare Pages、gh-proxy 备用更新源；修复客户端在线补齐文件改从 kuaijie-repair.pages.dev 下载（清单 base 作为备用源）；反馈页支持选择并上传最多 3 张图片到服务器，触发词兼容「擦黑板」/CHB。",
+  "notes": "内置唐熙九九同步仓库最新 game.html、game1.html；修复「修复客户端」弹窗缺少取消/确定按钮、统一弹窗样式并在完成后提示；擦黑板插件支持多点持续计时，点击别处、切换工具或短暂中断不再清零，进入后隐藏右侧三个按钮，退出返回「擦黑板 / 不擦」选择页；同步网页版擦黑板插件。",
   "downloadPage": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Update.exe",
   "onlineSetup": {
     "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Online-Setup.exe",
-    "size": 1965617,
-    "sha256": "805a6fd4873968afca3e196b7b8fe71c42c2bc79af9f49548a8803f108edd888"
+    "size": 1965160,
+    "sha256": "1df6aa355632a2693dee5f3e2e1cb863a6dce128fa4575a58acf24e4296bafc5"
   },
   "fullSetup": {
-    "size": 106219063,
-    "sha256": "61ca9f3fe2629eb7458aa28e1a29f9a6de940808c96c59406ef0c8fd649fcdb3",
+    "size": 106505409,
+    "sha256": "991b303850628e54fb53113ca69435c80b2e9efdc26bc2a6c06a1b24a66c4441",
     "parts": [
       {
-        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.16.exe.001",
+        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.17.exe.001",
         "size": 24000000
       },
       {
-        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.16.exe.002",
+        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.17.exe.002",
         "size": 24000000
       },
       {
-        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.16.exe.003",
+        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.17.exe.003",
         "size": 24000000
       },
       {
-        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.16.exe.004",
+        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.17.exe.004",
         "size": 24000000
       },
       {
-        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.16.exe.005",
-        "size": 10219063
+        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.17.exe.005",
+        "size": 10505409
       }
     ]
   }

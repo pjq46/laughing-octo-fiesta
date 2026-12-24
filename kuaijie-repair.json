@@ -1,5 +1,5 @@
 {
- "version": "10.3.16",
+ "version": "10.3.17",
  "base": "https://kuaijie-repair.pages.dev/repair-files/www/",
  "files": {
   "config-default.json": {
@@ -11,16 +11,16 @@
    "sha256": "07c943fc29a402a05bc344b3dcc25f87338746a669e2e498b01f1fdab336c44c"
   },
   "game1.html": {
-   "size": 1669838,
-   "sha256": "e22e0488b93f82ae99b83722d6cbc7cb2cc8e4bd14ed2dcddfe0933d483834f7"
+   "size": 2234868,
+   "sha256": "10dc5ec7b2f56a1c9db337c3c6160b99754c42cd09a8b144a1092f2ab718bf4d"
   },
   "index.html": {
    "size": 9798,
    "sha256": "6b0c5d53822c7bdc3980810f45d9ce49b758079e9e37a785d2c73ea7915077d9"
   },
   "version.json": {
-   "size": 389,
-   "sha256": "ce65013b83047f79e927927387151e94058901a69ba96f4949f9df3ce7e94dcd"
+   "size": 447,
+   "sha256": "55e2c74f983da11731695032e84eebb6514968d51f94c847d06155ea47f8e761"
   },
   "assets/avatars/01-parkerstudio.jpg": {
    "size": 4237,
@@ -459,20 +459,20 @@
    "sha256": "86f859db68646f0b691e6bfe892e5c75ab4ac9def5f1fb56c82184384f10e930"
   },
   "js/app.js": {
-   "size": 345467,
-   "sha256": "b4f0d1c1d8ed9dcbfaa4ded40a631f4c31082fc4a5f165a6223c5c5294919588"
+   "size": 345472,
+   "sha256": "7f157fd4e22dea1b714d767fef17c172f42d9b66afc0656dff3d9fae14b4de07"
   },
   "js/config.js": {
    "size": 2105,
-   "sha256": "da199ace16c4f84f1e4ed1543f5766a72a3af8658b362ecf1832658c0b067c4b"
+   "sha256": "a4df800290c71caf0297f301afb49ea8ed8874156abfeab8d65a59da929806b2"
   },
   "js/eraser-scene.js": {
    "size": 5794,
    "sha256": "5fca438b9edb39ca37c02f88e2a0ccd1286533576814151052929c3b1a23557a"
   },
   "js/eraser-tracker.js": {
-   "size": 6135,
-   "sha256": "ff992d97523e488e5702ca3a21f5ecbf2360e282cfe0bac445a5361141d1a237"
+   "size": 5822,
+   "sha256": "56b6f788de3a74669ecb8d45f4efb9094b27b6b6abafbb190eeec606874b9977"
   },
   "js/tangxi-button.js": {
    "size": 9811,
@@ -483,8 +483,8 @@
    "sha256": "1cb33da81bb98241eeaafd1136bcacdf3c8032109baa7f04d820d8d1a4c6a19a"
   },
   "js/features/about.js": {
-   "size": 12753,
-   "sha256": "cfa87889d3ffd751438513e3fe6d7ce91c7f7936ba524f695711a183ff84aea8"
+   "size": 13352,
+   "sha256": "a9714c2b16d5c8874e83ede1f0023617553653b97e6c4380bec8b2181654f01b"
   },
   "js/features/ai-cfg.js": {
    "size": 12987,
