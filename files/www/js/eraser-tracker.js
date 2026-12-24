@@ -9,7 +9,7 @@
   if (window.TXEraserTracker) return;
 
   var THRESHOLD = 60000;   // 连续使用橡皮满 60 秒算完成
-  var GRACE = 1200;        // 松手/中断宽限，超过即从头计时
+  var GRACE = 1200;        // 保留字段兼容旧快照；点击别处/松手不清零
   var active = false;
   var resumeAt = 0;
   var accumulated = 0;
@@ -114,13 +114,6 @@
       return;
     }
     var t = now();
-    if (!active && !completed && accumulated > 0 && lastUpAt && t - lastUpAt > GRACE) {
-      accumulated = 0;
-      lastUpAt = 0;
-      sessionId++;
-      post(true);
-      return;
-    }
     if (active && totalMs() >= THRESHOLD && !completed) {
       completed = true;
       completedAt = Date.now();
@@ -153,10 +146,6 @@
       if (completed) {
         completed = false;
         completedAt = 0;
-        accumulated = 0;
-        lastUpAt = 0;
-        sessionId++;
-      } else if (accumulated > 0 && lastUpAt && t - lastUpAt > GRACE) {
         accumulated = 0;
         lastUpAt = 0;
         sessionId++;
