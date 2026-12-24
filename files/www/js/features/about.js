@@ -84,6 +84,14 @@
      点击修复 → 确认弹窗 → 确定后主进程在后台执行修复并最小化；
      点击托盘图标后恢复白板并弹出/刷新修复进度。 */
   var repairProgressOv = null;
+  var repairDoneToastShown = false;
+
+  function notifyRepairDone(d){
+    if(repairDoneToastShown) return;
+    repairDoneToastShown = true;
+    if(d && d.needReinstall) EN10.toast('修复完成，正在覆盖安装…', 'fa-check');
+    else EN10.toast('修复完成', 'fa-check');
+  }
 
   function fmtBytes(n){
     n = Number(n) || 0;
@@ -92,7 +100,7 @@
   }
 
   function buildRepairHtml(){
-    return '<div class="repair-wrap" style="padding:4px 2px;line-height:1.8">' +
+    return '<div class="repair-wrap" style="padding:4px 2px;line-height:1.8;text-align:left;font-size:14px">' +
       '<p style="margin:0 0 10px">修复会依次执行以下三步，<b>不会动你的板书、存档和设置</b>：</p>' +
       '<ul style="margin:0 0 12px;padding-left:20px">' +
         '<li>清理应用缓存 <span id="rp-cache-v" style="opacity:.75">等待中</span></li>' +
@@ -162,6 +170,7 @@
         } else if(tip){
           tip.textContent = '修复完成，板书、存档和设置均未受影响。';
         }
+        notifyRepairDone(d);
       } else {
         if(tip) tip.textContent = '自动修复失败（' + (d.error || '未知错误') + '）。';
         showManual(ov);
@@ -185,10 +194,11 @@
     }
     var ov = EN10.openModal({
       title:'修复进度',
-      cls:'about-modal',
       content: buildRepairHtml(),
       noMax: true,
-      actions: [ { id:'close', label:'关闭', type:'cancel' } ]
+      actions: [
+        { id:'close', label:'关闭', type:'cancel' }
+      ]
     });
     repairProgressOv = ov;
     bindManual(ov);
@@ -197,6 +207,7 @@
     var events = (snapshot && snapshot.events) || [];
     events.forEach(function(d){ applyRepairEvent(ov, d); });
     if(snapshot){
+      if(snapshot.done && snapshot.ok) notifyRepairDone(snapshot);
       if(snapshot.running){
         if(tip) tip.textContent = '正在后台修复，请稍候…';
       } else if(snapshot.done){
@@ -216,6 +227,7 @@
   }
 
   function startBackgroundRepair(){
+    repairDoneToastShown = false;
     var P = window.txRepair;
     if(!P || !P.startBackground){
       EN10.toast('当前版本不支持后台修复', 'fa-circle-exclamation');
@@ -241,10 +253,9 @@
     if(window.EN10CloseTopModal) window.EN10CloseTopModal();
     EN10.openModal({
       title:'修复客户端',
-      cls:'about-modal',
       noMax: true,
       content:
-        '<div class="repair-wrap" style="padding:4px 2px;line-height:1.8">' +
+        '<div class="repair-wrap" style="padding:4px 2px;line-height:1.8;text-align:left;font-size:14px">' +
           '<p style="margin:0 0 10px">将自动清理缓存、校验并在线补齐程序文件，必要时下载在线安装包覆盖修复。</p>' +
           '<p style="margin:0 0 10px">全过程<b>不会动你的板书、存档和设置</b>。</p>' +
           '<p style="margin:0;opacity:.85">点击「确定」后会在后台自动修复，点击托盘中的图标可查看修复进度。</p>' +
@@ -263,7 +274,9 @@
   if(window.txRepair){
     if(window.txRepair.onProgress){
       window.txRepair.onProgress(function(d){
+        if(d && d.step === 'cache' && d.status === 'running') repairDoneToastShown = false;
         if(repairProgressOv && repairProgressOv.isConnected) applyRepairEvent(repairProgressOv, d);
+        if(d && d.step === 'result' && d.ok) notifyRepairDone(d);
       });
     }
     if(window.txRepair.onShowProgress){
