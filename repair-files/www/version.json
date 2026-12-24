@@ -1,0 +1,5 @@
+{
+  "version": "10.3.16",
+  "date": "2026-12-24",
+  "notes": "修复检查更新失败时误报「已是最新版本」，并增加 Cloudflare Pages、gh-proxy 备用更新源；修复客户端在线补齐文件改从 kuaijie-repair.pages.dev 下载（清单 base 作为备用源）；反馈页支持选择并上传最多 3 张图片到服务器，触发词兼容「擦黑板」/CHB。"
+}
