@@ -1,5 +1,5 @@
 {
- "version": "10.3.17",
+ "version": "10.3.18",
  "base": "https://kuaijie-repair.pages.dev/repair-files/www/",
  "files": {
   "config-default.json": {
@@ -19,8 +19,8 @@
    "sha256": "6b0c5d53822c7bdc3980810f45d9ce49b758079e9e37a785d2c73ea7915077d9"
   },
   "version.json": {
-   "size": 447,
-   "sha256": "55e2c74f983da11731695032e84eebb6514968d51f94c847d06155ea47f8e761"
+   "size": 337,
+   "sha256": "342a7efa4fd4d9ef772bf92d82f65c1ccbe507ed91cf5ba605a38a252861a57b"
   },
   "assets/avatars/01-parkerstudio.jpg": {
    "size": 4237,
@@ -464,7 +464,7 @@
   },
   "js/config.js": {
    "size": 2105,
-   "sha256": "a4df800290c71caf0297f301afb49ea8ed8874156abfeab8d65a59da929806b2"
+   "sha256": "10c3a0c6bca20aebd57d45a164aec5baae3b65fb7d93622881e846568e86b499"
   },
   "js/eraser-scene.js": {
    "size": 5794,
