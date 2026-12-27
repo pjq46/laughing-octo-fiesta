@@ -1,0 +1,24 @@
+name: sync-game1-temp
+permissions:
+  contents: write
+on:
+  push:
+    paths:
+      - .github/workflows/sync-game1-temp.yml
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify game1.html
+        run: |
+          curl -fsSL --retry 3 'https://aka.doubaocdn.com/s/4z1uUXI3Np' -o game1.html
+          echo '956156885af54c54c4fe562d721ebb4ee8f236e439279d708ee2ea1d02626c93  game1.html' | sha256sum -c -
+      - name: Commit update and remove temp workflow
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git rm .github/workflows/sync-game1-temp.yml
+          git add game1.html
+          git commit -m '更新 game1.html（操场打雪仗与叶叶写史记场景图片）'
+          git push
