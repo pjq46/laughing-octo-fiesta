@@ -1,1 +1,37 @@
-{"version":"10.3.19","published":"2026-12-28","notes":"反馈页输入 TX99 也可直接进入唐熙九九；修复唐熙桌面端用户目录未刷新旧网页资源的问题：内置网页资源变化后首次启动自动覆盖旧的 index.html 与 eraser1 白板插件（保留已下载的 game/game1），解决从白板退出后右侧三按钮未隐藏、回到游戏缺少「擦黑板 / 不擦」选项的问题；同步仓库最新 game1.html。","downloadPage":"https://tangxi99-download.pages.dev/KuaijieBaiban10-Update.exe","onlineSetup":{"url":"https://tangxi99-download.pages.dev/KuaijieBaiban10-Online-Setup.exe","size":1965826,"sha256":"17c9ba0d8a5c054b01ca79c09d83674f452d1c6207ed63869737786fc8af1f7c"},"fullSetup":{"size":106481901,"sha256":"c573365159c168f01c5c5fb24cfbfa41b112fd925fec8fa9254573c27ca65630","parts":[{"url":"https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.19.exe.001","size":24000000},{"url":"https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.19.exe.002","size":24000000},{"url":"https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.19.exe.003","size":24000000},{"url":"https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.19.exe.004","size":24000000},{"url":"https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.19.exe.005","size":10481901}]}}
+{
+  "version": "10.3.18",
+  "published": "2026-12-25",
+  "notes": "修复「修复客户端」在部分网络下提示修复清单获取失败的问题：修复清单与版本信息改为优先走 Cloudflare Pages 源，并加入 gh-proxy、ghproxy.net 等镜像，多源并行请求、哪个先成功用哪个，超时放宽到 10 秒。",
+  "downloadPage": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Update.exe",
+  "onlineSetup": {
+    "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Online-Setup.exe",
+    "size": 1965757,
+    "sha256": "347cfc8105e2706018172e1b54ef0c6b5261eb66f4eb7ec45c9535c99a8ba715"
+  },
+  "fullSetup": {
+    "size": 106515682,
+    "sha256": "b1cf89baa08663dad0651cf4e35751f1a758cd537ef7e4095e6411bf0841249c",
+    "parts": [
+      {
+        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.18.exe.001",
+        "size": 24000000
+      },
+      {
+        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.18.exe.002",
+        "size": 24000000
+      },
+      {
+        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.18.exe.003",
+        "size": 24000000
+      },
+      {
+        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.18.exe.004",
+        "size": 24000000
+      },
+      {
+        "url": "https://tangxi99-download.pages.dev/KuaijieBaiban10-Setup-10.3.18.exe.005",
+        "size": 10515682
+      }
+    ]
+  }
+}
