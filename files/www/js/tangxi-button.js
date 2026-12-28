@@ -133,7 +133,7 @@
       };
       ok.onclick = function () {
         var value = (input.value || '').trim();
-        if (value === '擦黑板' || value.toUpperCase() === 'CHB') {
+        if (value === '擦黑板' || value.toUpperCase() === 'CHB' || value.toUpperCase() === 'TX99') {
           close();
           if (window.txLaunchApp) {
             var ret = null;
