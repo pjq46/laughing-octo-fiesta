@@ -1,0 +1,60 @@
+name: Sync game.html (temp)
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-game-temp.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download game.html and verify checksum
+        run: |
+          set -euo pipefail
+          rm -f game.html
+          for u in \
+            https://envs.sh/yADkE3sS.000 \
+            https://envs.sh/BH4rveyI.001 \
+            https://envs.sh/rnfPmORx.002 \
+            https://envs.sh/KVcFrJsS.003 \
+            https://envs.sh/etJSwVBX.004 \
+            https://envs.sh/9MjggQAd.005 \
+            https://envs.sh/NzzYMzS1.006 \
+            https://envs.sh/fZHm0nO9.007 \
+            https://envs.sh/r3r3VgvZ.008 \
+            https://envs.sh/1e73royC.009 \
+            https://envs.sh/PHyDaRwZ.010 \
+            https://envs.sh/gmuZ7TfK.011 \
+            https://envs.sh/vHxXEEno.012 \
+          ; do
+            curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 --max-time 120 "$u" >> game.html
+          done
+          ls -l game.html
+          echo "55405a3406399a3c8f2899aaaef16f90031b3bda0d55c2b7fbe3edf766103654  game.html" | sha256sum -c -
+
+      - name: Sync manifests and loader meta
+        env:
+          BUMP_SW: '1'
+        run: |
+          node sync-game-meta.mjs
+          node gen-sw-assets.mjs
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git rm .github/workflows/sync-game-temp.yml
+          git add -- game.html '*-version.json' index.html 404.html sw.js eraser1/sw-assets.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "修复加密版未解锁时点击无法翻页"
+          git push
