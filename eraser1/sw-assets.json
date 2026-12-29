@@ -1,15 +1,12 @@
 [
   "eraser1/assets/fonts/PatrickHand.ttf",
   "eraser1/assets/img/logo.png",
-  "eraser1/chinese-chalk.png",
   "eraser1/css/app.css",
   "eraser1/css/components.css",
   "eraser1/css/tokens.css",
   "eraser1/css/tools.css",
   "eraser1/data/hanzi.js",
   "eraser1/data/poems.js",
-  "eraser1/english-chalk.png",
-  "eraser1/illustration.png",
   "eraser1/index.html",
   "eraser1/js/app.js",
   "eraser1/js/config.js",
@@ -34,15 +31,11 @@
   "eraser1/js/features/update.js",
   "eraser1/js/features/video-stage.js",
   "eraser1/manifest.json",
-  "eraser1/math-chalk.png",
-  "eraser1/painting-shrimp.jpg",
-  "eraser1/painting-starry-night.jpg",
-  "eraser1/painting-water-lilies.jpg",
-  "eraser1/science-chalk.png",
   "eraser1/sw-assets.json",
   "eraser1/vendor/fa/css/all.min.css",
   "eraser1/vendor/fa/webfonts/fa-brands-400.woff2",
   "eraser1/vendor/fa/webfonts/fa-regular-400.woff2",
   "eraser1/vendor/fa/webfonts/fa-solid-900.woff2",
-  "eraser1/version.json"
+  "eraser1/version.json",
+  "eraser1/xiaofangzong.jpg"
 ]

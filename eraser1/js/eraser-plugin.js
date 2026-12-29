@@ -13,14 +13,7 @@
   var GRACE = 1200;
   var MANIFEST_URL = new URL('manifest.json', location.href).href;
   var LABELS = {
-    'math-chalk.png': '数学 · 二次函数（沪科版九年级上册）',
-    'chinese-chalk.png': '语文 · 岳阳楼记',
-    'english-chalk.png': '英语 · Unit 1 Good Learners',
-    'science-chalk.png': '物理 · 欧姆定律（沪粤版九年级上册）',
-    'illustration.png': '动漫人物插画',
-    'painting-starry-night.jpg': '油画 · 星月夜',
-    'painting-water-lilies.jpg': '油画 · 睡莲',
-    'painting-shrimp.jpg': '水墨画 · 齐白石虾'
+    'xiaofangzong.jpg': '这是小房总的定制'
   };
 
   var hostEnabled = detectHostEnabled();
