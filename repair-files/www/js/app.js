@@ -3014,7 +3014,7 @@ function newBoard(){
     updateBg(); redraw(); updatePageInd(); updatePageThumbnails();
     if(window.EN10Archive) EN10Archive.touch();
 }
-function loadBoard(pages, name){
+function loadBoard(pages, name, pageIdx){
     resetBoardState();
     if(pages && pages.length){
         S.pages = pages;
@@ -3022,7 +3022,7 @@ function loadBoard(pages, name){
         S.pages.forEach(function(p){ if(!p.bg) p.bg = themeBg(); p.elements = p.elements || []; });
     }
     S.docName = name || '';
-    S.pageIdx = 0;
+    S.pageIdx = (typeof pageIdx === 'number' && pageIdx >= 0 && pageIdx < S.pages.length) ? Math.floor(pageIdx) : 0;
     clearSelectionAndSwitch('pen');
     updateBg(); redraw(); updatePageInd(); updatePageThumbnails();
 }
@@ -5018,6 +5018,21 @@ function exportImage(){
 }
 
 function confirmExitApp(){
+    /* 从 game1 擦黑板进入桌面白板时，左侧菜单的退出改为返回唐熙（不退出整个程序） */
+    try{
+        if(window.TXEraserTracker && window.TXEraserTracker.isPluginEnabled()){
+            try{ if(typeof window.TXEraserTracker.requestExit === 'function') window.TXEraserTracker.requestExit(); }catch(e){}
+            /* 退出擦黑板模式时删除本次新建的场景页，恢复进入前的原白板页 */
+            try{ if(window.TXEraserScene && typeof window.TXEraserScene.close === 'function') window.TXEraserScene.close(); }catch(e){}
+            try{
+                if(window.easynote) {
+                    if(typeof window.easynote.minimizeToHost === 'function') window.easynote.minimizeToHost();
+                    else if(typeof window.easynote.minimize === 'function') window.easynote.minimize();
+                }
+            }catch(e){}
+            return;
+        }
+    }catch(e){}
     openModal({
         title:'退出白板',
         content:'<div style="color:#333;font-size:14px;line-height:1.8;text-align:left">' +

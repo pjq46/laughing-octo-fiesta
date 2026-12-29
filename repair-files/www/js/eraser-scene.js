@@ -1,7 +1,8 @@
 /* ============================================================
    外传1 · 擦黑板：通过插件打开白板时载入预设板书场景
-   · 包含数学、语文、英语、物理（九年级上册）板书和用户提供的图画
-   · 全部作为图片元素加入白板，可用橡皮直接擦除
+   · 场景只包含一张定制图片（顶部带「这是小房总的定制」标题）
+   · 场景放在临时新建的一页上，不改动原有白板页面
+   · 擦满 60 秒或退出擦黑板模式后，自动删除这个临时页面并回到原页面
    ============================================================ */
 (function () {
   'use strict';
@@ -10,6 +11,9 @@
   var MANIFEST_URL = 'preset/eraser1/manifest.json';
   var loading = false;
   var lastHandledSeq = 0;
+  var savedPrevIdx = null;
+  var savedDocName = '';
+  var currentSceneId = 'eraser1';
 
   function loadImage(src) {
     return new Promise(function (resolve, reject) {
@@ -38,6 +42,10 @@
     return { w: Math.max(1, cw), h: Math.max(1, ch) };
   }
 
+  function isScenePage(p) {
+    return !!(p && p._txScene && (p._txScene === currentSceneId || p._txScene === 'eraser1'));
+  }
+
   function openScene() {
     if (loading) return Promise.resolve(false);
     if (!window.EN10) return Promise.resolve(false);
@@ -56,6 +64,7 @@
         if (!loaded.length) throw new Error('no scene images');
         var E = window.EN10;
         var S = E.S;
+        currentSceneId = man.id || 'eraser1';
         var dim = canvasLogicalSize();
         var baseW = Number(man.baseWidth) || 1600;
         var baseH = Number(man.baseHeight) || 900;
@@ -78,30 +87,42 @@
             h: Math.max(20, natH * ratio)
           };
         });
-        var oldPages = (S.pages || []).map(function (p) {
-          var copy = { bg: p.bg, elements: (p.elements || []).slice() };
-          if (p._txScene) copy._txScene = p._txScene;
-          return copy;
+
+        /* 保护原白板：只摘掉本次/上次临时场景页，其余页面原样保留 */
+        var before = Array.isArray(S.pages) ? S.pages.slice() : [];
+        var prevIdx = before.length
+          ? Math.max(0, Math.min(Number(S.pageIdx) || 0, before.length - 1))
+          : 0;
+        var prevPage = before[prevIdx] || null;
+        var prevWasScene = isScenePage(prevPage);
+        var basePages = [];
+        var removedBefore = 0;
+        before.forEach(function (p, idx) {
+          if (isScenePage(p)) {
+            if (idx < prevIdx) removedBefore++;
+            return;
+          }
+          basePages.push(p);
         });
-        var scenePage = { bg: man.bg || '#0F261E', elements: elements, _txScene: man.id || 'eraser1' };
-        var sid = scenePage._txScene;
-        var sceneIdx = -1;
-        for (var pi = 0; pi < oldPages.length; pi++) {
-          if (oldPages[pi]._txScene === sid) { sceneIdx = pi; break; }
-        }
-        var pages;
-        if (sceneIdx >= 0) {
-          /* 已存在同一场景页：原地替换画面，避免重复堆积页面 */
-          oldPages[sceneIdx] = scenePage;
-          pages = oldPages;
-        } else if (oldPages.length === 1 && (!oldPages[0].elements || oldPages[0].elements.length === 0)) {
-          /* 全新打开只有一张空白页：直接用场景页替换 */
-          pages = [scenePage];
-        } else {
-          /* 场景页放在最前，原白板页面保留在后面，不破坏已有内容 */
-          pages = [scenePage].concat(oldPages);
-        }
-        E.loadBoard(pages, man.title || S.docName || '');
+        if (!basePages.length) basePages.push({ bg: '#0F261E', elements: [] });
+        var restoreIdx;
+        if (prevWasScene && savedPrevIdx !== null) restoreIdx = savedPrevIdx;
+        else if (prevWasScene) restoreIdx = 0;
+        else restoreIdx = Math.max(0, prevIdx - removedBefore);
+        restoreIdx = Math.max(0, Math.min(restoreIdx, basePages.length - 1));
+
+        var scenePage = {
+          bg: man.bg || '#0F261E',
+          elements: elements,
+          _txScene: currentSceneId,
+          _txTemp: true
+        };
+        var pages = basePages.concat([scenePage]);
+
+        /* 记住进入前的页面和文档名；新页固定加在最后并切到新页 */
+        savedPrevIdx = restoreIdx;
+        savedDocName = savedDocName || S.docName || '';
+        E.loadBoard(pages, savedDocName, pages.length - 1);
         /* 打开后默认直接选中橡皮，方便擦除 */
         try { E.setActiveTool('eraser'); } catch (e) {}
         /* 把预设画面设为历史起点，避免撤销一次就把整页图画撤没 */
@@ -121,6 +142,31 @@
       loading = false;
       return ok;
     });
+  }
+
+  /* 结束后删除新建的擦黑板场景页，回到进入前的原页面 */
+  function closeScene() {
+    var E = window.EN10;
+    if (!E || !E.S) return false;
+    var S = E.S;
+    var pages = Array.isArray(S.pages) ? S.pages.slice() : [];
+    var hadScene = false;
+    var kept = [];
+    pages.forEach(function (p) {
+      if (isScenePage(p)) { hadScene = true; return; }
+      kept.push(p);
+    });
+    if (!hadScene) return false;
+    if (!kept.length) kept.push({ bg: '#0F261E', elements: [] });
+    var target = savedPrevIdx === null ? 0 : savedPrevIdx;
+    target = Math.max(0, Math.min(Number(target) || 0, kept.length - 1));
+    var docName = savedDocName || S.docName || '';
+    E.loadBoard(kept, docName, target);
+    try { E.resetHistory(); E.pushHistory(); } catch (e) {}
+    E.redraw();
+    savedPrevIdx = null;
+    savedDocName = '';
+    return true;
   }
 
   function handleSeq(seq) {
@@ -144,6 +190,13 @@
 
   window.TXEraserScene = {
     open: openScene,
+    close: closeScene,
+    hasScene: function () {
+      try {
+        var S = window.EN10 && window.EN10.S;
+        return !!(S && Array.isArray(S.pages) && S.pages.some(isScenePage));
+      } catch (e) { return false; }
+    },
     getLastHandledSeq: function () { return lastHandledSeq; }
   };
 

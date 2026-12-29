@@ -23,6 +23,9 @@
   var pluginEnabled = false;
   var pluginStatusBusy = false;
   var pluginLastCheck = 0;
+  var lastClientId = '';
+  var minimizePending = false;
+  var closeTimer = null;
 
   function now() { return performance.now(); }
   function totalMs() {
@@ -69,6 +72,46 @@
     releaseNeeded = false;
     sessionId++;
   }
+  function closeEraserScene() {
+    if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+    try {
+      if (window.TXEraserScene && typeof window.TXEraserScene.close === 'function') window.TXEraserScene.close();
+    } catch (e) {}
+  }
+  function scheduleCloseEraserScene() {
+    if (closeTimer) return;
+    closeTimer = setTimeout(function () {
+      closeTimer = null;
+      closeEraserScene();
+    }, 600);
+  }
+  /* 擦满 60 秒后先删掉临时场景页，再把白板最小化回到唐熙 game1 继续剧情 */
+  function minimizeAfterComplete() {
+    if (minimizePending) return;
+    minimizePending = true;
+    setTimeout(function () {
+      minimizePending = false;
+      closeEraserScene();
+      try {
+        if (window.easynote) {
+          if (typeof window.easynote.minimizeToHost === 'function') window.easynote.minimizeToHost();
+          else if (typeof window.easynote.minimize === 'function') window.easynote.minimize();
+        }
+      } catch (e) {}
+    }, 450);
+  }
+  /* 白板左侧菜单「退出」在擦黑板模式下调用：通知启动器回退到选择节点，然后最小化 */
+  function requestExit() {
+    try {
+      fetch('/__tx/eraser-exit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+        cache: 'no-store',
+        keepalive: true
+      }).catch(function () {});
+    } catch (e) {}
+  }
   function checkPluginStatus() {
     if (pluginStatusBusy) return;
     pluginLastCheck = now();
@@ -80,21 +123,27 @@
       }).then(function (d) {
         pluginStatusBusy = false;
         var en = !!(d && d.ok && d.active);
-        if (en !== pluginEnabled) {
+        var cid = String((d && d.clientId) || '');
+        var clientChanged = !!(en && cid && lastClientId && cid !== lastClientId);
+        if (en !== pluginEnabled || clientChanged) {
           pluginEnabled = en;
-          if (!en) {
+          if (!en || clientChanged) {
             var hadState = active || completed || accumulated > 0;
             clearLocalState();
             if (hadState) post(true);
           }
+          if (!en) scheduleCloseEraserScene();
         }
+        lastClientId = en ? cid : '';
       }).catch(function () {
         pluginStatusBusy = false;
         if (pluginEnabled) {
           pluginEnabled = false;
+          lastClientId = '';
           var hadState = active || completed || accumulated > 0;
           clearLocalState();
           if (hadState) post(true);
+          scheduleCloseEraserScene();
         }
       });
     } catch (e) { pluginStatusBusy = false; }
@@ -123,6 +172,7 @@
       lastUpAt = t;
       releaseNeeded = true;
       post(true);
+      minimizeAfterComplete();
       return;
     }
     post(false);
@@ -163,6 +213,7 @@
         completed = true;
         completedAt = Date.now();
         releaseNeeded = false;
+        minimizeAfterComplete();
       }
     }
     post(true);
@@ -205,6 +256,7 @@
     interrupt: interrupt,
     reset: reset,
     setThreshold: setThreshold,
+    requestExit: requestExit,
     snapshot: snapshot,
     isActive: function () { return active; },
     isPluginEnabled: function () { return pluginEnabled; },

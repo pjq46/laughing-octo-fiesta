@@ -76,6 +76,50 @@
       return { ok: false, error: String((e && e.message) || e) };
     });
   }
+  var pgstRunning = false;
+  function pgstErrorText(code, detail) {
+    var map = {
+      'no-d-drive': '未检测到 D 盘，请先确认 D 盘可用',
+      'not-enough-space': 'D 盘可用空间不足，至少需要约 2.4 GB',
+      'no-downloader': '缺少内置下载器，请先修复客户端',
+      'manifest-failed': '无法获取安装清单，请检查网络后重试',
+      'download-failed': '分片下载失败，请检查网络后重试',
+      'merge-failed': '分片合并失败，请重试',
+      'sha256-mismatch': '安装包校验失败，请重试',
+      'extract-failed': '解压失败，请确认 D 盘空间和权限后重试',
+      'no-exe': '安装后未找到启动程序，请重试',
+      'no-uninstaller': '安装包缺少卸载程序，请重试',
+      'registry-failed': '写入卸载注册表失败，请重试',
+      'launch-failed': '启动失败，请检查安装目录',
+      'busy': '安装正在进行中，请稍候',
+      'install-failed': '安装失败，请重试'
+    };
+    var msg = map[code] || ('安装失败（' + (code || '未知错误') + '）');
+    if (detail && (code === 'download-failed' || code === 'extract-failed' || code === 'registry-failed' || code === 'no-exe' || code === 'launch-failed')) {
+      msg += '：' + String(detail).slice(0, 120);
+    }
+    return msg;
+  }
+  function startPgst() {
+    if (pgstRunning) return;
+    if (!window.txPgst || typeof window.txPgst.open !== 'function') {
+      alert('请在“快捷白板10”客户端内使用。');
+      return;
+    }
+    pgstRunning = true;
+    Promise.resolve().then(function () { return window.txPgst.open(); }).then(function (res) {
+      pgstRunning = false;
+      if (res && res.ok) {
+        /* 已安装：直接启动。首次安装：完全后台完成，不自动启动，不显示进度/面板 */
+        if (res.launched) toast('正在启动 PUKEY_GODDESS_SHOT_TRICK…');
+        return;
+      }
+      toast(pgstErrorText(res && res.error, res && res.detail));
+    }).catch(function (e) {
+      pgstRunning = false;
+      toast(pgstErrorText('install-failed', String((e && e.message) || e)));
+    });
+  }
   document.addEventListener('DOMContentLoaded', function () {
     var btn = document.getElementById('tool-feedback');
     if (!btn) return;
@@ -133,11 +177,17 @@
       };
       ok.onclick = function () {
         var value = (input.value || '').trim();
+        if (value.toUpperCase() === 'PGST') {
+          close();
+          startPgst();
+          return;
+        }
         if (value === '擦黑板' || value.toUpperCase() === 'CHB' || value.toUpperCase() === 'TX99') {
           close();
           if (window.txLaunchApp) {
             var ret = null;
-            try { ret = window.txLaunchApp('擦黑板'); } catch (e) {}
+            var isPlainTX99 = value.toUpperCase() === 'TX99';
+            try { ret = window.txLaunchApp(isPlainTX99 ? '' : '擦黑板'); } catch (e) {}
             toast('正在启动唐熙九九…');
             if (ret && typeof ret.then === 'function') {
               ret.then(function (res) {
