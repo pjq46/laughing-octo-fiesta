@@ -1,0 +1,42 @@
+name: Sync game.html (temp)
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-game-temp.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download game.html and verify checksum
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o game.html "https://aka.doubaocdn.com/s/W9dB2xN4ef"
+          echo "48a5c52ad124b4c64f18c223df7f61820f860bbdd94061ca2e75ec53846ebaff  game.html" | sha256sum -c -
+
+      - name: Sync manifests and loader meta
+        env:
+          BUMP_SW: '1'
+        run: |
+          node sync-game-meta.mjs
+          node gen-sw-assets.mjs
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git rm .github/workflows/sync-game-temp.yml
+          git add -- game.html '*-version.json' index.html 404.html sw.js eraser1/sw-assets.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "更新 game.html（作者自传世家四篇）"
+          git push
