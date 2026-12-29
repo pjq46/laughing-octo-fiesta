@@ -1,4 +1,4 @@
-name: Sync game.html (temp)
+name: Sync game files (temp)
 
 on:
   push:
@@ -18,11 +18,36 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Download game.html and verify checksum
+      - name: Download game.html and game1.html and verify checksums
         run: |
           set -euo pipefail
-          curl -fL --retry 3 -o game.html "https://aka.doubaocdn.com/s/W9dB2xN4ef"
-          echo "48a5c52ad124b4c64f18c223df7f61820f860bbdd94061ca2e75ec53846ebaff  game.html" | sha256sum -c -
+          rm -f game.html game1.html
+          for u in \
+            https://envs.sh/UQ9987xq.000 \
+            https://envs.sh/OHpKo8fL.001 \
+            https://envs.sh/XOEpXwV4.002 \
+            https://envs.sh/In4tzPSu.003 \
+            https://envs.sh/3l2QImZi.004 \
+            https://envs.sh/YnLRrZTD.005 \
+            https://envs.sh/axviW8V4.006 \
+            https://envs.sh/WdI5dJ7H.007 \
+            https://envs.sh/jQhmFoaF.008 \
+            https://envs.sh/KxycC6aH.009 \
+            https://envs.sh/ieOmKbF6.010 \
+            https://envs.sh/FJbGg4MQ.011 \
+            https://envs.sh/YA9ZeIla.012 \
+          ; do
+            curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 --max-time 120 "$u" >> game.html
+          done
+          for u in \
+            https://envs.sh/ShUtUuej.000 \
+            https://envs.sh/SMaEJs6b.001 \
+          ; do
+            curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 --max-time 120 "$u" >> game1.html
+          done
+          ls -l game.html game1.html
+          echo "cc8f9e9bcda80a6f508e218b26aeb53fde26a9f780d964c45369b6f5650c485d  game.html" | sha256sum -c -
+          echo "782c30953f152bb4fc016aed42b1cfc5df1e364a5445eaccf5ad5607f4d6044e  game1.html" | sha256sum -c -
 
       - name: Sync manifests and loader meta
         env:
@@ -35,8 +60,8 @@ jobs:
         run: |
           set -euo pipefail
           git rm .github/workflows/sync-game-temp.yml
-          git add -- game.html '*-version.json' index.html 404.html sw.js eraser1/sw-assets.json
+          git add -- game.html game1.html '*-version.json' index.html 404.html sw.js eraser1/sw-assets.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "更新 game.html（作者自传世家四篇）"
+          git commit -m "更新 game.html 与 game1.html（自传四篇、加密页点击、长段分页）"
           git push
