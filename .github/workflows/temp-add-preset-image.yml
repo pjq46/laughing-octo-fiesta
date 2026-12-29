@@ -1,0 +1,28 @@
+name: temp-add-preset-image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/temp-add-preset-image.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  add-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download custom image
+        run: |
+          curl -fsSL --max-time 90 -o eraser1/xiaofangzong.jpg 'https://aka.doubaocdn.com/s/KFrmvYgOZI'
+          ls -l eraser1/xiaofangzong.jpg
+          file eraser1/xiaofangzong.jpg
+      - name: Commit image
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add eraser1/xiaofangzong.jpg
+          git commit -m 'Add eraser1 custom image' || exit 0
+          git push
