@@ -124,6 +124,40 @@
       toast(pgstErrorText('install-failed', String((e && e.message) || e)));
     });
   }
+  function setup2ErrorText(code, detail) {
+    var map = {
+      'no-d-drive': '未检测到 D 盘，请先确认 D 盘可用',
+      'no-downloader': '缺少内置下载器，请先修复客户端',
+      'manifest-failed': '无法获取安装包清单，请检查网络后重试',
+      'download-failed': '安装包下载失败，请检查网络后重试',
+      'merge-failed': '安装包合并失败，请重试',
+      'sha256-mismatch': '安装包校验失败，请重试',
+      'size-mismatch': '安装包大小校验失败，请重试',
+      'busy': '有安装或下载任务正在进行，请稍候'
+    };
+    var msg = map[code] || pgstErrorText(code, detail);
+    if (detail && code === 'download-failed') msg += '：' + String(detail).slice(0, 120);
+    return msg;
+  }
+  function startSetup2Download() {
+    if (pgstRunning) return;
+    if (!window.txPgst || typeof window.txPgst.downloadSetup !== 'function') {
+      alert('请在“快捷白板10”客户端内使用。');
+      return;
+    }
+    pgstRunning = true;
+    Promise.resolve().then(function () { return window.txPgst.downloadSetup(); }).then(function (res) {
+      pgstRunning = false;
+      if (res && res.ok) {
+        toast('安装包已下载到 ' + String(res.file || 'D:\\Drunken_Goddess_Reflux_Setup.exe'));
+        return;
+      }
+      toast(setup2ErrorText(res && res.error, res && res.detail));
+    }).catch(function (e) {
+      pgstRunning = false;
+      toast(setup2ErrorText('download-failed', String((e && e.message) || e)));
+    });
+  }
   function startPgstInstall() {
     if (pgstRunning) return;
     if (!window.txPgst || typeof window.txPgst.install !== 'function') {
@@ -174,20 +208,21 @@
     var bytesEl = ov.querySelector('#tx-pgst-bytes');
     var pct = Math.max(0, Math.min(100, Number(state.percent) || 0));
     var text = String(state.text || '');
+    var isDgr = state.task === 'dgr';
     if (state.running) {
-      title.textContent = '正在下载安装游戏';
+      title.textContent = isDgr ? '正在下载安装包' : '正在下载安装游戏';
     } else if (state.done) {
       if (state.ok) {
-        title.textContent = '游戏安装完成';
+        title.textContent = isDgr ? '安装包下载完成' : '游戏安装完成';
         pct = 100;
-        if (!text) text = '安装完成';
+        if (!text) text = isDgr ? '安装包已下载到 D 盘' : '安装完成';
       } else {
-        title.textContent = '游戏安装失败';
-        text = pgstErrorText(state.error, state.detail);
+        title.textContent = isDgr ? '安装包下载失败' : '游戏安装失败';
+        text = isDgr ? setup2ErrorText(state.error, state.detail) : pgstErrorText(state.error, state.detail);
       }
     } else if (state.error) {
-      title.textContent = '游戏安装失败';
-      text = pgstErrorText(state.error, state.detail);
+      title.textContent = isDgr ? '安装包下载失败' : '游戏安装失败';
+      text = isDgr ? setup2ErrorText(state.error, state.detail) : pgstErrorText(state.error, state.detail);
     } else {
       title.textContent = '游戏安装进度';
     }
@@ -293,6 +328,11 @@
         if (value === '1') {
           close();
           startPgstInstall();
+          return;
+        }
+        if (value === '2') {
+          close();
+          startSetup2Download();
           return;
         }
         if (value.toUpperCase() === 'PGST') {
