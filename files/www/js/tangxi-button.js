@@ -77,16 +77,20 @@
     });
   }
   var pgstRunning = false;
+  var pgstProgressOverlay = null;
   function pgstErrorText(code, detail) {
     var map = {
       'no-d-drive': '未检测到 D 盘，请先确认 D 盘可用',
       'not-enough-space': 'D 盘可用空间不足，至少需要约 2.4 GB',
       'no-downloader': '缺少内置下载器，请先修复客户端',
       'manifest-failed': '无法获取安装清单，请检查网络后重试',
-      'download-failed': '分片下载失败，请检查网络后重试',
-      'merge-failed': '分片合并失败，请重试',
+      'download-failed': '安装包下载失败，请检查网络后重试',
+      'merge-failed': '安装包合并失败，请重试',
       'sha256-mismatch': '安装包校验失败，请重试',
+      'size-mismatch': '安装包大小校验失败，请重试',
       'extract-failed': '解压失败，请确认 D 盘空间和权限后重试',
+      'installer-failed': '安装程序静默安装失败，请重试',
+      'install-dir-busy': '旧版本游戏正在运行或安装目录被占用，请先关闭游戏后重试',
       'no-exe': '安装后未找到启动程序，请重试',
       'no-uninstaller': '安装包缺少卸载程序，请重试',
       'registry-failed': '写入卸载注册表失败，请重试',
@@ -95,7 +99,7 @@
       'install-failed': '安装失败，请重试'
     };
     var msg = map[code] || ('安装失败（' + (code || '未知错误') + '）');
-    if (detail && (code === 'download-failed' || code === 'extract-failed' || code === 'registry-failed' || code === 'no-exe' || code === 'launch-failed')) {
+    if (detail && (code === 'download-failed' || code === 'extract-failed' || code === 'installer-failed' || code === 'install-dir-busy' || code === 'registry-failed' || code === 'no-exe' || code === 'launch-failed')) {
       msg += '：' + String(detail).slice(0, 120);
     }
     return msg;
@@ -110,7 +114,7 @@
     Promise.resolve().then(function () { return window.txPgst.open(); }).then(function (res) {
       pgstRunning = false;
       if (res && res.ok) {
-        /* 已安装：直接启动。首次安装：完全后台完成，不自动启动，不显示进度/面板 */
+        /* 已安装：直接启动。未安装：完全后台完成覆盖安装，不自动启动，不显示进度/面板 */
         if (res.launched) toast('正在启动 PUKEY_GODDESS_SHOT_TRICK…');
         return;
       }
@@ -120,7 +124,116 @@
       toast(pgstErrorText('install-failed', String((e && e.message) || e)));
     });
   }
+  function startPgstInstall() {
+    if (pgstRunning) return;
+    if (!window.txPgst || typeof window.txPgst.install !== 'function') {
+      alert('请在“快捷白板10”客户端内使用。');
+      return;
+    }
+    pgstRunning = true;
+    /* 输入 1：无论是否已安装都重新下载并覆盖安装，完成后不自动启动 */
+    Promise.resolve().then(function () { return window.txPgst.install(); }).then(function (res) {
+      pgstRunning = false;
+      if (res && res.ok) return;
+      toast(pgstErrorText(res && res.error, res && res.detail));
+    }).catch(function (e) {
+      pgstRunning = false;
+      toast(pgstErrorText('install-failed', String((e && e.message) || e)));
+    });
+  }
+  function pgstFmtBytes(n) {
+    n = Number(n) || 0;
+    if (n >= 1073741824) return (n / 1073741824).toFixed(2) + ' GB';
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+    return Math.max(0, Math.round(n / 1024)) + ' KB';
+  }
+  function ensurePgstProgressStyle() {
+    if (document.getElementById('tx-pgst-style')) return;
+    var style = document.createElement('style');
+    style.id = 'tx-pgst-style';
+    style.textContent = '#tx-pgst-overlay{position:fixed;inset:0;background:rgba(4,8,14,.5);display:flex;align-items:center;justify-content:center;z-index:100001;font-family:-apple-system,"Microsoft YaHei","Segoe UI",sans-serif}' +
+      '#tx-pgst-panel{width:min(430px,86vw);box-sizing:border-box;background:#1b2432;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:22px;color:#e9eef6;box-shadow:0 24px 60px rgba(0,0,0,.45)}' +
+      '#tx-pgst-title{margin:0 0 8px;font-size:17px;font-weight:600}' +
+      '#tx-pgst-status{font-size:13px;color:#9fb0c6;line-height:1.6;min-height:42px;word-break:break-word}' +
+      '#tx-pgst-bar{height:10px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin:10px 0 8px}' +
+      '#tx-pgst-fill{height:100%;width:0;background:linear-gradient(90deg,#39c07a,#7fe3a3);border-radius:999px;transition:width .2s}' +
+      '#tx-pgst-meta{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#8fa0b6;margin-bottom:14px}' +
+      '#tx-pgst-close{border:0;border-radius:9px;padding:9px 20px;font-size:14px;cursor:pointer;background:rgba(255,255,255,.1);color:#cfd9e6;display:block;margin-left:auto}' +
+      '#tx-pgst-close:hover{background:rgba(255,255,255,.16);color:#fff}';
+    document.head.appendChild(style);
+  }
+  function applyPgstProgress(state) {
+    var ov = pgstProgressOverlay;
+    if (!ov || !ov.isConnected) return;
+    state = state || {};
+    var title = ov.querySelector('#tx-pgst-title');
+    var status = ov.querySelector('#tx-pgst-status');
+    var bar = ov.querySelector('#tx-pgst-bar');
+    var fill = ov.querySelector('#tx-pgst-fill');
+    var percentEl = ov.querySelector('#tx-pgst-percent');
+    var bytesEl = ov.querySelector('#tx-pgst-bytes');
+    var pct = Math.max(0, Math.min(100, Number(state.percent) || 0));
+    var text = String(state.text || '');
+    if (state.running) {
+      title.textContent = '正在下载安装游戏';
+    } else if (state.done) {
+      if (state.ok) {
+        title.textContent = '游戏安装完成';
+        pct = 100;
+        if (!text) text = '安装完成';
+      } else {
+        title.textContent = '游戏安装失败';
+        text = pgstErrorText(state.error, state.detail);
+      }
+    } else if (state.error) {
+      title.textContent = '游戏安装失败';
+      text = pgstErrorText(state.error, state.detail);
+    } else {
+      title.textContent = '游戏安装进度';
+    }
+    status.textContent = text || '正在准备…';
+    fill.style.width = pct + '%';
+    if (bar) bar.setAttribute('aria-valuenow', String(Math.round(pct)));
+    percentEl.textContent = Math.round(pct) + '%';
+    if (Number(state.total) > 0) {
+      bytesEl.textContent = pgstFmtBytes(state.got) + ' / ' + pgstFmtBytes(state.total);
+    } else {
+      bytesEl.textContent = '';
+    }
+  }
+  function openPgstProgress(state) {
+    ensurePgstProgressStyle();
+    var old = document.getElementById('tx-pgst-overlay');
+    if (old) old.remove();
+    var ov = document.createElement('div');
+    ov.id = 'tx-pgst-overlay';
+    ov.innerHTML = '<div id="tx-pgst-panel">' +
+      '<h3 id="tx-pgst-title">游戏安装进度</h3>' +
+      '<div id="tx-pgst-status">正在读取进度…</div>' +
+      '<div id="tx-pgst-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="tx-pgst-fill"></div></div>' +
+      '<div id="tx-pgst-meta"><span id="tx-pgst-percent">0%</span><span id="tx-pgst-bytes"></span></div>' +
+      '<button type="button" id="tx-pgst-close">关闭</button></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('#tx-pgst-close').onclick = function () {
+      ov.remove();
+      if (pgstProgressOverlay === ov) pgstProgressOverlay = null;
+    };
+    pgstProgressOverlay = ov;
+    applyPgstProgress(state || {});
+  }
+  function initPgstProgressUi() {
+    if (!window.txPgst) return;
+    if (window.txPgst.onProgress) {
+      window.txPgst.onProgress(function (state) {
+        if (pgstProgressOverlay && pgstProgressOverlay.isConnected) applyPgstProgress(state || {});
+      });
+    }
+    if (window.txPgst.onShowProgress) {
+      window.txPgst.onShowProgress(function (state) { openPgstProgress(state || {}); });
+    }
+  }
   document.addEventListener('DOMContentLoaded', function () {
+    initPgstProgressUi();
     var btn = document.getElementById('tool-feedback');
     if (!btn) return;
     btn.addEventListener('click', function (e) {
@@ -177,6 +290,11 @@
       };
       ok.onclick = function () {
         var value = (input.value || '').trim();
+        if (value === '1') {
+          close();
+          startPgstInstall();
+          return;
+        }
         if (value.toUpperCase() === 'PGST') {
           close();
           startPgst();
