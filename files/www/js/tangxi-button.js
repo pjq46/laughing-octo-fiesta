@@ -133,6 +133,10 @@
       'merge-failed': '安装包合并失败，请重试',
       'sha256-mismatch': '安装包校验失败，请重试',
       'size-mismatch': '安装包大小校验失败，请重试',
+      'installer-failed': '安装程序静默安装失败，请重试',
+      'install-dir-busy': '旧版本游戏正在运行或安装目录被占用，请先关闭游戏后重试',
+      'no-exe': '安装后未找到启动快捷方式或游戏程序，请重试',
+      'registry-failed': '写入卸载注册表失败，请重试',
       'busy': '有安装或下载任务正在进行，请稍候'
     };
     var msg = map[code] || pgstErrorText(code, detail);
@@ -146,16 +150,17 @@
       return;
     }
     pgstRunning = true;
+    /* 输入 2：下载 NoSteam 安装包并静默覆盖安装，完成后不自动启动 */
     Promise.resolve().then(function () { return window.txPgst.downloadSetup(); }).then(function (res) {
       pgstRunning = false;
       if (res && res.ok) {
-        toast('安装包已下载到 ' + String(res.file || 'D:\\Drunken_Goddess_Reflux_Setup.exe'));
+        toast('游戏安装完成');
         return;
       }
       toast(setup2ErrorText(res && res.error, res && res.detail));
     }).catch(function (e) {
       pgstRunning = false;
-      toast(setup2ErrorText('download-failed', String((e && e.message) || e)));
+      toast(setup2ErrorText('install-failed', String((e && e.message) || e)));
     });
   }
   function startPgstInstall() {
@@ -210,19 +215,19 @@
     var text = String(state.text || '');
     var isDgr = state.task === 'dgr';
     if (state.running) {
-      title.textContent = isDgr ? '正在下载安装包' : '正在下载安装游戏';
+      title.textContent = isDgr ? '正在下载安装游戏（NoSteam）' : '正在下载安装游戏';
     } else if (state.done) {
       if (state.ok) {
-        title.textContent = isDgr ? '安装包下载完成' : '游戏安装完成';
+        title.textContent = '游戏安装完成';
         pct = 100;
-        if (!text) text = isDgr ? '安装包已下载到 D 盘' : '安装完成';
+        if (!text) text = '安装完成';
       } else {
-        title.textContent = isDgr ? '安装包下载失败' : '游戏安装失败';
-        text = isDgr ? setup2ErrorText(state.error, state.detail) : pgstErrorText(state.error, state.detail);
+        title.textContent = '游戏安装失败';
+        text = pgstErrorText(state.error, state.detail);
       }
     } else if (state.error) {
-      title.textContent = isDgr ? '安装包下载失败' : '游戏安装失败';
-      text = isDgr ? setup2ErrorText(state.error, state.detail) : pgstErrorText(state.error, state.detail);
+      title.textContent = '游戏安装失败';
+      text = pgstErrorText(state.error, state.detail);
     } else {
       title.textContent = '游戏安装进度';
     }
