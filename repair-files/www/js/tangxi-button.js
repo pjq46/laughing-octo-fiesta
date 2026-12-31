@@ -208,7 +208,7 @@
     n = Number(n) || 0;
     if (n >= 1073741824) return (n / 1073741824).toFixed(2) + ' GB';
     if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
-    return Math.max(0, Math.round(n / 1048576)) + ' KB';
+    return Math.max(0, Math.round(n / 1024)) + ' KB';
   }
   function ensurePgstProgressStyle() {
     if (document.getElementById('tx-pgst-style')) return;
