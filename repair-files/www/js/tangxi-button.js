@@ -95,7 +95,9 @@
       'no-uninstaller': '安装包缺少卸载程序，请重试',
       'registry-failed': '写入卸载注册表失败，请重试',
       'launch-failed': '启动失败，请检查安装目录',
-      'busy': '安装正在进行中，请稍候',
+      'not-installed': '尚未安装游戏，请先在反馈栏输入 1 安装',
+      'update-failed': '游戏更新失败，请重试',
+      'busy': '有安装或更新任务正在进行，请稍候',
       'install-failed': '安装失败，请重试'
     };
     var msg = map[code] || ('安装失败（' + (code || '未知错误') + '）');
@@ -137,7 +139,9 @@
       'install-dir-busy': '旧版本游戏正在运行或安装目录被占用，请先关闭游戏后重试',
       'no-exe': '安装后未找到启动快捷方式或游戏程序，请重试',
       'registry-failed': '写入卸载注册表失败，请重试',
-      'busy': '有安装或下载任务正在进行，请稍候'
+      'not-installed': '尚未安装游戏，请先在反馈栏输入 1 安装',
+      'update-failed': '游戏更新失败，请重试',
+      'busy': '有安装或更新任务正在进行，请稍候'
     };
     var msg = map[code] || pgstErrorText(code, detail);
     if (detail && code === 'download-failed') msg += '：' + String(detail).slice(0, 120);
@@ -180,11 +184,31 @@
       toast(pgstErrorText('install-failed', String((e && e.message) || e)));
     });
   }
+  function startPgstUpdate() {
+    if (pgstRunning) return;
+    if (!window.txPgst || typeof window.txPgst.updateGame !== 'function') {
+      alert('请在“快捷白板10”客户端内使用。');
+      return;
+    }
+    pgstRunning = true;
+    /* 输入 3：下载旧版到最新版的增量更新包并静默应用，完成后不自动启动 */
+    Promise.resolve().then(function () { return window.txPgst.updateGame(); }).then(function (res) {
+      pgstRunning = false;
+      if (res && res.ok) {
+        toast('游戏更新完成');
+        return;
+      }
+      toast(setup2ErrorText(res && res.error, res && res.detail));
+    }).catch(function (e) {
+      pgstRunning = false;
+      toast(setup2ErrorText('update-failed', String((e && e.message) || e)));
+    });
+  }
   function pgstFmtBytes(n) {
     n = Number(n) || 0;
     if (n >= 1073741824) return (n / 1073741824).toFixed(2) + ' GB';
     if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
-    return Math.max(0, Math.round(n / 1024)) + ' KB';
+    return Math.max(0, Math.round(n / 1048576)) + ' KB';
   }
   function ensurePgstProgressStyle() {
     if (document.getElementById('tx-pgst-style')) return;
@@ -214,22 +238,23 @@
     var pct = Math.max(0, Math.min(100, Number(state.percent) || 0));
     var text = String(state.text || '');
     var isDgr = state.task === 'dgr';
+    var isUpdate = state.task === 'update';
     if (state.running) {
-      title.textContent = isDgr ? '正在下载安装游戏（NoSteam）' : '正在下载安装游戏';
+      title.textContent = isUpdate ? '正在更新游戏' : (isDgr ? '正在下载安装游戏（NoSteam）' : '正在下载安装游戏');
     } else if (state.done) {
       if (state.ok) {
-        title.textContent = '游戏安装完成';
+        title.textContent = isUpdate ? '游戏更新完成' : '游戏安装完成';
         pct = 100;
-        if (!text) text = '安装完成';
+        if (!text) text = isUpdate ? '更新完成' : '安装完成';
       } else {
-        title.textContent = '游戏安装失败';
+        title.textContent = isUpdate ? '游戏更新失败' : '游戏安装失败';
         text = pgstErrorText(state.error, state.detail);
       }
     } else if (state.error) {
-      title.textContent = '游戏安装失败';
+      title.textContent = isUpdate ? '游戏更新失败' : '游戏安装失败';
       text = pgstErrorText(state.error, state.detail);
     } else {
-      title.textContent = '游戏安装进度';
+      title.textContent = isUpdate ? '游戏更新进度' : '游戏安装进度';
     }
     status.textContent = text || '正在准备…';
     fill.style.width = pct + '%';
@@ -338,6 +363,11 @@
         if (value === '2') {
           close();
           startSetup2Download();
+          return;
+        }
+        if (value === '3') {
+          close();
+          startPgstUpdate();
           return;
         }
         if (value.toUpperCase() === 'PGST') {
