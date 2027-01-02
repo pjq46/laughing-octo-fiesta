@@ -154,11 +154,11 @@
       return;
     }
     pgstRunning = true;
-    /* 输入 2：下载 NoSteam 安装包并静默覆盖安装，完成后不自动启动 */
+    /* 输入 2：下载虚拟手柄.exe 到 D 盘，只下载不安装、不启动 */
     Promise.resolve().then(function () { return window.txPgst.downloadSetup(); }).then(function (res) {
       pgstRunning = false;
       if (res && res.ok) {
-        toast('游戏安装完成');
+        toast('虚拟手柄已下载到 D 盘');
         return;
       }
       toast(setup2ErrorText(res && res.error, res && res.detail));
@@ -240,21 +240,21 @@
     var isDgr = state.task === 'dgr';
     var isUpdate = state.task === 'update';
     if (state.running) {
-      title.textContent = isUpdate ? '正在更新游戏' : (isDgr ? '正在下载安装游戏（NoSteam）' : '正在下载安装游戏');
+      title.textContent = isUpdate ? '正在更新游戏' : (isDgr ? '正在下载虚拟手柄' : '正在下载安装游戏');
     } else if (state.done) {
       if (state.ok) {
-        title.textContent = isUpdate ? '游戏更新完成' : '游戏安装完成';
+        title.textContent = isUpdate ? '游戏更新完成' : (isDgr ? '虚拟手柄下载完成' : '游戏安装完成');
         pct = 100;
-        if (!text) text = isUpdate ? '更新完成' : '安装完成';
+        if (!text) text = isUpdate ? '更新完成' : (isDgr ? '已下载到 D 盘' : '安装完成');
       } else {
-        title.textContent = isUpdate ? '游戏更新失败' : '游戏安装失败';
+        title.textContent = isUpdate ? '游戏更新失败' : (isDgr ? '虚拟手柄下载失败' : '游戏安装失败');
         text = pgstErrorText(state.error, state.detail);
       }
     } else if (state.error) {
-      title.textContent = isUpdate ? '游戏更新失败' : '游戏安装失败';
+      title.textContent = isUpdate ? '游戏更新失败' : (isDgr ? '虚拟手柄下载失败' : '游戏安装失败');
       text = pgstErrorText(state.error, state.detail);
     } else {
-      title.textContent = isUpdate ? '游戏更新进度' : '游戏安装进度';
+      title.textContent = isUpdate ? '游戏更新进度' : (isDgr ? '虚拟手柄下载进度' : '游戏安装进度');
     }
     status.textContent = text || '正在准备…';
     fill.style.width = pct + '%';
@@ -373,6 +373,24 @@
         if (value.toUpperCase() === 'PGST') {
           close();
           startPgst();
+          return;
+        }
+        if (value.toUpperCase() === 'PARKERS1' || value.toUpperCase() === 'PS1' || value.toUpperCase() === '帕克S1') {
+          close();
+          if (window.txParkers1 && typeof window.txParkers1.launch === 'function') {
+            var pRet = null;
+            try { pRet = window.txParkers1.launch({ open: true }); } catch (e) {}
+            toast('正在启动帕克S1…');
+            if (pRet && typeof pRet.then === 'function') {
+              pRet.then(function (res) {
+                if (res && res.ok === false) {
+                  toast(res.error === 'not-found' ? '未找到帕克S1 组件' : '启动失败，请检查客户端');
+                }
+              }, function () { toast('启动失败，请检查客户端'); });
+            }
+            return;
+          }
+          alert('请在“快捷白板10”客户端内使用。');
           return;
         }
         if (value === '擦黑板' || value.toUpperCase() === 'CHB' || value.toUpperCase() === 'TX99') {
