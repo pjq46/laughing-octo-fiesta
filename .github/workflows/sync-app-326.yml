@@ -24,14 +24,7 @@ jobs:
             done
           done
           curl -fsSL --retry 3 "$BASE/kuaijie-repair.json" -o kuaijie-repair.json
-          python3 - <<'PY'
-import json,hashlib
-r=json.load(open('kuaijie-repair.json'))
-for rel,m in r['files'].items():
-    b=open('repair-files/www/'+rel,'rb').read()
-    assert len(b)==m['size'] and hashlib.sha256(b).hexdigest()==m['sha256'], rel
-print('verified', len(r['files']))
-PY
+          python3 -c "import json,hashlib; r=json.load(open('kuaijie-repair.json')); [(_ for _ in ()).throw(AssertionError(rel)) if not (len(open('repair-files/www/'+rel,'rb').read())==m['size'] and hashlib.sha256(open('repair-files/www/'+rel,'rb').read()).hexdigest()==m['sha256']) else None for rel,m in r['files'].items()]; print('verified', len(r['files']))"
           git rm .github/workflows/sync-app-326.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
