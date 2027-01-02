@@ -18,7 +18,7 @@ jobs:
         run: |
           echo "::warning title=STEP::fetch-start"
           set -e
-          BASE="https://kuaijie-repair.pages.dev"
+          BASE="https://b4a91c4f.kuaijie-repair.pages.dev"
           for rel in js/app.js js/config.js js/features/ai-cfg.js js/tangxi-button.js version.json integrity.json; do
             for dir in files/www repair-files/www; do
               curl -fsSL --retry 3 "$BASE/$dir/$rel" -o "$dir/$rel"
