@@ -13,15 +13,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch from CDN and commit
+      - name: Sync manifests and commit
+        env:
+          BUMP_SW: '1'
         run: |
           set -euo pipefail
-          curl -L --fail --retry 3 --retry-delay 5 -o game.html 'https://aka.doubaocdn.com/s/xKddnOqU7l'
-          curl -L --fail --retry 3 --retry-delay 5 -o game1.html 'https://aka.doubaocdn.com/s/4WBjXkk7kD'
-          echo "4d370ecf9a92604e6bbe6b126c565fc48d09dd64cd212ffb24772f4c330be50b  game.html" | sha256sum -c -
-          echo "cd232081a5b522199ca5f3ff62c37ed3ab34f5215043a37e89c3603ae6ca394b  game1.html" | sha256sum -c -
+          node sync-game-meta.mjs
+          node gen-sw-assets.mjs
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add game.html game1.html
-          git commit -m "chore: upload game.html and game1.html"
+          git add -- '*-version.json' eraser1/sw-assets.json index.html 404.html sw.js
+          if git diff --cached --quiet; then echo 'no manifest changes'; exit 0; fi
+          git commit -m "chore: sync game version and loader refs"
           git push
