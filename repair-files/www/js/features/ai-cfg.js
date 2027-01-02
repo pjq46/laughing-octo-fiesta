@@ -1,22 +1,30 @@
 /* ============================================================
-   AI 接口配置：自定义 base / model / key（默认 DeepSeek）
+   AI 接口配置：自定义 base / model / key（默认帕克S1 本地模型）
    余额查询 · 使用教程 · 圈选问 AI
    ============================================================ */
 (function(){
   var PRESETS = [
-    { id:'deepseek', name:'DeepSeek（默认）', base:'https://api.deepseek.com', model:'deepseek-chat', site:'https://platform.deepseek.com/api_keys' },
+    { id:'parker',   name:'帕克S1（默认 · 本地）', base:'http://127.0.0.1:11435', model:'parkers1', site:'' },
+    { id:'deepseek', name:'DeepSeek', base:'https://api.deepseek.com', model:'deepseek-chat', site:'https://platform.deepseek.com/api_keys' },
     { id:'qwen',     name:'通义千问 · 兼容模式', base:'https://dashscope.aliyuncs.com/compatible-mode/v1', model:'qwen-plus', site:'https://bailian.console.aliyun.com/' },
     { id:'zhipu',    name:'智谱 GLM', base:'https://open.bigmodel.cn/api/paas/v4', model:'glm-4-flash', site:'https://bigmodel.cn/usercenter/apikeys' },
     { id:'moonshot', name:'Moonshot Kimi', base:'https://api.moonshot.cn/v1', model:'moonshot-v1-8k', site:'https://platform.moonshot.cn/console/api-keys' },
     { id:'openai',   name:'OpenAI', base:'https://api.openai.com/v1', model:'gpt-4o-mini', site:'https://platform.openai.com/api-keys' }
   ];
 
+  function isLocalParker(base, model){
+    var b = String(base || '').trim().replace(/\/+$/, '').toLowerCase();
+    var local = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/v1)?$/.test(b);
+    return local && (/:11435(\/|$)/.test(b) || String(model || '').trim().toLowerCase() === 'parkers1');
+  }
   function get(){
     var CFG = window.EN10_CONFIG || { ai:{} };
-    var base = localStorage.getItem('easi_api_base') || (CFG.ai && CFG.ai.base) || 'https://api.deepseek.com';
-    var model = localStorage.getItem('easi_api_model') || (CFG.ai && CFG.ai.model) || 'deepseek-chat';
+    var base = localStorage.getItem('easi_api_base') || (CFG.ai && CFG.ai.base) || 'http://127.0.0.1:11435';
+    base = base.replace(/\/+$/, '');
+    var model = localStorage.getItem('easi_api_model') || (CFG.ai && CFG.ai.model) || 'parkers1';
     var key = localStorage.getItem('easi_api_key') || (EN10 && EN10.S ? EN10.S.apiKey : '') || '';
-    return { base: base.replace(/\/+$/, ''), model: model, key: key };
+    if(!key && isLocalParker(base, model)) key = (CFG.ai && CFG.ai.key) || 'sk-local';
+    return { base: base, model: model, key: key };
   }
   function set(cfg){
     localStorage.setItem('easi_api_base', (cfg.base || '').trim().replace(/\/+$/, ''));
@@ -99,10 +107,10 @@
         '<div class="set-list">' +
           '<div class="side-block"><span class="lbl">快速选择服务商</span><div class="chips">' + presetBtns + '</div></div>' +
           '<div class="side-block"><label class="lbl" for="api-base">接口地址（OpenAI 兼容）</label>' +
-            '<input class="field" id="api-base" value="' + esc(c.base) + '" placeholder="https://api.deepseek.com">' +
+            '<input class="field" id="api-base" value="' + esc(c.base) + '" placeholder="http://127.0.0.1:11435">' +
             '<div class="set-sub">可填到 /v1 也可以只填域名，程序会自动补全。</div></div>' +
           '<div class="side-block"><label class="lbl" for="api-model">模型名称</label>' +
-            '<input class="field" id="api-model" value="' + esc(c.model) + '" placeholder="deepseek-chat"></div>' +
+            '<input class="field" id="api-model" value="' + esc(c.model) + '" placeholder="parkers1"></div>' +
           '<div class="side-block"><label class="lbl" for="api-key">API Key</label>' +
             '<input class="field" id="api-key" type="password" value="' + esc(c.key) + '" placeholder="sk-..." autocomplete="off">' +
             '<div class="set-sub">只保存在本机浏览器里，不会上传到任何服务器。</div></div>' +
@@ -112,7 +120,7 @@
             '<span class="set-sub" id="api-status" style="flex:1;margin:0"></span>' +
           '</div>' +
         '</div>' +
-        '<div class="set-hint">默认使用 DeepSeek 官方接口。换成其它服务商时，把接口地址和模型名一起改；支持视觉的模型（如 qwen-vl-max、gpt-4o）才能用「圈选问 AI」。</div>',
+        '<div class="set-hint">默认使用帕克S1 本地接口（http://127.0.0.1:11435，模型 parkers1，随白板安装，无需填写 API Key）。换成其它服务商时，把接口地址和模型名一起改；支持视觉的模型才能用「圈选问 AI」。</div>',
       actions:[
         { id:'cancel', label:'取消', type:'cancel' },
         { id:'save', label:'保存', type:'confirm', callback:function(o){
@@ -149,6 +157,7 @@
     });
     ov.querySelector('#api-test').onclick = function(){
       var tmp = { base:ov.querySelector('#api-base').value.trim(), model:ov.querySelector('#api-model').value.trim(), key:ov.querySelector('#api-key').value.trim() };
+      if(!tmp.key && isLocalParker(tmp.base, tmp.model)) tmp.key = 'sk-local';
       if(!tmp.key){ say('先填 API Key', false); return; }
       say('正在测试…');
       var ctrl = new AbortController();
@@ -182,6 +191,25 @@
   function guide(parentOv){
     var c = get();
     var preset = PRESETS.filter(function(p){ return c.base.indexOf(p.base.replace(/\/v1$/, '')) === 0; })[0] || PRESETS[0];
+    if(preset.id === 'parker'){
+      return EN10.openModal({
+        title:'API 使用教程',
+        cls:'settings-modal',
+        content:
+          '<div class="set-list guide-list">' +
+            '<div class="guide-step"><span class="gs-n">1</span><div class="gs-c"><b>直接使用本地帕克S1（默认）</b>' +
+              '<p>安装快捷白板10时会一并安装帕克S1，并与白板共用同一个浏览器内核。白板默认调用本地接口：http://127.0.0.1:11435，模型 parkers1。</p></div></div>' +
+            '<div class="guide-step"><span class="gs-n">2</span><div class="gs-c"><b>无需 API Key</b>' +
+              '<p>本地帕克S1 默认不启用鉴权；如果客户端里显示占位 Key “sk-local”，保留即可。</p></div></div>' +
+            '<div class="guide-step"><span class="gs-n">3</span><div class="gs-c"><b>首次启动会下载模型</b>' +
+              '<p>帕克S1 模型（约 1.9GB）默认存放到 D 盘 D:\\ParkerS1-Models；第一次打开帕克S1 或第一次使用白板 AI 时会自动启动并下载。</p></div></div>' +
+            '<div class="guide-step"><span class="gs-n">4</span><div class="gs-c"><b>开始使用</b>' +
+              '<p>白板底栏「AI总结」可总结整块白板；圈选任意区域后点浮动条上的「问AI」，可以让帕克S1 解释你圈出的题目或图形。</p></div></div>' +
+          '</div>' +
+          '<div class="set-hint">如需换成 DeepSeek、通义千问等在线模型，在「设置 → AI 接口」里选择对应服务商并填写 API Key 即可。</div>',
+        actions:[{ id:'close', label:'知道了', type:'confirm' }]
+      });
+    }
     var ov = EN10.openModal({
       title:'API 使用教程',
       cls:'settings-modal',
@@ -225,7 +253,7 @@
         EN10.openModal({
           title:'还没有配置 AI',
           content:'<div style="font-size:13.5px;line-height:1.8;color:#444;text-align:left">' +
-            '「问 AI」需要先填写 API Key。<br>在「设置 → AI 接口」里填入任意 OpenAI 兼容接口的 Key 即可，默认对接 DeepSeek。</div>',
+            '默认使用本地帕克S1，无需填写 API Key。<br>如果改用了 DeepSeek 等在线接口，请在「设置 → AI 接口」里填写对应的 API Key。</div>',
           actions:[
             { id:'close', label:'稍后', type:'cancel' },
             { id:'go', label:'去设置', type:'confirm', callback:function(o){
