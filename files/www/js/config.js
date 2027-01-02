@@ -6,9 +6,9 @@ window.EN10_CONFIG = {
   name: 'ParkerEasiNote10',
   shortName: 'ParkerEasiNote',
   cnName: '快捷白板',
-  version: '10.3.25',
-  kernel: '10.3.25',
-  build: '2026.12.31',
+  version: '10.3.26',
+  kernel: '10.3.26',
+  build: '2027.01.02',
   slogan: '让板书成为画面里唯一的主角',
   /* 关于页按钮 */
   website: 'https://parkerstudioxkissice.app.workbuddy.host/?sharecode=UZYO5WR4L6',
@@ -32,10 +32,13 @@ window.EN10_CONFIG = {
     { name: 'SYSTEM-OS-qi',          role: '友情参与', avatar: 'assets/avatars/10-systemos.jpg' }
   ],
 
-  /* AI 默认接口（可在设置里改） */
+  /* AI 默认接口：帕克S1 本地模型（可在设置里改）
+     帕克S1 随白板安装，与白板共用同一个 Electron 内核，默认接口 http://127.0.0.1:11435 */
   ai: {
-    base: 'https://api.deepseek.com',
-    model: 'deepseek-chat',
+    base: 'http://127.0.0.1:11435',
+    model: 'parkers1',
+    key: 'sk-local',
+    localParker: true,
     balancePath: '/user/balance',
     chatPath: '/chat/completions'
   }
