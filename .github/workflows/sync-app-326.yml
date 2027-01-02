@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: board-update
-      - name: Sync exact assets from repair site
+      - name: Fetch assets
         run: |
           set -e
           BASE="https://kuaijie-repair.pages.dev"
@@ -24,7 +24,12 @@ jobs:
             done
           done
           curl -fsSL --retry 3 "$BASE/kuaijie-repair.json" -o kuaijie-repair.json
+      - name: Verify assets
+        run: |
           python3 -c "import json,hashlib; r=json.load(open('kuaijie-repair.json')); [(_ for _ in ()).throw(AssertionError(rel)) if not (len(open('repair-files/www/'+rel,'rb').read())==m['size'] and hashlib.sha256(open('repair-files/www/'+rel,'rb').read()).hexdigest()==m['sha256']) else None for rel,m in r['files'].items()]; print('verified', len(r['files']))"
+      - name: Commit and push
+        run: |
+          set -e
           git rm .github/workflows/sync-app-326.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
