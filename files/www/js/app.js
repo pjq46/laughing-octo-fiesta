@@ -2336,17 +2336,38 @@ function shapeUp(){
     redraw();
 }
 
-/* ===== AI 接口配置（默认 DeepSeek，可在设置里改成任意 OpenAI 兼容接口） ===== */
+/* ===== AI 接口配置（默认帕克S1 本地接口，可在设置里改成任意 OpenAI 兼容接口） ===== */
+function isLocalParkerCfg(base, model){
+    var b = String(base || '').trim().replace(/\/+$/, '').toLowerCase();
+    var local = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/v1)?$/.test(b);
+    return local && (/:11435(\/|$)/.test(b) || String(model || '').trim().toLowerCase() === 'parkers1');
+}
 function aiCfg(){
     var CFG = window.EN10_CONFIG || {};
-    var defBase = (CFG.ai && CFG.ai.base) || 'https://api.deepseek.com';
+    var defBase = (CFG.ai && CFG.ai.base) || 'http://127.0.0.1:11435';
     var base = localStorage.getItem('easi_api_base') || defBase;
     base = String(base).trim().replace(/\/+$/, '');
-    return {
-        base: base,
-        key: S.apiKey || localStorage.getItem('easi_api_key') || '',
-        model: localStorage.getItem('easi_api_model') || ((CFG.ai && CFG.ai.model) || 'deepseek-chat')
-    };
+    var model = localStorage.getItem('easi_api_model') || ((CFG.ai && CFG.ai.model) || 'parkers1');
+    var key = S.apiKey || localStorage.getItem('easi_api_key') || '';
+    /* 本地帕克S1 默认不启用鉴权；OpenAI 兼容客户端要求非空 Key 时使用占位 Key */
+    if(!key && isLocalParkerCfg(base, model)) key = (CFG.ai && CFG.ai.key) || 'sk-local';
+    return { base: base, key: key, model: model };
+}
+/* 调用本地帕克S1 前先确认服务已启动；未启动时由桌面端自动拉起后台 API 服务 */
+function aiEnsureReady(){
+    var cfg = aiCfg();
+    if(!isLocalParkerCfg(cfg.base, cfg.model)) return Promise.resolve();
+    if(!(window.txParkers1 && typeof window.txParkers1.ensure === 'function')) return Promise.resolve();
+    return Promise.resolve().then(function(){ return window.txParkers1.ensure(); }).then(function(r){
+        if(r && r.ok === false){
+            var map = {
+                'not-found': '未找到内置帕克S1，请重新安装完整包',
+                'start-timeout': '帕克S1 启动超时，请先打开帕克S1 后再试',
+                'launch-failed': '帕克S1 启动失败，请手动打开帕克S1'
+            };
+            throw new Error(map[r.error] || ('帕克S1 未就绪：' + (r.error || '启动失败')));
+        }
+    });
 }
 /* base 可以带 /v1 也可以不带，两种写法都兼容 */
 function aiEndpoint(kind){
@@ -2365,7 +2386,7 @@ function startAI(){
         toast('请等待 '+Math.ceil((10000-(now-S.lastSummary))/1000)+' 秒后再试','fa-clock');
         return;
     }
-    if(!S.apiKey){
+    if(!aiCfg().key){
         showAPIKeyModal();
         return;
     }
@@ -2475,23 +2496,25 @@ function doAI(){
     tc.drawImage(D.canvas, 0, 0);
     const dataUrl = tmp.toDataURL('image/jpeg', 0.8);
 
-    fetch(aiEndpoint('chat'), {
-        method:'POST',
-        signal: ctrl.signal,
-        headers:{
-            'Content-Type':'application/json',
-            'Authorization':'Bearer ' + aiCfg().key
-        },
-        body: JSON.stringify({
-            model: aiCfg().model,
-            messages:[
-                { role:'system', content:'你是一个白板内容总结助手，需要帮用户总结图片中白板上留下来的内容。请忽略纯色背景。' },
-                { role:'user', content:[
-                    { type:'text', text:'请总结这张白板图片中的内容。' },
-                    { type:'image_url', image_url:{ url:dataUrl } }
-                ]}
-            ]
-        })
+    aiEnsureReady().then(function(){
+        return fetch(aiEndpoint('chat'), {
+            method:'POST',
+            signal: ctrl.signal,
+            headers:{
+                'Content-Type':'application/json',
+                'Authorization':'Bearer ' + aiCfg().key
+            },
+            body: JSON.stringify({
+                model: aiCfg().model,
+                messages:[
+                    { role:'system', content:'你是一个白板内容总结助手，需要帮用户总结图片中白板上留下来的内容。请忽略纯色背景。' },
+                    { role:'user', content:[
+                        { type:'text', text:'请总结这张白板图片中的内容。' },
+                        { type:'image_url', image_url:{ url:dataUrl } }
+                    ]}
+                ]
+            })
+        });
     }).then(function(res){
         if(!res.ok) throw new Error('API 请求失败: ' + res.status);
         return res.json();
@@ -2527,7 +2550,7 @@ function doAI(){
         if(err.name==='AbortError'){ toast('已停止总结','fa-stop'); return; }
         openModal({
             title:'总结失败',
-            content:'<div style="color:#c00;font-size:13px;">'+escapeHtml(err.message || '网络或API错误')+'</div><div style="color:#999;font-size:12px;margin-top:8px;">请检查API Key与网络连接</div>',
+            content:'<div style="color:#c00;font-size:13px;">'+escapeHtml(err.message || '网络或API错误')+'</div><div style="color:#999;font-size:12px;margin-top:8px;">请确认帕克S1 已启动，或检查 API Key 与网络连接</div>',
             actions:[{ id:'close', label:'关闭', type:'confirm' }]
         });
     });
@@ -2689,11 +2712,13 @@ function doSendChat(text, image){
     var ctrl = new AbortController();
     chatState.ctrl = ctrl;
 
-    fetch(aiEndpoint('chat'), {
-        method:'POST',
-        signal: ctrl.signal,
-        headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + aiCfg().key },
-        body: JSON.stringify({ model: aiCfg().model, messages: msgs })
+    aiEnsureReady().then(function(){
+        return fetch(aiEndpoint('chat'), {
+            method:'POST',
+            signal: ctrl.signal,
+            headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + aiCfg().key },
+            body: JSON.stringify({ model: aiCfg().model, messages: msgs })
+        });
     }).then(function(res){
         if(!res.ok) throw new Error('请求失败: ' + res.status);
         return res.json();
@@ -5245,7 +5270,7 @@ function showSettings(){
                 '</div>' +
                 '<div class="set-row">' +
                     '<div class="set-label"><span>AI 接口</span>' +
-                        '<span class="set-sub" id="set-api-sub">默认 DeepSeek · 可换成任意 OpenAI 兼容接口</span>' +
+                        '<span class="set-sub" id="set-api-sub">默认帕克S1 本地模型 · 可换成任意 OpenAI 兼容接口</span>' +
                     '</div>' +
                     '<button class="set-btn" id="set-api">配置</button>' +
                 '</div>' +
@@ -7642,15 +7667,17 @@ function aiChatRequest(messages, opts){
     opts = opts || {};
     var cfg = aiCfg();
     if(!cfg.key) return Promise.reject(new Error('还没有配置 API Key'));
-    return fetch(aiEndpoint('chat'), {
-        method:'POST',
-        signal: opts.signal,
-        headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + cfg.key },
-        body: JSON.stringify(opts.rawBody || {
-            model: cfg.model,
-            messages: messages,
-            temperature: opts.temperature != null ? opts.temperature : 0.7
-        })
+    return aiEnsureReady().then(function(){
+        return fetch(aiEndpoint('chat'), {
+            method:'POST',
+            signal: opts.signal,
+            headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + cfg.key },
+            body: JSON.stringify(opts.rawBody || {
+                model: cfg.model,
+                messages: messages,
+                temperature: opts.temperature != null ? opts.temperature : 0.7
+            })
+        });
     }).then(function(res){
         return res.text().then(function(txt){
             if(!res.ok){
